@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_package_search_read" model="pda.runtime.action">
+        <field name="name">Find package by barcode</field>
+        <field name="key">package.lookup</field>
+        <field name="model_name">stock.quant.package</field>
+        <field name="method_name">search_read</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_pda_runtime_user')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['domain', 'fields', 'limit'], 'required': ['domain', 'fields'], 'types': {'domain': {'type': 'array', 'max_length': 10}, 'fields': {'type': 'array', 'items': {'type': 'string', 'max_length': 64, 'enum': ['id', 'name', 'location_id', 'package_type_id']}, 'max_length': 12}, 'limit': {'type': 'integer', 'min': 1, 'max': 50}}}}"/>
+        <field name="max_results">20</field>
+    </record>
+    <record id="action_product_search_read" model="pda.runtime.action">
+        <field name="name">Find product by barcode</field>
+        <field name="key">product.lookup</field>
+        <field name="model_name">product.product</field>
+        <field name="method_name">search_read</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_pda_runtime_user')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['domain', 'fields', 'limit'], 'required': ['domain', 'fields'], 'types': {'domain': {'type': 'array', 'max_length': 10}, 'fields': {'type': 'array', 'items': {'type': 'string', 'max_length': 64, 'enum': ['id', 'display_name', 'barcode', 'default_code', 'uom_id']}, 'max_length': 12}, 'limit': {'type': 'integer', 'min': 1, 'max': 50}}}}"/>
+        <field name="max_results">20</field>
+    </record>
+    <record id="action_demo_record_scan" model="pda.runtime.action">
+        <field name="name">Record a controlled scan probe</field>
+        <field name="key">demo.record_scan</field>
+        <field name="model_name">pda.runtime.demo.scan</field>
+        <field name="method_name">action_record_scan</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">create</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_pda_runtime_user')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [{'type': 'integer'}, {'type': 'string', 'max_length': 128}, {'type': 'number', 'min': 0.0001, 'max': 100000}], 'min_args': 3, 'max_args': 3, 'kwargs': {'allowed': [], 'required': []}}"/>
+        <field name="max_results">10</field>
+    </record>
+    <record id="action_demo_mark_reviewed" model="pda.runtime.action">
+        <field name="name">Mark controlled scan probes reviewed</field>
+        <field name="key">demo.mark_reviewed</field>
+        <field name="model_name">pda.runtime.demo.scan</field>
+        <field name="method_name">action_mark_reviewed</field>
+        <field name="call_mode">record</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_pda_runtime_admin'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': [], 'required': []}}"/>
+        <field name="max_record_ids">20</field>
+    </record>
+</odoo>

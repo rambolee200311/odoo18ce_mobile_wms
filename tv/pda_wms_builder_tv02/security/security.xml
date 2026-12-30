@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_tv02_operator" model="res.groups">
+        <field name="name">TV-02 PDA Operator</field>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user')), (4, ref('pda_wms_builder_tv01.group_pda_runtime_user'))]"/>
+    </record>
+    <record id="group_tv02_supervisor" model="res.groups">
+        <field name="name">TV-02 PDA Supervisor</field>
+        <field name="implied_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('stock.group_stock_manager'))]"/>
+    </record>
+    <record id="menu_tv02_root" model="ir.ui.menu">
+        <field name="name">PDA WMS TV-02</field>
+        <field name="sequence">91</field>
+        <field name="groups_id" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+    </record>
+    <record id="action_tv02_pallet" model="ir.actions.client">
+        <field name="name">TV-02 Pallet Operation</field>
+        <field name="tag">pda_wms_builder_tv01.runtime</field>
+        <field name="params" eval="{'page_key': 'tv02_pallet_operation'}"/>
+    </record>
+    <record id="action_tv02_nonpallet" model="ir.actions.client">
+        <field name="name">TV-02 Non-Pallet Operation</field>
+        <field name="tag">pda_wms_builder_tv01.runtime</field>
+        <field name="params" eval="{'page_key': 'tv02_nonpallet_operation'}"/>
+    </record>
+    <menuitem id="menu_tv02_pallet" name="Pallet operation" parent="menu_tv02_root" action="action_tv02_pallet" sequence="10" groups="group_tv02_operator,base.group_system"/>
+    <menuitem id="menu_tv02_nonpallet" name="Non-pallet operation" parent="menu_tv02_root" action="action_tv02_nonpallet" sequence="20" groups="group_tv02_operator,base.group_system"/>
+</odoo>

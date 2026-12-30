@@ -1,0 +1,15 @@
+{
+  "key": "package_lookup",
+  "title": "Package lookup",
+  "layout": "operation",
+  "initialState": {"barcode": "", "records": [], "selected": null, "message": "Scan a package barcode"},
+  "components": [
+    {"id": "header", "type": "PageHeader", "props": {"title": "Package lookup", "subtitle": "TV-01 · package scan"}},
+    {"id": "scan", "type": "ScanInput", "props": {"label": "Scan a package barcode", "placeholder": "Focus here and scan"}, "events": {"scan": {"calls": [{"key": "package.lookup", "kwargs": {"domain": [["name", "=", {"$ref": "event.value"}]], "fields": ["id", "name", "location_id", "package_type_id"], "limit": 10}, "assign": {"records": "result", "selected": "result.0"}}], "message": {"text": "Package found", "type": "success", "when": {"path": "result.0", "op": "truthy"}}, "messageElse": {"text": "No package matched that barcode", "type": "warning"}, "focus": "scan"}}},
+    {"id": "status", "type": "StatusMessage", "props": {"text": {"$ref": "state.message"}, "tone": {"$ref": "state.message_type"}}},
+    {"id": "cards", "type": "RecordCardList", "props": {"records": {"$ref": "state.records"}, "titleField": "name", "subtitleFields": ["location_id", "package_type_id"], "emptyText": "No package loaded"}},
+    {"id": "actions", "type": "ActionBar", "props": {}, "children": [
+      {"id": "refresh", "type": "ActionButton", "props": {"label": "Refresh", "variant": "secondary"}, "events": {"click": {"type": "focus", "target": "scan"}}}
+    ]}
+  ]
+}

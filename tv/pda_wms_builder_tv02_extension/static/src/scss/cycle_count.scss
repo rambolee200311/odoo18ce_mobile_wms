@@ -1,0 +1,33 @@
+.o_tv02_count_picker,
+.o_tv02_cycle_capture {
+    margin: 0.75rem 0;
+    padding: 1rem;
+    border: 1px solid #d5dce5;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+.o_tv02_count_ticket {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.75rem;
+    padding: 0.8rem;
+    margin-top: 0.5rem;
+    border: 1px solid #d5dce5;
+    border-radius: 0.75rem;
+    text-align: left;
+
+    small { grid-column: 1 / -1; color: #667384; }
+}
+
+.o_tv02_cycle_capture {
+    header { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+    header span, .o_tv02_count_hint { color: #586575; }
+    label { display: grid; gap: 0.4rem; font-weight: 600; }
+    input { min-height: 3rem; padding: 0.5rem; border: 1px solid #9aa6b5; border-radius: 0.5rem; }
+    .o_tv02_count_lot { display: flex; gap: 0.75rem; margin-bottom: 0.5rem; }
+    .o_tv02_count_preview { margin: 0.6rem 0; color: #566273; }
+    .o_tv02_count_save { width: 100%; min-height: 3rem; border: 0; border-radius: 0.65rem; background: #2453ce; color: white; font-weight: 700; }
+    .o_tv02_count_save:disabled { opacity: 0.45; }
+}

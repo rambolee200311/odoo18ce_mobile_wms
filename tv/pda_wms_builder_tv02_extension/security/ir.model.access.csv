@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tv02_count_ticket_operator,count.ticket.operator,model_pda_tv02_count_ticket,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_count_plan_operator,count.plan.operator,model_pda_tv02_count_plan_line,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_count_fact_operator,count.fact.operator,model_pda_tv02_count_fact_line,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_count_lock_operator,count.lock.operator,model_pda_tv02_count_lock,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_count_request_operator,count.request.operator,model_pda_tv02_count_request,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_count_ticket_admin,count.ticket.admin,model_pda_tv02_count_ticket,base.group_system,1,1,1,1
+access_tv02_count_plan_admin,count.plan.admin,model_pda_tv02_count_plan_line,base.group_system,1,1,1,1
+access_tv02_count_fact_admin,count.fact.admin,model_pda_tv02_count_fact_line,base.group_system,1,1,1,1
+access_tv02_count_lock_admin,count.lock.admin,model_pda_tv02_count_lock,base.group_system,1,1,1,1
+access_tv02_count_request_admin,count.request.admin,model_pda_tv02_count_request,base.group_system,1,1,1,1

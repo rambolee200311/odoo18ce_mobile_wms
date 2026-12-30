@@ -1,0 +1,16 @@
+{
+  "key": "product_lookup",
+  "title": "Product lookup",
+  "layout": "operation",
+  "initialState": {"barcode": "", "quantity": 1, "records": [], "message": "Scan a product barcode"},
+  "components": [
+    {"id": "header", "type": "PageHeader", "props": {"title": "Product lookup", "subtitle": "TV-01 · product scan"}},
+    {"id": "scan", "type": "ScanInput", "props": {"label": "Scan a product barcode", "placeholder": "Focus here and scan"}, "events": {"scan": {"calls": [{"key": "product.lookup", "kwargs": {"domain": [["barcode", "=", {"$ref": "event.value"}]], "fields": ["id", "display_name", "barcode", "default_code", "uom_id"], "limit": 10}, "assign": {"records": "result", "selected": "result.0"}}], "message": {"text": "Product found · enter quantity", "type": "success", "when": {"path": "result.0", "op": "truthy"}}, "messageElse": {"text": "No product matched that barcode", "type": "warning"}, "focus": "scan"}}},
+    {"id": "qty", "type": "NumberInput", "props": {"label": "Quantity", "value": {"$ref": "state.quantity"}, "min": 0.0001, "step": "any"}, "events": {"input": {"assign": {"quantity": "event.value"}}}},
+    {"id": "status", "type": "StatusMessage", "props": {"text": {"$ref": "state.message"}, "tone": {"$ref": "state.message_type"}}},
+    {"id": "cards", "type": "RecordCardList", "props": {"records": {"$ref": "state.records"}, "titleField": "display_name", "subtitleFields": ["default_code", "barcode", "uom_id"], "emptyText": "No product loaded"}},
+    {"id": "save", "type": "ActionBar", "props": {}, "children": [
+      {"id": "record", "type": "ActionButton", "props": {"label": "Record probe", "variant": "primary", "disabledWhen": {"path": "state.selected", "op": "not_truthy"}}, "events": {"click": {"calls": [{"key": "demo.record_scan", "args": [{"$ref": "state.selected.id"}, {"$ref": "state.selected.barcode"}, {"$ref": "state.quantity"}], "assign": {"saved": "result"}}], "message": {"text": "Probe record saved", "type": "success"}}}}
+    ]}
+  ]
+}

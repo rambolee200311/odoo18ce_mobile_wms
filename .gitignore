@@ -1,0 +1,16 @@
+# Local macOS metadata
+.DS_Store
+
+# Python-generated files
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local JavaScript dependencies and build output
+**/node_modules/
+
+# Git metadata belonging to source repositories kept under references/
+references/open_source/**/.git/
+
+# Local logs
+*.log

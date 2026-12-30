@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pda_wms_builder_tv02_extension.CountTicketPicker">
+    <section class="o_tv02_count_picker" t-att-data-pda-node="config.id">
+      <h2 t-esc="values.title || 'Choose a count sheet'"/>
+      <button t-foreach="values.tickets || []" t-as="ticket" t-key="ticket.id" type="button"
+              class="o_tv02_count_ticket" t-on-click="() => this.select(ticket)" t-att-disabled="ticket.state === 'done' || ticket.state === 'cancelled'">
+        <strong t-esc="ticket.code"/><span t-esc="ticket.name"/><small t-esc="ticket.state"/>
+      </button>
+    </section>
+  </t>
+  <t t-name="pda_wms_builder_tv02_extension.CycleCountCapture">
+    <section class="o_tv02_cycle_capture" t-att-data-pda-node="config.id" t-if="product">
+      <header><strong t-esc="product.name"/><span t-esc="tracking === 'serial' ? 'Serial · one per scan' : tracking === 'lot' ? 'Lot tracked' : 'Quantity tracked'"/></header>
+      <p t-if="tracking === 'serial'" class="o_tv02_count_hint">Scan each serial number; every valid SN saves one count fact.</p>
+      <div t-if="tracking === 'lot'" class="o_tv02_count_lot"><b>LOT</b><span t-esc="pending.lot || 'Scan a lot code'"/></div>
+      <label t-if="tracking !== 'serial'"><span>Count quantity</span>
+        <input type="number" min="0.0001" step="any" aria-label="Count quantity"
+               t-att-value="pending.quantity || ''" t-on-input="inputQuantity"/>
+      </label>
+      <p t-if="tracking !== 'serial'" class="o_tv02_count_preview">Projected total <b t-esc="projectedTotal"/></p>
+      <button t-if="tracking !== 'serial'" class="o_tv02_count_save" type="button" t-att-disabled="!ready" t-on-click="confirm">Save count fact</button>
+    </section>
+    <section t-if="!product" class="o_tv02_cycle_capture o_tv02_count_hint" t-att-data-pda-node="config.id">Scan a planned product.</section>
+  </t>
+</templates>

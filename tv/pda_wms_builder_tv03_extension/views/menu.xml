@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_tv03_inbound_separate" model="ir.actions.client">
+        <field name="name">TV-03 · Customer A separate labels</field>
+        <field name="tag">pda_wms_builder_tv01.runtime</field>
+        <field name="params" eval="{'page_key': 'tv03_inbound_separate'}"/>
+    </record>
+    <record id="action_tv03_inbound_composite" model="ir.actions.client">
+        <field name="name">TV-03 · Customer B composite labels</field>
+        <field name="tag">pda_wms_builder_tv01.runtime</field>
+        <field name="params" eval="{'page_key': 'tv03_inbound_composite'}"/>
+    </record>
+    <menuitem id="menu_tv03_root" name="TV-03 Real Inbound Integration" sequence="95" groups="pda_wms_builder_tv02.group_tv02_operator,base.group_system"/>
+    <menuitem id="menu_tv03_inbound_separate" name="Customer A · Separate labels" parent="menu_tv03_root" action="action_tv03_inbound_separate" sequence="10" groups="pda_wms_builder_tv02.group_tv02_operator,base.group_system"/>
+    <menuitem id="menu_tv03_inbound_composite" name="Customer B · Composite labels" parent="menu_tv03_root" action="action_tv03_inbound_composite" sequence="20" groups="pda_wms_builder_tv02.group_tv02_operator,base.group_system"/>
+</odoo>

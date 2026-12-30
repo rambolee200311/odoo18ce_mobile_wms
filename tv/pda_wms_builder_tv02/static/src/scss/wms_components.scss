@@ -1,0 +1,50 @@
+.o_tv02_summary,
+.o_tv02_tracking,
+.o_tv02_plan_fact {
+    background: #fff;
+    border: 1px solid #dce3ec;
+    border-radius: 16px;
+    margin: 12px 0;
+    padding: 16px;
+}
+
+.o_tv02_summary_title,
+.o_tv02_context,
+.o_tv02_totals,
+.o_tv02_tracking header,
+.o_tv02_line_values {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.o_tv02_summary_title { font-size: 1.05rem; }
+.o_tv02_context { color: #536273; justify-content: flex-start; margin-top: 8px; }
+.o_tv02_totals { border-top: 1px solid #e6ebf0; margin-top: 12px; padding-top: 10px; }
+.o_tv02_totals .has_difference { color: #b42318; }
+.o_tv02_totals .is_matched { color: #138a72; }
+
+.o_tv02_tracking header { align-items: flex-start; flex-direction: column; gap: 4px; }
+.o_tv02_tracking header small,
+.o_tv02_line_identity small { color: #637384; }
+.o_tv02_serial_hint { background: #eef5ff; border-radius: 10px; margin-top: 12px; padding: 12px; }
+.o_tv02_lot_selected,
+.o_tv02_quantity { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+.o_tv02_lot_selected { color: #526273; }
+.o_tv02_lot_selected b { color: #172b4d; }
+.o_tv02_quantity input,
+.o_tv02_line_values input { border: 1px solid #cbd4df; border-radius: 9px; min-height: 42px; padding: 8px 10px; }
+.o_tv02_confirm_capture { background: #185adb; border: 0; border-radius: 10px; color: white; font-weight: 700; margin-top: 14px; min-height: 46px; width: 100%; }
+.o_tv02_confirm_capture:disabled { opacity: .45; }
+
+.o_tv02_plan_fact h2 { font-size: 1rem; margin: 0 0 12px; }
+.o_tv02_plan_fact article { border: 1px solid #d9e0e8; border-left: 5px solid #8998aa; border-radius: 12px; margin-bottom: 9px; padding: 10px; }
+.o_tv02_plan_fact article.is_matched { background: #f1fbf6; border-left-color: #138a55; }
+.o_tv02_plan_fact article.is_difference { background: #fff3f1; border-color: #f1b4ac; border-left-color: #c52c1c; color: #7f1d1d; }
+.o_tv02_line_identity { display: flex; flex-direction: column; gap: 3px; }
+.o_tv02_line_values { justify-content: flex-start; margin-top: 8px; }
+.o_tv02_line_values label { align-items: center; display: flex; gap: 6px; }
+.o_tv02_line_values input { min-height: 34px; width: 90px; }
+.o_tv02_delete_fact { background: #fff; border: 1px solid #dfbeb9; border-radius: 8px; color: #9d2419; min-height: 34px; padding: 0 10px; }

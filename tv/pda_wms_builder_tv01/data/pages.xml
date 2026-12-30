@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_package_lookup" model="ir.actions.client">
+        <field name="name">PDA TV-01 · Package lookup</field>
+        <field name="tag">pda_wms_builder_tv01.runtime</field>
+        <field name="params" eval="{'page_key': 'package_lookup'}"/>
+    </record>
+    <record id="action_product_lookup" model="ir.actions.client">
+        <field name="name">PDA TV-01 · Product lookup</field>
+        <field name="tag">pda_wms_builder_tv01.runtime</field>
+        <field name="params" eval="{'page_key': 'product_lookup'}"/>
+    </record>
+    <menuitem id="menu_pda_runtime_root" name="PDA Runtime TV-01" sequence="90" groups="group_pda_runtime_user,base.group_system"/>
+    <menuitem id="menu_pda_package_lookup" name="Package lookup" parent="menu_pda_runtime_root" action="action_package_lookup" sequence="10" groups="group_pda_runtime_user,base.group_system"/>
+    <menuitem id="menu_pda_product_lookup" name="Product lookup" parent="menu_pda_runtime_root" action="action_product_lookup" sequence="20" groups="group_pda_runtime_user,base.group_system"/>
+</odoo>

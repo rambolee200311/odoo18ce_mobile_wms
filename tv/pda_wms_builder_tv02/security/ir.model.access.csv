@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tv02_operation_operator,tv02.operation.operator,model_pda_tv02_operation,pda_wms_builder_tv02.group_tv02_operator,1,1,0,0
+access_tv02_plan_operator,tv02.plan.operator,model_pda_tv02_plan_line,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_fact_operator,tv02.fact.operator,model_pda_tv02_fact_line,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_lock_operator,tv02.lock.operator,model_pda_tv02_lock,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_request_operator,tv02.request.operator,model_pda_tv02_request,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_page_operator,tv02.page.operator,model_pda_tv02_page,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_js_plugin_operator,tv02.js.plugin.operator,model_pda_tv02_js_plugin,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_barcode_map_operator,tv02.barcode.map.operator,model_pda_tv02_barcode_map,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv02_operation_admin,tv02.operation.admin,model_pda_tv02_operation,base.group_system,1,1,1,1
+access_tv02_plan_admin,tv02.plan.admin,model_pda_tv02_plan_line,base.group_system,1,1,1,1
+access_tv02_fact_admin,tv02.fact.admin,model_pda_tv02_fact_line,base.group_system,1,1,1,1
+access_tv02_lock_admin,tv02.lock.admin,model_pda_tv02_lock,base.group_system,1,1,1,1
+access_tv02_request_admin,tv02.request.admin,model_pda_tv02_request,base.group_system,1,1,1,1
+access_tv02_page_admin,tv02.page.admin,model_pda_tv02_page,base.group_system,1,1,1,1
+access_tv02_js_plugin_admin,tv02.js.plugin.admin,model_pda_tv02_js_plugin,base.group_system,1,1,1,1
+access_tv02_barcode_map_admin,tv02.barcode.map.admin,model_pda_tv02_barcode_map,base.group_system,1,1,1,1

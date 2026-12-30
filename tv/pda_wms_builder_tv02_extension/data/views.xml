@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tv02_count_ticket_list" model="ir.ui.view">
+        <field name="name">pda.tv02.count.ticket.list</field><field name="model">pda.tv02.count.ticket</field>
+        <field name="arch" type="xml"><list><field name="code"/><field name="name"/><field name="state"/><field name="source_operation_id"/></list></field>
+    </record>
+    <record id="view_tv02_count_ticket_form" model="ir.ui.view">
+        <field name="name">pda.tv02.count.ticket.form</field><field name="model">pda.tv02.count.ticket</field>
+        <field name="arch" type="xml"><form><header><button name="action_admin_unlock" type="object" string="Force Unlock" groups="pda_wms_builder_tv02.group_tv02_supervisor,base.group_system" class="btn-secondary"/></header><sheet><group><field name="code"/><field name="name"/><field name="state" readonly="1"/><field name="company_id"/><field name="source_operation_id"/><field name="validate_date"/><field name="cancel_date"/></group><notebook><page string="Plan"><field name="plan_line_ids"><list><field name="location_id"/><field name="package_id"/><field name="product_id"/><field name="lot_id"/><field name="quantity"/></list></field></page><page string="Count facts"><field name="fact_line_ids"><list><field name="location_id"/><field name="package_id"/><field name="product_id"/><field name="lot_id"/><field name="quantity"/></list></field></page></notebook></sheet></form></field>
+    </record>
+    <record id="action_tv02_cycle_count" model="ir.actions.client">
+        <field name="name">TV-02 Cycle Count</field><field name="tag">pda_wms_builder_tv01.runtime</field>
+        <field name="params" eval="{'page_key': 'tv02_cycle_count'}"/>
+    </record>
+    <menuitem id="menu_tv02_cycle_count" name="Cycle count" parent="pda_wms_builder_tv02.menu_tv02_root" action="action_tv02_cycle_count" sequence="30" groups="pda_wms_builder_tv02.group_tv02_operator,base.group_system"/>
+    <menuitem id="menu_tv02_cycle_count_admin" name="TV-02 Cycle Count Tickets" parent="pda_wms_builder_tv02.menu_tv02_root" action="action_count_admin" sequence="90" groups="pda_wms_builder_tv02.group_tv02_supervisor,base.group_system"/>
+</odoo>

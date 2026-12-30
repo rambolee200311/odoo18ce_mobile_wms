@@ -1,0 +1,745 @@
+{
+  "key": "tv03_inbound_separate",
+  "title": "Inbound receipt · Customer A",
+  "layout": "operation",
+  "initialState": {
+    "project_name": "PDA WMS TV03 Customer A",
+    "reference": "TV03-REC-A-002",
+    "operation": null,
+    "order_id": false,
+    "picking_id": false,
+    "current_location_id": false,
+    "current_package_id": false,
+    "package_code": "",
+    "product": null,
+    "selected_candidate": null,
+    "plan": [],
+    "facts": [],
+    "fact_details": [],
+    "differences": [],
+    "totals": {},
+    "pending": {
+      "lot_id": false,
+      "lot": "",
+      "quantity": null,
+      "dirty": false
+    },
+    "scan_label": "Scan a product barcode",
+    "message": "Opening the WorldDepot inbound receipt…",
+    "message_type": "info",
+    "scan_result": null,
+    "scope": {
+      "location_id": false,
+      "location": "",
+      "package_id": false,
+      "package": ""
+    }
+  },
+  "components": [
+    {
+      "id": "header",
+      "type": "PageHeader",
+      "props": {
+        "title": "Inbound receipt",
+        "subtitle": "Customer A · product and serial labels scanned separately"
+      }
+    },
+    {
+      "id": "summary",
+      "type": "OperationSummary",
+      "props": {
+        "operation": {
+          "$ref": "state.operation"
+        },
+        "scope": {
+          "$ref": "state.scope"
+        },
+        "product": {
+          "$ref": "state.product"
+        },
+        "totals": {
+          "$ref": "state.totals"
+        }
+      }
+    },
+    {
+      "id": "scan",
+      "type": "ScanInput",
+      "props": {
+        "label": {
+          "$ref": "state.scan_label"
+        },
+        "placeholder": "Scan product, LOT or serial barcode",
+        "parsers": []
+      },
+      "events": {
+        "load": {
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv03.inbound.open",
+              "kwargs": {
+                "project_name": {
+                  "$ref": "state.project_name"
+                },
+                "reference": {
+                  "$ref": "state.reference"
+                }
+              },
+              "assign": {
+                "operation": "result.operation",
+                "order_id": "result.order_id",
+                "picking_id": "result.picking_id",
+                "plan": "result.plan",
+                "facts": "result.facts",
+                "fact_details": "result.fact_details",
+                "differences": "result.differences",
+                "totals": "result.totals"
+              }
+            }
+          ],
+          "message": {
+            "text": "Receipt validated; scan a planned product to select facts for pallet reassignment.",
+            "type": "info",
+            "when": {
+              "path": "state.operation.state",
+              "op": "eq",
+              "value": "done"
+            }
+          },
+          "messageElse": {
+            "text": "WorldDepot receipt loaded",
+            "type": "success"
+          },
+          "routes": [
+            {
+              "when": {
+                "path": "state.operation.state",
+                "op": "eq",
+                "value": "done"
+              },
+              "calls": [
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.scan_label",
+                    "value": "Scan a product to select received facts"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "scan": {
+          "guard": {
+            "op": "not_truthy",
+            "path": "state.pending.dirty"
+          },
+          "guardMessage": "Confirm or clear the current product input before scanning another barcode.",
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv03.inbound.scan",
+              "kwargs": {
+                "order_id": {
+                  "$ref": "state.order_id"
+                },
+                "barcode": {
+                  "$ref": "event.value"
+                },
+                "current_product_id": {
+                  "$ref": "state.product.id"
+                },
+                "current_location_id": {
+                  "$ref": "state.current_location_id"
+                },
+                "current_package_id": {
+                  "$ref": "state.current_package_id"
+                }
+              },
+              "assign": {
+                "scan_result": "result"
+              }
+            }
+          ],
+          "routes": [
+            {
+              "when": {
+                "path": "state.scan_result.kind",
+                "op": "eq",
+                "value": "location"
+              },
+              "calls": [
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.current_location_id",
+                    "value": {
+                      "$ref": "state.scan_result.location_id"
+                    }
+                  }
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.scope.location_id",
+                    "value": {
+                      "$ref": "state.scan_result.location_id"
+                    }
+                  }
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.scope.location",
+                    "value": {
+                      "$ref": "state.scan_result.location"
+                    }
+                  }
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.current_package_id",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.scope.package_id",
+                    "value": false
+                  }
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.scope.package",
+                    "value": ""
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "reset_lower_scope"
+                }
+              ],
+              "message": {
+                "text": "Location scanned through the installed WMS Scan Service",
+                "type": "success"
+              }
+            },
+            {
+              "when": {
+                "path": "state.scan_result.kind",
+                "op": "eq",
+                "value": "package"
+              },
+              "calls": [
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.current_package_id",
+                    "value": {
+                      "$ref": "state.scan_result.current.package_id"
+                    }
+                  }
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.scope.package_id",
+                    "value": {
+                      "$ref": "state.scan_result.current.package_id"
+                    }
+                  }
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.scope.package",
+                    "value": {
+                      "$ref": "state.scan_result.current.package_name"
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Package scanned through the installed WMS Scan Service",
+                "type": "success"
+              }
+            },
+            {
+              "when": {
+                "path": "state.scan_result.kind",
+                "op": "eq",
+                "value": "product"
+              },
+              "calls": [
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.product",
+                    "value": {
+                      "$ref": "state.scan_result.product"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "product_changed"
+                }
+              ]
+            },
+            {
+              "when": {
+                "path": "state.scan_result.kind",
+                "op": "eq",
+                "value": "lot"
+              },
+              "calls": [
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.selected_candidate",
+                    "value": {
+                      "$ref": "state.scan_result.lot"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "set_pending_lot"
+                }
+              ]
+            },
+            {
+              "when": {
+                "path": "state.scan_result.kind",
+                "op": "eq",
+                "value": "serial_saved"
+              },
+              "calls": [
+                {
+                  "type": "orm",
+                  "key": "tv03.inbound.snapshot",
+                  "kwargs": {
+                    "order_id": {
+                      "$ref": "state.order_id"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.fact_details",
+                    "value": {
+                      "$ref": "result.fact_details"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "clear_pending"
+                }
+              ],
+              "message": {
+                "text": "Serial received on the real stock move line",
+                "type": "success"
+              }
+            }
+          ],
+          "message": {
+            "text": "Barcode processed",
+            "type": "success"
+          }
+        }
+      }
+    },
+    {
+      "id": "tracking",
+      "type": "ProductTrackingInput",
+      "props": {
+        "product": {
+          "$ref": "state.product"
+        },
+        "pending": {
+          "$ref": "state.pending"
+        },
+        "scope": {
+          "$ref": "state.scope"
+        },
+        "facts": {
+          "$ref": "state.facts"
+        }
+      },
+      "events": {
+        "input": {
+          "calls": [
+            {
+              "type": "wms",
+              "key": "track_input"
+            }
+          ]
+        },
+        "confirm": {
+          "validators": [
+            {
+              "key": "positive",
+              "value": {
+                "$ref": "event.value.quantity"
+              }
+            }
+          ],
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv03.inbound.save",
+              "kwargs": {
+                "order_id": {
+                  "$ref": "state.order_id"
+                },
+                "product_id": {
+                  "$ref": "event.value.product_id"
+                },
+                "lot_id": {
+                  "$ref": "event.value.lot_id"
+                },
+                "quantity": {
+                  "$ref": "event.value.quantity"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "apply_snapshot"
+            },
+            {
+              "type": "local",
+              "key": "set",
+              "params": {
+                "path": "state.fact_details",
+                "value": {
+                  "$ref": "result.fact_details"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "clear_pending"
+            }
+          ],
+          "message": {
+            "text": "Receipt fact saved to stock.move.line",
+            "type": "success"
+          }
+        }
+      },
+      "visibleWhen": {
+        "path": "state.operation.state",
+        "op": "ne",
+        "value": "done"
+      }
+    },
+    {
+      "id": "status",
+      "type": "StatusMessage",
+      "props": {
+        "text": {
+          "$ref": "state.message"
+        },
+        "tone": {
+          "$ref": "state.message_type"
+        }
+      }
+    },
+    {
+      "id": "pallet_code",
+      "type": "TextInput",
+      "props": {
+        "label": "Actual pallet code",
+        "value": {
+          "$ref": "state.package_code"
+        },
+        "placeholder": "Scan or type the pallet code"
+      },
+      "events": {
+        "input": {
+          "calls": [
+            {
+              "type": "local",
+              "key": "set",
+              "params": {
+                "path": "state.package_code",
+                "value": {
+                  "$ref": "event.value"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bind_pallet",
+      "type": "ActionButton",
+      "props": {
+        "label": "Bind current product facts to pallet",
+        "variant": "secondary"
+      },
+      "events": {
+        "click": {
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv03.inbound.pallet_bind",
+              "kwargs": {
+                "order_id": {
+                  "$ref": "state.order_id"
+                },
+                "product_id": {
+                  "$ref": "state.product.id"
+                },
+                "package_code": {
+                  "$ref": "state.package_code"
+                },
+                "location_id": {
+                  "$ref": "state.current_location_id"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "apply_snapshot"
+            },
+            {
+              "type": "local",
+              "key": "set",
+              "params": {
+                "path": "state.fact_details",
+                "value": {
+                  "$ref": "result.fact_details"
+                }
+              }
+            },
+            {
+              "type": "local",
+              "key": "set",
+              "params": {
+                "path": "state.package_code",
+                "value": ""
+              }
+            }
+          ],
+          "message": {
+            "text": "Real receipt move lines assigned to the pallet package",
+            "type": "success"
+          }
+        }
+      }
+    },
+    {
+      "id": "plan_fact",
+      "type": "PlanFactBoard",
+      "props": {
+        "plan": {
+          "$ref": "state.plan"
+        },
+        "facts": {
+          "$ref": "state.facts"
+        }
+      },
+      "events": {
+        "update": {
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv03.inbound.update",
+              "kwargs": {
+                "order_id": {
+                  "$ref": "state.order_id"
+                },
+                "fact_id": {
+                  "$ref": "event.fact_id"
+                },
+                "quantity": {
+                  "$ref": "event.quantity"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "apply_snapshot"
+            },
+            {
+              "type": "local",
+              "key": "set",
+              "params": {
+                "path": "state.fact_details",
+                "value": {
+                  "$ref": "result.fact_details"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Real receipt fact updated",
+            "type": "success"
+          }
+        },
+        "delete": {
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv03.inbound.delete",
+              "kwargs": {
+                "order_id": {
+                  "$ref": "state.order_id"
+                },
+                "fact_id": {
+                  "$ref": "event.fact_id"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "apply_snapshot"
+            },
+            {
+              "type": "local",
+              "key": "set",
+              "params": {
+                "path": "state.fact_details",
+                "value": {
+                  "$ref": "result.fact_details"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Receipt fact cleared",
+            "type": "warning"
+          }
+        }
+      },
+      "visibleWhen": {
+        "path": "state.operation.state",
+        "op": "ne",
+        "value": "done"
+      }
+    },
+    {
+      "id": "details",
+      "type": "RecordCardList",
+      "props": {
+        "title": "Actual receipt move lines",
+        "records": {
+          "$ref": "state.fact_details"
+        },
+        "titleField": "product",
+        "subtitleFields": [
+          "lot",
+          "location",
+          "package"
+        ],
+        "quantityField": "quantity",
+        "emptyText": "No scanned receipt facts yet"
+      }
+    },
+    {
+      "id": "actions",
+      "type": "ActionBar",
+      "props": {},
+      "children": [
+        {
+          "id": "validate",
+          "type": "ActionButton",
+          "props": {
+            "label": "Validate real receipt",
+            "variant": "primary",
+            "disabledWhen": {
+              "path": "state.totals.difference_count",
+              "op": "gt",
+              "value": 0
+            }
+          },
+          "events": {
+            "click": {
+              "calls": [
+                {
+                  "type": "orm",
+                  "key": "tv03.inbound.validate",
+                  "kwargs": {
+                    "order_id": {
+                      "$ref": "state.order_id"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "local",
+                  "key": "set",
+                  "params": {
+                    "path": "state.fact_details",
+                    "value": {
+                      "$ref": "result.fact_details"
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Odoo stock receipt validation completed",
+                "type": "success"
+              }
+            }
+          },
+          "visibleWhen": {
+            "path": "state.operation.state",
+            "op": "ne",
+            "value": "done"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plan_readonly",
+      "type": "RecordCardList",
+      "visibleWhen": {
+        "path": "state.operation.state",
+        "op": "eq",
+        "value": "done"
+      },
+      "props": {
+        "title": "Inbound plan",
+        "records": {
+          "$ref": "state.plan"
+        },
+        "titleField": "product",
+        "subtitleFields": [
+          "tracking"
+        ],
+        "quantityField": "quantity",
+        "emptyText": "No plan lines"
+      }
+    }
+  ]
+}

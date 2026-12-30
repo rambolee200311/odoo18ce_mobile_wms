@@ -1,0 +1,133 @@
+{
+  "key": "tv02_cycle_count",
+  "title": "Cycle count",
+  "layout": "operation",
+  "parsers": {"cycle_count_prefix": "CC:"},
+  "initialState": {
+    "ticket_code": "TV-CC-01",
+    "ticket": null,
+    "tickets": [],
+    "scope": {"location_id": false, "location": "", "package_id": false, "package": ""},
+    "product": null,
+    "candidate": null,
+    "session_token": "",
+    "resume_token": "",
+    "plan": [],
+    "facts": [],
+    "differences": [],
+    "totals": {},
+    "pending": {"lot_id": false, "lot": "", "quantity": null, "dirty": false},
+    "scan_label": "Scan a count sheet or select one below",
+    "message": "Choose a count sheet to begin.",
+    "message_type": "info",
+    "js_plugins": {}
+  },
+  "components": [
+    {"id":"header","type":"PageHeader","props":{"title":"Cycle count","subtitle":"Independent addon · simulated stock count"}},
+    {"id":"summary","type":"OperationSummary","props":{"operation":{"$ref":"state.ticket"},"scope":{"$ref":"state.scope"},"product":{"$ref":"state.product"},"totals":{"$ref":"state.totals"}}},
+    {
+      "id":"ticket_picker","type":"CountTicketPicker","visibleWhen":{"path":"state.ticket","op":"not_truthy"},
+      "props":{"title":"Choose a count sheet","tickets":{"$ref":"state.tickets"}},
+      "events":{"load":{"calls":[
+        {"type":"orm","key":"ext.count.list","assign":{"tickets":"result"}},
+        {"type":"cycle_count","key":"restore_token"}
+      ]},"select":{"calls":[
+        {"type":"orm","key":"ext.count.enter","kwargs":{"ticket_code":{"$ref":"event.ticket_code"},"previous_token":{"$ref":"state.resume_token"}},"assign":{"ticket":"result.ticket","plan":"result.plan","facts":"result.facts","differences":"result.differences","totals":"result.totals","session_token":"result.lock.session_token"}},
+        {"type":"cycle_count","key":"persist_token"},
+        {"type":"orm","key":"tv02.js.bundle","args":[["tv02_positive_quantity","tv02_clean_lot"]],"assign":{"js_plugins":"result"}}
+      ],"message":{"text":"Count sheet opened","type":"success"}}}
+    },
+    {
+      "id":"scan","type":"ScanInput","props":{"label":{"$ref":"state.scan_label"},"placeholder":"Scan continuously","parsers":["tv02_cycle_count_sheet","tv02_gs1","tv02_multi_sn"]},
+      "events":{
+        "load":{"calls":[{"type":"orm","key":"ext.count.list","assign":{"tickets":"result"}},{"type":"cycle_count","key":"restore_token"}]},
+        "scan":{
+          "guard":{"op":"not_truthy","path":"state.pending.dirty"},
+          "guardMessage":"Save or clear the current count input before switching objects.",
+          "calls":[{"type":"orm","key":"ext.count.resolve","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"barcode":{"$ref":"event.value"},"current_product_id":{"$ref":"state.product.id"},"session_token":{"$ref":"state.session_token"}}}],
+          "routes":[
+            {"when":{"type":"parser_format","format":"cycle_count_ticket"},"calls":[
+              {"type":"orm","key":"ext.count.enter","kwargs":{"ticket_code":{"$ref":"event.parsed.value.ticket_code"},"previous_token":{"$ref":"state.resume_token"}},"assign":{"ticket":"result.ticket","plan":"result.plan","facts":"result.facts","differences":"result.differences","totals":"result.totals","session_token":"result.lock.session_token"}},
+              {"type":"cycle_count","key":"persist_token"},
+              {"type":"orm","key":"tv02.js.bundle","args":[["tv02_positive_quantity","tv02_clean_lot"]],"assign":{"js_plugins":"result"}}
+            ]},
+            {"when":{"all":[{"type":"tv02_count_candidate","kind":"location"},{"path":"state.ticket","op":"truthy"}]},"calls":[
+              {"type":"cycle_count","key":"select_candidate","options":{"kind":"location"}},
+              {"type":"orm","key":"ext.count.open_location","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"location_id":{"$ref":"state.candidate.id"},"session_token":{"$ref":"state.session_token"}}},
+              {"type":"cycle_count","key":"set_location"}
+            ]},
+            {"when":{"all":[{"type":"tv02_count_candidate","kind":"package"},{"path":"state.scope.location_id","op":"truthy"}]},"calls":[
+              {"type":"cycle_count","key":"select_candidate","options":{"kind":"package"}},
+              {"type":"orm","key":"ext.count.open_package","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"location_id":{"$ref":"state.scope.location_id"},"package_id":{"$ref":"state.candidate.id"},"session_token":{"$ref":"state.session_token"}}},
+              {"type":"cycle_count","key":"set_package"}
+            ]},
+            {"when":{"all":[{"type":"tv02_count_candidate","kind":"product"},{"path":"state.scope.location_id","op":"truthy"}]},"calls":[
+              {"type":"cycle_count","key":"select_candidate","options":{"kind":"product"}},
+              {"type":"orm","key":"ext.count.select_product","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"location_id":{"$ref":"state.scope.location_id"},"package_id":{"$ref":"state.scope.package_id"},"product_id":{"$ref":"state.candidate.id"},"session_token":{"$ref":"state.session_token"}}},
+              {"type":"cycle_count","key":"set_product"}
+            ]},
+            {"when":{"all":[{"type":"tv02_count_candidate","kind":"lot"},{"path":"state.product.tracking","op":"eq","value":"lot"}]},"calls":[
+              {"type":"cycle_count","key":"select_candidate","options":{"kind":"lot"}},
+              {"type":"cycle_count","key":"set_lot"}
+            ]},
+            {"when":{"all":[{"type":"tv02_count_candidate","kind":"lot"},{"path":"state.product.tracking","op":"eq","value":"serial"}]},"calls":[
+              {"type":"cycle_count","key":"select_candidate","options":{"kind":"lot"}},
+              {"type":"orm","key":"ext.count.capture","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"location_id":{"$ref":"state.scope.location_id"},"package_id":{"$ref":"state.scope.package_id"},"product_id":{"$ref":"state.product.id"},"lot_id":{"$ref":"state.candidate.id"},"quantity":1,"session_token":{"$ref":"state.session_token"},"request_key":{"$ref":"event.request_key"}}},
+              {"type":"cycle_count","key":"apply_snapshot"},
+              {"type":"cycle_count","key":"clear_pending"}
+            ]},
+            {"when":{"type":"parser_format","format":"gs1"},"calls":[
+              {"type":"orm","key":"ext.count.resolve","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"barcode":{"$ref":"event.parsed.value.lot"},"current_product_id":{"$ref":"state.product.id"},"session_token":{"$ref":"state.session_token"}}},
+              {"type":"cycle_count","key":"select_candidate","options":{"kind":"lot"}},
+              {"type":"cycle_count","key":"set_lot"}
+            ]}
+          ],
+          "message":{"text":"Count scan processed","type":"success","when":{"path":"state.ticket","op":"truthy"}}
+        }
+      }
+    },
+    {
+      "id":"count_capture","type":"CycleCountCapture","visibleWhen":{"path":"state.ticket","op":"truthy"},
+      "props":{"product":{"$ref":"state.product"},"pending":{"$ref":"state.pending"},"scope":{"$ref":"state.scope"},"facts":{"$ref":"state.facts"}},
+      "events":{
+        "input":{"calls":[{"type":"cycle_count","key":"record_input"}]},
+        "confirm":{
+          "validators":[
+            {"key":"tv02_count_positive","value":{"$ref":"event.quantity"},"params":{"allowDecimals":true}},
+            {"key":"tv02_isolated_js","value":{"$ref":"event.quantity"},"params":{"script_key":"tv02_positive_quantity"}},
+            {"key":"tv02_isolated_js","value":{"$ref":"state.pending.lot"},"params":{"script_key":"tv02_clean_lot"},"when":{"path":"state.product.tracking","op":"eq","value":"lot"}}
+          ],
+          "calls":[
+            {"type":"orm","key":"ext.count.capture","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"location_id":{"$ref":"state.scope.location_id"},"package_id":{"$ref":"state.scope.package_id"},"product_id":{"$ref":"event.product_id"},"lot_id":{"$ref":"event.lot_id"},"quantity":{"$ref":"event.quantity"},"session_token":{"$ref":"state.session_token"},"request_key":{"$ref":"event.request_key"}}},
+            {"type":"cycle_count","key":"apply_snapshot"},
+            {"type":"cycle_count","key":"clear_pending"}
+          ],
+          "message":{"text":"Count fact saved","type":"success"}
+        }
+      }
+    },
+    {"id":"status","type":"StatusMessage","props":{"text":{"$ref":"state.message"},"tone":{"$ref":"state.message_type"}}},
+    {
+      "id":"plan_fact","type":"PlanFactBoard","visibleWhen":{"path":"state.ticket","op":"truthy"},
+      "props":{"plan":{"$ref":"state.plan"},"facts":{"$ref":"state.facts"}},
+      "events":{
+        "update":{"calls":[
+          {"type":"orm","key":"ext.count.update_fact","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"fact_id":{"$ref":"event.fact_id"},"quantity":{"$ref":"event.quantity"},"session_token":{"$ref":"state.session_token"},"request_key":{"$ref":"event.request_key"}}},
+          {"type":"cycle_count","key":"apply_snapshot"}
+        ],"message":{"text":"Count line corrected","type":"success"}},
+        "delete":{"calls":[
+          {"type":"orm","key":"ext.count.delete_fact","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"fact_id":{"$ref":"event.fact_id"},"session_token":{"$ref":"state.session_token"},"request_key":{"$ref":"event.request_key"}}},
+          {"type":"cycle_count","key":"apply_snapshot"}
+        ],"message":{"text":"Count line deleted","type":"warning"}}
+      }
+    },
+    {
+      "id":"actions","type":"ActionBar","props":{},"visibleWhen":{"path":"state.ticket","op":"truthy"},
+      "children":[
+        {"id":"confirm_count","type":"ActionButton","props":{"label":"Confirm count sheet","variant":"primary"},"events":{"click":{"calls":[{"type":"orm","key":"ext.count.validate","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"session_token":{"$ref":"state.session_token"}}},{"type":"cycle_count","key":"apply_snapshot"},{"type":"cycle_count","key":"clear_token"}],"message":{"text":"Count sheet confirmed; variances are recorded","type":"success"}}}},
+        {"id":"cancel_count","type":"ActionButton","props":{"label":"Cancel count sheet","variant":"secondary"},"events":{"click":{"calls":[{"type":"orm","key":"ext.count.cancel","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"session_token":{"$ref":"state.session_token"}}},{"type":"cycle_count","key":"apply_snapshot"},{"type":"cycle_count","key":"clear_token"}],"message":{"text":"Count sheet cancelled","type":"warning"}}}},
+        {"id":"exit_count","type":"ActionButton","props":{"label":"Exit and release lock","variant":"secondary"},"events":{"click":{"calls":[{"type":"orm","key":"ext.count.exit","kwargs":{"ticket_id":{"$ref":"state.ticket.id"},"session_token":{"$ref":"state.session_token"}}},{"type":"cycle_count","key":"apply_snapshot"},{"type":"cycle_count","key":"clear_token"}],"message":{"text":"Count lock released","type":"info"}}}}
+      ]
+    }
+  ]
+}

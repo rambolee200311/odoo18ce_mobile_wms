@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_tv02_enter" model="pda.runtime.action">
+        <field name="name">TV-02 Enter or resume operation</field><field name="key">tv02.enter</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_enter</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_code', 'previous_token'], 'required': ['operation_code'], 'types': {'operation_code': {'type': 'string', 'max_length': 64}, 'previous_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_snapshot" model="pda.runtime.action">
+        <field name="name">TV-02 Read operation snapshot</field><field name="key">tv02.snapshot</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_snapshot</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'session_token'], 'required': ['operation_id'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_resolve_gs1" model="pda.runtime.action">
+        <field name="name">TV-02 Resolve GS1 test identifier</field><field name="key">tv02.resolve_gs1</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_resolve_gs1</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'gtin', 'lot_name', 'location_id', 'package_id', 'session_token'], 'required': ['operation_id', 'gtin', 'lot_name', 'location_id', 'session_token'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'gtin': {'type': 'string', 'max_length': 32}, 'lot_name': {'type': 'string', 'max_length': 128}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'any'}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_resolve" model="pda.runtime.action">
+        <field name="name">TV-02 Resolve barcode candidates</field><field name="key">tv02.resolve</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_resolve_barcode</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'barcode', 'current_product_id', 'session_token'], 'required': ['operation_id', 'barcode', 'session_token'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'barcode': {'type': 'string', 'max_length': 512}, 'current_product_id': {'type': 'any'}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_open_scope" model="pda.runtime.action">
+        <field name="name">TV-02 Open a location or package scope</field><field name="key">tv02.open_scope</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_open_scope</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'location_id', 'package_id', 'session_token'], 'required': ['operation_id', 'location_id', 'session_token'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'any'}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_select_product" model="pda.runtime.action">
+        <field name="name">TV-02 Select product in the current scope</field><field name="key">tv02.select_product</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_select_product</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'location_id', 'package_id', 'product_id', 'session_token'], 'required': ['operation_id', 'location_id', 'product_id', 'session_token'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'any'}, 'product_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_capture" model="pda.runtime.action">
+        <field name="name">TV-02 Save or accumulate a fact</field><field name="key">tv02.capture</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_capture_fact</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'location_id', 'package_id', 'product_id', 'lot_id', 'quantity', 'session_token', 'request_key'], 'required': ['operation_id', 'location_id', 'product_id', 'quantity', 'session_token', 'request_key'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'any'}, 'product_id': {'type': 'integer', 'min': 1}, 'lot_id': {'type': 'any'}, 'quantity': {'type': 'number', 'min': 0.0001, 'max': 100000}, 'session_token': {'type': 'string', 'max_length': 128}, 'request_key': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_capture_batch" model="pda.runtime.action">
+        <field name="name">TV-02 Atomic batch serial capture</field><field name="key">tv02.capture_batch</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_capture_batch_serials</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'location_id', 'package_id', 'product_id', 'serial_ids', 'session_token', 'request_key'], 'required': ['operation_id', 'location_id', 'product_id', 'serial_ids', 'session_token', 'request_key'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'any'}, 'product_id': {'type': 'integer', 'min': 1}, 'serial_ids': {'type': 'array', 'max_length': 100, 'items': {'type': 'string', 'max_length': 128}}, 'session_token': {'type': 'string', 'max_length': 128}, 'request_key': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_update_fact" model="pda.runtime.action">
+        <field name="name">TV-02 Modify a fact line</field><field name="key">tv02.update_fact</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_update_fact</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'fact_id', 'quantity', 'session_token', 'request_key'], 'required': ['operation_id', 'fact_id', 'quantity', 'session_token', 'request_key'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'fact_id': {'type': 'integer', 'min': 1}, 'quantity': {'type': 'number', 'min': 0.0001, 'max': 100000}, 'session_token': {'type': 'string', 'max_length': 128}, 'request_key': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_delete_fact" model="pda.runtime.action">
+        <field name="name">TV-02 Delete a fact line</field><field name="key">tv02.delete_fact</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_delete_fact</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'fact_id', 'session_token', 'request_key'], 'required': ['operation_id', 'fact_id', 'session_token', 'request_key'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'fact_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}, 'request_key': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_exit" model="pda.runtime.action">
+        <field name="name">TV-02 Exit operation and release lock</field><field name="key">tv02.exit</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_exit</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'session_token'], 'required': ['operation_id', 'session_token'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_unlock" model="pda.runtime.action">
+        <field name="name">TV-02 Supervisor unlock</field><field name="key">tv02.force_unlock</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_force_unlock</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_supervisor')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'reason'], 'required': ['operation_id'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'reason': {'type': 'string', 'max_length': 256}}}}"/>
+    </record>
+    <record id="action_tv02_validate" model="pda.runtime.action">
+        <field name="name">TV-02 Validate entire operation</field><field name="key">tv02.validate</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_validate</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'session_token'], 'required': ['operation_id', 'session_token'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_cancel" model="pda.runtime.action">
+        <field name="name">TV-02 Cancel entire operation</field><field name="key">tv02.cancel</field>
+        <field name="model_name">pda.tv02.operation</field><field name="method_name">action_cancel</field>
+        <field name="call_mode">model</field><field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['operation_id', 'session_token'], 'required': ['operation_id', 'session_token'], 'types': {'operation_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv02_js_bundle" model="pda.runtime.action">
+        <field name="name">TV-02 Read registered sandboxed JS plugins</field><field name="key">tv02.js.bundle</field>
+        <field name="model_name">pda.tv02.js.plugin</field><field name="method_name">action_get_bundle</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [{'type': 'array', 'max_length': 30, 'items': {'type': 'string', 'max_length': 80}}], 'min_args': 1, 'max_args': 1, 'kwargs': {'allowed': [], 'required': []}}"/>
+        <field name="max_results">30</field>
+    </record>
+</odoo>

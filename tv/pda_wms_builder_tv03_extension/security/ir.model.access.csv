@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pda_tv03_integration_operator,pda.tv03.integration operator,model_pda_tv03_integration,pda_wms_builder_tv02.group_tv02_operator,1,1,0,0
+access_pda_tv03_integration_admin,pda.tv03.integration admin,model_pda_tv03_integration,base.group_system,1,1,0,0
+access_tv03_inbound_order_operator,world.depot.inbound.order tv03 operator,worlddepot.model_world_depot_inbound_order,pda_wms_builder_tv02.group_tv02_operator,1,1,0,0
+access_tv03_inbound_order_admin,world.depot.inbound.order tv03 admin,worlddepot.model_world_depot_inbound_order,base.group_system,1,1,0,0
+access_tv03_inbound_order_product_operator,world.depot.inbound.order.product tv03 operator,worlddepot.model_world_depot_inbound_order_product,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv03_inbound_order_product_admin,world.depot.inbound.order.product tv03 admin,worlddepot.model_world_depot_inbound_order_product,base.group_system,1,0,0,0
+access_tv03_inbound_order_pallet_line_operator,world.depot.inbound.order.products.pallet tv03 operator,worlddepot.model_world_depot_inbound_order_products_pallet,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv03_inbound_order_pallet_line_admin,world.depot.inbound.order.products.pallet tv03 admin,worlddepot.model_world_depot_inbound_order_products_pallet,base.group_system,1,0,0,0
+access_tv03_inbound_serial_plan_operator,world.depot.inbound.order.product.serial.number tv03 operator,worlddepot.model_world_depot_inbound_order_product_serial_number,pda_wms_builder_tv02.group_tv02_operator,1,0,0,0
+access_tv03_inbound_serial_plan_admin,world.depot.inbound.order.product.serial.number tv03 admin,worlddepot.model_world_depot_inbound_order_product_serial_number,base.group_system,1,0,0,0

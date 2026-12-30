@@ -1,0 +1,946 @@
+{
+  "key": "tv02_nonpallet_operation",
+  "title": "Non-pallet operation",
+  "layout": "operation",
+  "initialState": {
+    "operation_code": "TV-OP-N01",
+    "operation": null,
+    "scope": {
+      "location_id": false,
+      "package_id": false
+    },
+    "product": null,
+    "selected_candidate": null,
+    "session_token": "",
+    "resume_token": "",
+    "plan": [],
+    "facts": [],
+    "differences": [],
+    "totals": {},
+    "pending": {
+      "lot_id": false,
+      "lot": "",
+      "quantity": null,
+      "dirty": false
+    },
+    "scan_label": "Scan a planned location",
+    "message": "Restoring the operation session…",
+    "message_type": "info",
+    "js_plugins": {}
+  },
+  "components": [
+    {
+      "id": "header",
+      "type": "PageHeader",
+      "props": {
+        "title": "Non-pallet operation",
+        "subtitle": "TV-02 · location and product scopes"
+      }
+    },
+    {
+      "id": "summary",
+      "type": "OperationSummary",
+      "props": {
+        "operation": {
+          "$ref": "state.operation"
+        },
+        "scope": {
+          "$ref": "state.scope"
+        },
+        "product": {
+          "$ref": "state.product"
+        },
+        "totals": {
+          "$ref": "state.totals"
+        }
+      }
+    },
+    {
+      "id": "scan",
+      "type": "ScanInput",
+      "props": {
+        "label": {
+          "$ref": "state.scan_label"
+        },
+        "placeholder": "Focus here and scan",
+        "parsers": [
+          "tv02_multi_sn",
+          "tv02_gs1"
+        ]
+      },
+      "events": {
+        "load": {
+          "calls": [
+            {
+              "type": "wms",
+              "key": "restore_session",
+              "params": {
+                "operation_code": {
+                  "$ref": "state.operation_code"
+                }
+              }
+            },
+            {
+              "type": "orm",
+              "key": "tv02.enter",
+              "kwargs": {
+                "operation_code": {
+                  "$ref": "state.operation_code"
+                },
+                "previous_token": {
+                  "$ref": "state.resume_token"
+                }
+              },
+              "assign": {
+                "operation": "result.operation",
+                "plan": "result.plan",
+                "facts": "result.facts",
+                "differences": "result.differences",
+                "totals": "result.totals",
+                "session_token": "result.lock.session_token"
+              }
+            },
+            {
+              "type": "wms",
+              "key": "persist_session",
+              "params": {
+                "operation_code": {
+                  "$ref": "state.operation_code"
+                },
+                "session_token": {
+                  "$ref": "state.session_token"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "load_js_plugins",
+              "params": {
+                "keys": [
+                  "tv02_positive_quantity",
+                  "tv02_clean_lot"
+                ]
+              }
+            }
+          ]
+        },
+        "scan": {
+          "guard": {
+            "op": "not_truthy",
+            "path": "state.pending.dirty"
+          },
+          "guardMessage": "Confirm or clear the current product input before switching objects.",
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv02.resolve",
+              "kwargs": {
+                "operation_id": {
+                  "$ref": "state.operation.id"
+                },
+                "barcode": {
+                  "$ref": "event.value"
+                },
+                "current_product_id": {
+                  "$ref": "state.product.id"
+                },
+                "session_token": {
+                  "$ref": "state.session_token"
+                }
+              }
+            }
+          ],
+          "routes": [
+            {
+              "when": {
+                "type": "parser_format",
+                "format": "multi_sn"
+              },
+              "calls": [
+                {
+                  "type": "orm",
+                  "key": "tv02.resolve",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "barcode": {
+                      "$ref": "event.parsed.value.product"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "product"
+                  }
+                },
+                {
+                  "type": "orm",
+                  "key": "tv02.select_product",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "location_id": {
+                      "$ref": "state.scope.location_id"
+                    },
+                    "package_id": {
+                      "$ref": "state.scope.package_id"
+                    },
+                    "product_id": {
+                      "$ref": "state.selected_candidate.id"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  },
+                  "assign": {
+                    "product": "result"
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "product_changed"
+                },
+                {
+                  "type": "orm",
+                  "key": "tv02.capture_batch",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "location_id": {
+                      "$ref": "state.scope.location_id"
+                    },
+                    "package_id": {
+                      "$ref": "state.scope.package_id"
+                    },
+                    "product_id": {
+                      "$ref": "state.product.id"
+                    },
+                    "serial_ids": {
+                      "$ref": "event.parsed.value.sns"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    },
+                    "request_key": {
+                      "$ref": "event.request_key"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "wms",
+                  "key": "clear_pending"
+                }
+              ]
+            },
+            {
+              "when": {
+                "type": "parser_format",
+                "format": "gs1"
+              },
+              "calls": [
+                {
+                  "type": "orm",
+                  "key": "tv02.resolve_gs1",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "gtin": {
+                      "$ref": "event.parsed.value.gtin"
+                    },
+                    "lot_name": {
+                      "$ref": "event.parsed.value.lot"
+                    },
+                    "location_id": {
+                      "$ref": "state.scope.location_id"
+                    },
+                    "package_id": {
+                      "$ref": "state.scope.package_id"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "choose_gs1"
+                }
+              ]
+            },
+            {
+              "when": {
+                "type": "candidate",
+                "kind": "location"
+              },
+              "calls": [
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "location"
+                  }
+                },
+                {
+                  "type": "orm",
+                  "key": "tv02.open_scope",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "location_id": {
+                      "$ref": "state.selected_candidate.id"
+                    },
+                    "package_id": false,
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  },
+                  "assign": {
+                    "scope": "result.scope"
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "reset_lower_scope"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "type": "candidate",
+                    "kind": "package"
+                  },
+                  {
+                    "path": "state.scope.location_id",
+                    "op": "truthy"
+                  }
+                ]
+              },
+              "calls": [
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "package"
+                  }
+                },
+                {
+                  "type": "orm",
+                  "key": "tv02.open_scope",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "location_id": {
+                      "$ref": "state.scope.location_id"
+                    },
+                    "package_id": {
+                      "$ref": "state.selected_candidate.id"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  },
+                  "assign": {
+                    "scope": "result.scope"
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "reset_lower_scope"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "type": "candidate",
+                    "kind": "product"
+                  },
+                  {
+                    "path": "state.scope.location_id",
+                    "op": "truthy"
+                  }
+                ]
+              },
+              "calls": [
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "product"
+                  }
+                },
+                {
+                  "type": "orm",
+                  "key": "tv02.select_product",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "location_id": {
+                      "$ref": "state.scope.location_id"
+                    },
+                    "package_id": {
+                      "$ref": "state.scope.package_id"
+                    },
+                    "product_id": {
+                      "$ref": "state.selected_candidate.id"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  },
+                  "assign": {
+                    "product": "result"
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "product_changed"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "type": "candidate",
+                    "kind": "lot"
+                  },
+                  {
+                    "type": "candidate_matches_product"
+                  },
+                  {
+                    "path": "state.product.tracking",
+                    "op": "eq",
+                    "value": "serial"
+                  }
+                ]
+              },
+              "calls": [
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "lot"
+                  }
+                },
+                {
+                  "type": "orm",
+                  "key": "tv02.capture",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "location_id": {
+                      "$ref": "state.scope.location_id"
+                    },
+                    "package_id": {
+                      "$ref": "state.scope.package_id"
+                    },
+                    "product_id": {
+                      "$ref": "state.product.id"
+                    },
+                    "lot_id": {
+                      "$ref": "state.selected_candidate.id"
+                    },
+                    "quantity": 1,
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    },
+                    "request_key": {
+                      "$ref": "event.request_key"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "wms",
+                  "key": "clear_pending"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "type": "candidate",
+                    "kind": "lot"
+                  },
+                  {
+                    "type": "candidate_matches_product"
+                  },
+                  {
+                    "path": "state.product.tracking",
+                    "op": "eq",
+                    "value": "lot"
+                  }
+                ]
+              },
+              "calls": [
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "lot"
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "set_pending_lot"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "type": "candidate",
+                    "kind": "tracking_candidate"
+                  },
+                  {
+                    "type": "candidate_matches_product"
+                  },
+                  {
+                    "path": "state.product.tracking",
+                    "op": "eq",
+                    "value": "lot"
+                  }
+                ]
+              },
+              "calls": [
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "tracking_candidate"
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "set_pending_lot"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "type": "candidate",
+                    "kind": "tracking_candidate"
+                  },
+                  {
+                    "type": "candidate_matches_product"
+                  },
+                  {
+                    "path": "state.product.tracking",
+                    "op": "eq",
+                    "value": "serial"
+                  }
+                ]
+              },
+              "calls": [
+                {
+                  "type": "wms",
+                  "key": "select_candidate",
+                  "params": {
+                    "kind": "tracking_candidate"
+                  }
+                },
+                {
+                  "type": "orm",
+                  "key": "tv02.capture",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "location_id": {
+                      "$ref": "state.scope.location_id"
+                    },
+                    "package_id": {
+                      "$ref": "state.scope.package_id"
+                    },
+                    "product_id": {
+                      "$ref": "state.product.id"
+                    },
+                    "lot_id": {
+                      "$ref": "state.selected_candidate.id"
+                    },
+                    "quantity": 1,
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    },
+                    "request_key": {
+                      "$ref": "event.request_key"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "wms",
+                  "key": "clear_pending"
+                }
+              ]
+            }
+          ],
+          "message": {
+            "text": "Scan processed",
+            "type": "success",
+            "when": {
+              "path": "state.operation",
+              "op": "truthy"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tracking",
+      "type": "ProductTrackingInput",
+      "props": {
+        "product": {
+          "$ref": "state.product"
+        },
+        "pending": {
+          "$ref": "state.pending"
+        }
+      },
+      "events": {
+        "input": {
+          "calls": [
+            {
+              "type": "wms",
+              "key": "track_input"
+            }
+          ]
+        },
+        "confirm": {
+          "validators": [
+            {
+              "key": "positive",
+              "value": {
+                "$ref": "event.value.quantity"
+              }
+            },
+            {
+              "key": "database_js",
+              "value": {
+                "$ref": "event.value.quantity"
+              },
+              "params": {
+                "script_key": "tv02_positive_quantity"
+              }
+            },
+            {
+              "key": "database_js",
+              "value": {
+                "$ref": "state.pending.lot"
+              },
+              "params": {
+                "script_key": "tv02_clean_lot"
+              },
+              "when": {"path": "state.product.tracking", "op": "eq", "value": "lot"}
+            }
+          ],
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv02.capture",
+              "kwargs": {
+                "operation_id": {
+                  "$ref": "state.operation.id"
+                },
+                "location_id": {
+                  "$ref": "state.scope.location_id"
+                },
+                "package_id": {
+                  "$ref": "state.scope.package_id"
+                },
+                "product_id": {
+                  "$ref": "event.value.product_id"
+                },
+                "lot_id": {
+                  "$ref": "event.value.lot_id"
+                },
+                "quantity": {
+                  "$ref": "event.value.quantity"
+                },
+                "session_token": {
+                  "$ref": "state.session_token"
+                },
+                "request_key": {
+                  "$ref": "event.request_key"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "apply_snapshot"
+            },
+            {
+              "type": "wms",
+              "key": "clear_pending"
+            }
+          ],
+          "message": {
+            "text": "Fact saved",
+            "type": "success"
+          }
+        }
+      }
+    },
+    {
+      "id": "status",
+      "type": "StatusMessage",
+      "props": {
+        "text": {
+          "$ref": "state.message"
+        },
+        "tone": {
+          "$ref": "state.message_type"
+        }
+      }
+    },
+    {
+      "id": "board",
+      "type": "PlanFactBoard",
+      "props": {
+        "plan": {
+          "$ref": "state.plan"
+        },
+        "facts": {
+          "$ref": "state.facts"
+        }
+      },
+      "events": {
+        "update": {
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv02.update_fact",
+              "kwargs": {
+                "operation_id": {
+                  "$ref": "state.operation.id"
+                },
+                "fact_id": {
+                  "$ref": "event.fact_id"
+                },
+                "quantity": {
+                  "$ref": "event.quantity"
+                },
+                "session_token": {
+                  "$ref": "state.session_token"
+                },
+                "request_key": {
+                  "$ref": "event.request_key"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "apply_snapshot"
+            }
+          ],
+          "message": {
+            "text": "Fact updated",
+            "type": "success"
+          }
+        },
+        "delete": {
+          "calls": [
+            {
+              "type": "orm",
+              "key": "tv02.delete_fact",
+              "kwargs": {
+                "operation_id": {
+                  "$ref": "state.operation.id"
+                },
+                "fact_id": {
+                  "$ref": "event.fact_id"
+                },
+                "session_token": {
+                  "$ref": "state.session_token"
+                },
+                "request_key": {
+                  "$ref": "event.request_key"
+                }
+              }
+            },
+            {
+              "type": "wms",
+              "key": "apply_snapshot"
+            }
+          ],
+          "message": {
+            "text": "Fact removed",
+            "type": "warning"
+          }
+        }
+      }
+    },
+    {
+      "id": "bar",
+      "type": "ActionBar",
+      "props": {},
+      "children": [
+        {
+          "id": "validate",
+          "type": "ActionButton",
+          "props": {
+            "label": "Validate whole operation",
+            "variant": "primary",
+            "disabledWhen": {
+              "path": "state.totals.difference_count",
+              "op": "gt",
+              "value": 0
+            }
+          },
+          "events": {
+            "click": {
+              "calls": [
+                {
+                  "type": "orm",
+                  "key": "tv02.validate",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "wms",
+                  "key": "clear_session",
+                  "params": {
+                    "operation_code": {
+                      "$ref": "state.operation_code"
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Operation validated",
+                "type": "success"
+              }
+            }
+          }
+        },
+        {
+          "id": "cancel",
+          "type": "ActionButton",
+          "props": {
+            "label": "Cancel entire operation",
+            "variant": "secondary"
+          },
+          "events": {
+            "click": {
+              "calls": [
+                {
+                  "type": "orm",
+                  "key": "tv02.cancel",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "wms",
+                  "key": "clear_session",
+                  "params": {
+                    "operation_code": {
+                      "$ref": "state.operation_code"
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Operation cancelled",
+                "type": "warning"
+              }
+            }
+          }
+        },
+        {
+          "id": "exit",
+          "type": "ActionButton",
+          "props": {
+            "label": "Exit and release lock",
+            "variant": "secondary"
+          },
+          "events": {
+            "click": {
+              "calls": [
+                {
+                  "type": "orm",
+                  "key": "tv02.exit",
+                  "kwargs": {
+                    "operation_id": {
+                      "$ref": "state.operation.id"
+                    },
+                    "session_token": {
+                      "$ref": "state.session_token"
+                    }
+                  }
+                },
+                {
+                  "type": "wms",
+                  "key": "apply_snapshot"
+                },
+                {
+                  "type": "wms",
+                  "key": "clear_session",
+                  "params": {
+                    "operation_code": {
+                      "$ref": "state.operation_code"
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Operation session released",
+                "type": "info"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_inbound_lot_code_label" model="ir.actions.report">
+        <field name="name">Inbound Product Lot Code Labels</field>
+        <field name="model">world.depot.inbound.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock_barcode_lite.report_inbound_lot_code_label</field>
+        <field name="report_file">stock_barcode_lite.report_inbound_lot_code_label</field>
+        <field name="print_report_name">'Inbound Lot Labels - %s' % (object.vsourcebillcode or object.billno or object.reference or object.id)</field>
+        <field name="paperformat_id" ref="paperformat_inbound_pallet_label"/>
+        <field name="binding_model_id" ref="worlddepot.model_world_depot_inbound_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_inbound_lot_code_label">
+        <t t-set="data_report_margin_top" t-value="6"/>
+        <t t-set="data_report_header_spacing" t-value="0"/>
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lines" t-value="lines_by_order.get(o.id, [])"/>
+                <t t-foreach="lines" t-as="line">
+                    <div class="page label-page">
+                        <style>
+                            @page {
+                                margin-top: 10mm !important;
+                                margin-bottom: 6mm;
+                                margin-left: 6mm;
+                                margin-right: 6mm;
+                            }
+
+                            html,
+                            body,
+                            #wrapwrap,
+                            main {
+                                margin-top: 0 !important;
+                                padding-top: 0 !important;
+                            }
+
+                            .inbound-label-header {
+                                page-break-inside: avoid;
+                                break-inside: avoid;
+                                min-height: 31mm;
+                                margin-bottom: 3mm;
+                                border-bottom: 2px solid #111827;
+                            }
+
+                            .inbound-label-title {
+                                font-size: 22px;
+                                font-weight: bold;
+                                margin: 0 0 2px 0;
+                            }
+
+                            .inbound-label-subtitle {
+                                font-size: 16px;
+                                font-weight: bold;
+                                margin: 0 0 3mm 0;
+                            }
+
+                            .inbound-label-info {
+                                width: 100%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                                font-size: 12px;
+                            }
+
+                            .inbound-label-info td {
+                                border: 1px solid #111827;
+                                padding: 2px 5px;
+                                vertical-align: top;
+                            }
+
+                            .inbound-label-info .label {
+                                width: 28mm;
+                                font-weight: bold;
+                                white-space: nowrap;
+                            }
+
+                            .label-page {
+                                padding: 4mm 0 0 0;
+                                margin-top: 0;
+                                font-family: Arial, sans-serif;
+                                page-break-before: always;
+                                page-break-inside: avoid;
+                                break-inside: avoid;
+                                box-sizing: border-box;
+                            }
+
+                            .label-card {
+                                width: 100%;
+                                height: 220mm;
+                                border: 2px solid #111827;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                                overflow: hidden;
+                                max-height: 220mm;
+                            }
+
+                            .label-card td {
+                                box-sizing: border-box;
+                                border-left: 0;
+                                border-right: 0;
+                                border-top: 0;
+                                overflow: hidden;
+                            }
+
+                            .top-row,
+                            .top-row td {
+                                height: 89mm;
+                                max-height: 89mm;
+                            }
+
+                            .top-row td {
+                                border-bottom: 1px solid #111827;
+                            }
+
+                            .spec-row,
+                            .spec-row td {
+                                height: 18mm;
+                                max-height: 18mm;
+                            }
+
+                            .spec-row td {
+                                border-bottom: 1px solid #111827;
+                            }
+
+                            .bottom-row,
+                            .bottom-row td {
+                                height: 113mm;
+                                max-height: 113mm;
+                            }
+
+                            .product-text {
+                                width: 64%;
+                                height: 89mm;
+                                max-height: 89mm;
+                                padding: 7mm;
+                                vertical-align: middle;
+                                font-size: 20px;
+                                font-weight: 700;
+                                line-height: 1.3;
+                                word-break: break-word;
+                                overflow: hidden;
+                            }
+
+                            .product-name-text {
+                                display: block;
+                                max-height: 75mm;
+                                overflow: hidden;
+                                line-height: 1.3;
+                            }
+
+                            .product-qr-cell {
+                                width: 36%;
+                                height: 89mm;
+                                max-height: 89mm;
+                                padding: 6mm 3mm;
+                                vertical-align: middle;
+                                text-align: center;
+                                font-size: 11px;
+                                font-weight: 600;
+                                overflow: hidden;
+                            }
+
+                            .spec-cell {
+                                padding: 3mm 7mm;
+                                vertical-align: middle;
+                                font-size: 18px;
+                                font-weight: 700;
+                                white-space: nowrap;
+                            }
+
+                            .lot-qr-cell {
+                                width: 50%;
+                                padding: 8mm 4mm;
+                                vertical-align: middle;
+                                text-align: center;
+                                font-size: 11px;
+                                font-weight: 600;
+                            }
+
+                            .lot-info-cell {
+                                width: 50%;
+                                padding: 8mm 6mm;
+                                vertical-align: middle;
+                                font-size: 17px;
+                                font-weight: 700;
+                                line-height: 1.8;
+                                word-break: break-word;
+                            }
+
+                            .qr-caption {
+                                margin-top: 2mm;
+                                font-size: 11px;
+                                font-weight: 600;
+                            }
+                        </style>
+                        <div class="inbound-label-header">
+                            <p class="inbound-label-title">World Depot B.V.</p>
+                            <p class="inbound-label-subtitle">Inbound Order</p>
+                            <table class="inbound-label-info">
+                                <tr>
+                                    <td class="label">Reference:</td>
+                                    <td><span t-field="o.reference"/></td>
+                                    <td class="label">Owner:</td>
+                                    <td><span t-esc="o.owner.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">Arrival Date:</td>
+                                    <td colspan="3"><span t-if="o.a_date" t-esc="o.a_date.strftime('%Y-%m-%d')"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="label">BL No:</td>
+                                    <td><span t-field="o.bl_no"/></td>
+                                    <td class="label">Container No:</td>
+                                    <td><span t-field="o.cntr_no"/></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <t t-call="stock_barcode_lite.report_inbound_lot_code_label_card"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_inbound_lot_code_label_card">
+        <t t-set="product_code" t-value="line.product_id.barcode or line.product_id.default_code or ''"/>
+        <t t-set="lot_code" t-value="line.lot_name or ''"/>
+        <table class="label-card">
+            <tr class="top-row">
+                <td class="product-text">
+                    <span class="product-name-text" t-field="line.product_id.display_name"/>
+                </td>
+                <td class="product-qr-cell">
+                    <span t-out="product_code"
+                          t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 280, 'height': 280, 'img_style': 'width:66mm;height:66mm;'}"/>
+                    <div class="qr-caption">Product QR Code</div>
+                </td>
+            </tr>
+
+            <tr class="spec-row">
+                <td class="spec-cell" colspan="2">
+                    Specification:
+                    <span t-esc="line.box_in_qty"/>
+                    <span t-esc="line.u8_aux_uom_name or ''"/>
+                </td>
+            </tr>
+
+            <tr class="bottom-row">
+                <td class="lot-qr-cell">
+                    <span t-out="lot_code"
+                          t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 320, 'height': 320, 'img_style': 'width:78mm;height:78mm;'}"/>
+                    <div class="qr-caption">Lot QR Code</div>
+                </td>
+                <td class="lot-info-cell">
+                    <div>Lot No: <span t-esc="line.lot_name or ''"/></div>
+                    <div>MFG Date: <span t-esc="line.m_date or ''"/></div>
+                    <div>EXP Date: <span t-esc="line.e_date or ''"/></div>
+                </td>
+            </tr>
+        </table>
+    </template>
+</odoo>

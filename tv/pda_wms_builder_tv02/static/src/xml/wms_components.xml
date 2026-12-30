@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pda_wms_builder_tv02.OperationSummary">
+    <section class="o_tv02_summary" t-att-data-pda-node="config.id">
+      <div class="o_tv02_summary_title">
+        <strong t-esc="values.operation?.code || 'Opening operation…'"/>
+        <span t-esc="values.operation?.state || ''"/>
+      </div>
+      <div class="o_tv02_context">
+        <span t-if="values.scope?.location">Location · <b t-esc="values.scope.location"/></span>
+        <span t-if="values.scope?.package">Package · <b t-esc="values.scope.package"/></span>
+        <span t-if="values.product">Product · <b t-esc="values.product.name"/> · <b t-esc="values.product.tracking"/></span>
+        <span t-if="!values.scope?.location">Scan a planned location to begin.</span>
+      </div>
+      <div class="o_tv02_totals">
+        <span>Plan <b t-esc="values.totals?.planned || 0"/></span>
+        <span>Fact <b t-esc="values.totals?.actual || 0"/></span>
+        <span t-att-class="values.totals?.difference_count ? 'has_difference' : 'is_matched'">
+          <b t-esc="values.totals?.difference_count || 0"/> differences
+        </span>
+      </div>
+    </section>
+  </t>
+  <t t-name="pda_wms_builder_tv02.ProductTrackingInput">
+    <section class="o_tv02_tracking" t-att-data-pda-node="config.id" t-if="product">
+      <header><strong t-esc="product.name"/><small t-esc="tracking === 'serial' ? 'Serial · one unit per SN' : tracking === 'lot' ? 'Lot tracked · confirm quantity' : 'Quantity tracked'"/></header>
+      <div t-if="tracking === 'serial'" class="o_tv02_serial_hint">
+        Scan a serial in the main barcode field. Valid serials are saved immediately at quantity 1.
+      </div>
+      <div t-if="tracking === 'lot'" class="o_tv02_lot_selected">
+        <span>LOT</span><b t-esc="pending.lot || 'Scan a lot barcode'"/>
+      </div>
+      <label t-if="tracking !== 'serial'" class="o_tv02_quantity">
+        <span>Quantity</span>
+        <input type="number" min="0.0001" step="any" aria-label="Capture quantity" t-att-value="pending.quantity || ''" t-on-input="onQuantityInput"/>
+      </label>
+      <button t-if="tracking !== 'serial'" type="button" class="o_tv02_confirm_capture" t-att-disabled="!isReady" t-on-click="confirm">
+        Confirm and save fact
+      </button>
+    </section>
+    <section t-if="!product" class="o_tv02_tracking o_tv02_tracking_empty" t-att-data-pda-node="config.id">
+      Scan a product barcode to load its tracking mode.
+    </section>
+  </t>
+  <t t-name="pda_wms_builder_tv02.PlanFactBoard">
+    <section class="o_tv02_plan_fact" t-att-data-pda-node="config.id">
+      <h2>Plan / Fact</h2>
+      <article t-foreach="rows" t-as="row" t-key="row.key" t-att-class="row.different ? 'is_difference' : 'is_matched'">
+        <div class="o_tv02_line_identity">
+          <strong t-esc="row.product"/>
+          <small><t t-esc="row.location"/><t t-if="row.package"> · <t t-esc="row.package"/></t><t t-if="row.lot"> · <t t-esc="row.lot"/></t></small>
+        </div>
+        <div class="o_tv02_line_values">
+          <span>Plan <b t-esc="row.planned"/></span>
+          <label>Fact <input type="number" min="0.0001" step="any" aria-label="Fact quantity" t-att-value="row.actual || ''" t-att-disabled="!row.fact_id || row.tracking === 'serial'" t-on-change="(event) => this.updateQuantity(event, row)"/></label>
+          <button t-if="row.fact_id" type="button" aria-label="Delete fact line" class="o_tv02_delete_fact" t-on-click="() => this.remove(row)">Delete</button>
+        </div>
+      </article>
+      <p t-if="!rows.length" class="o_pda_empty">No plan lines loaded.</p>
+    </section>
+  </t>
+</templates>

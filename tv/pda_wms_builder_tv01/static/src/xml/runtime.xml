@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pda_wms_builder_tv01.Runtime">
+    <main class="o_pda_runtime" t-ref="runtimeRoot" t-att-data-page="page?.key">
+      <input t-ref="barcodeInput" class="o_pda_runtime_hardware_input" aria-label="Hardware barcode input" autocomplete="off"/>
+      <div class="o_pda_runtime_shell" t-att-class="'layout_' + (page?.layout || 'stack')">
+        <div t-if="!page" class="o_pda_runtime_loading">Loading…</div>
+      <t t-foreach="page?.components || []" t-as="node" t-key="node.id">
+          <t t-set="Widget" t-value="getComponent(node.type)"/>
+        <t t-if="Widget &amp;&amp; (!node.visibleWhen || matches(node.visibleWhen))" t-component="Widget" node="node" runtime="this" revision="pageState.bindingRevision"/>
+        </t>
+      </div>
+    </main>
+  </t>
+  <t t-name="pda_wms_builder_tv01.PageHeader">
+    <header class="o_pda_header" t-att-data-pda-node="config.id">
+      <button class="o_pda_back" type="button" title="Back" t-on-click="() => runtime.goBack()">‹</button>
+      <div><h1 t-esc="values.title || 'PDA'"/><p t-if="values.subtitle" t-esc="values.subtitle"/></div>
+      <span class="o_pda_online"><i/> Online</span>
+    </header>
+  </t>
+  <t t-name="pda_wms_builder_tv01.ScanInput">
+    <section class="o_pda_scan" t-att-data-pda-node="config.id">
+      <label t-esc="values.label || 'Scan a barcode'"/>
+      <input t-ref="scanInput" type="text" autocomplete="off" t-att-placeholder="values.placeholder || 'Scan barcode'" t-on-keydown="scan"/>
+      <small>Scan continuously · press Enter to submit</small>
+    </section>
+  </t>
+  <t t-name="pda_wms_builder_tv01.TextInput">
+    <label class="o_pda_field" t-att-data-pda-node="config.id"><span t-esc="values.label"/><input type="text" t-att-value="values.value || ''" t-att-placeholder="values.placeholder || ''" t-on-input="onInput"/></label>
+  </t>
+  <t t-name="pda_wms_builder_tv01.NumberInput">
+    <label class="o_pda_field" t-att-data-pda-node="config.id"><span t-esc="values.label"/><input type="number" t-att-value="values.value || 0" t-att-min="values.min" t-att-max="values.max" t-att-step="values.step || 'any'" t-on-input="onInput"/></label>
+  </t>
+  <t t-name="pda_wms_builder_tv01.RecordCardList">
+    <section class="o_pda_records" t-att-data-pda-node="config.id">
+      <h2 t-if="values.title" t-esc="values.title"/>
+      <article t-foreach="values.records || []" t-as="record" t-key="record.id || record_index" class="o_pda_record">
+        <div class="o_pda_record_copy"><strong t-esc="display(record[values.titleField])"/><small t-foreach="values.subtitleFields || []" t-as="field" t-key="field" t-esc="display(record[field])"/></div>
+        <span t-if="values.quantityField" class="o_pda_quantity" t-esc="record[values.quantityField]"/>
+      </article>
+      <p t-if="!(values.records || []).length" class="o_pda_empty" t-esc="values.emptyText || 'No records'"/>
+    </section>
+  </t>
+  <t t-name="pda_wms_builder_tv01.StatusMessage">
+    <div t-if="values.text" class="o_pda_status" t-att-class="'is_' + (values.tone || 'info')" t-att-data-pda-node="config.id" role="status"><t t-esc="values.text"/></div>
+  </t>
+  <t t-name="pda_wms_builder_tv01.ActionButton">
+    <button type="button" class="o_pda_button" t-att-class="'is_' + (values.variant || 'primary')" t-att-data-pda-node="config.id" t-att-disabled="isDisabled()" t-on-click="click"><t t-esc="values.label || 'Continue'"/></button>
+  </t>
+  <t t-name="pda_wms_builder_tv01.ActionBar">
+    <footer class="o_pda_actionbar" t-att-data-pda-node="config.id">
+      <t t-foreach="children" t-as="child" t-key="child.id">
+        <t t-set="Widget" t-value="getComponent(child.type)"/>
+        <t t-if="Widget &amp;&amp; (!child.visibleWhen || runtime.matches(child.visibleWhen))" t-component="Widget" node="child" runtime="runtime" revision="runtime.pageState.bindingRevision"/>
+      </t>
+    </footer>
+  </t>
+</templates>

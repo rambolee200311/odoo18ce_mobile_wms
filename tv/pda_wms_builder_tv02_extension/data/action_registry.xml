@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_count_list" model="pda.runtime.action">
+        <field name="name">TV-02 Extension List Count Tickets</field><field name="key">ext.count.list</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_list_tickets</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': [], 'required': []}}"/>
+    </record>
+    <record id="action_count_enter" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Enter Count Ticket</field><field name="key">ext.count.enter</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_enter</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_code', 'previous_token'], 'required': ['ticket_code'], 'types': {'ticket_code': {'type': 'string', 'max_length': 64}, 'previous_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_snapshot" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Count Snapshot</field><field name="key">ext.count.snapshot</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_snapshot</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'session_token'], 'required': ['ticket_id'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_resolve" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Barcode Resolve</field><field name="key">ext.count.resolve</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_resolve</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'barcode', 'current_product_id', 'session_token'], 'required': ['barcode'], 'types': {'ticket_id': {'type': 'any'}, 'barcode': {'type': 'string', 'max_length': 512}, 'current_product_id': {'type': 'any'}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_open_location" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Open Count Location</field><field name="key">ext.count.open_location</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_open_location</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'location_id', 'session_token'], 'required': ['ticket_id', 'location_id', 'session_token'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_open_package" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Open Count Package</field><field name="key">ext.count.open_package</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_open_package</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'location_id', 'package_id', 'session_token'], 'required': ['ticket_id', 'location_id', 'package_id', 'session_token'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_select_product" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Select Count Product</field><field name="key">ext.count.select_product</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_select_product</field>
+        <field name="call_mode">model</field><field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'location_id', 'package_id', 'product_id', 'session_token'], 'required': ['ticket_id', 'location_id', 'product_id', 'session_token'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'any'}, 'product_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_capture" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Capture Count Fact</field><field name="key">ext.count.capture</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_capture</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'location_id', 'package_id', 'product_id', 'lot_id', 'quantity', 'session_token', 'request_key'], 'required': ['ticket_id', 'location_id', 'product_id', 'lot_id', 'quantity', 'session_token', 'request_key'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'location_id': {'type': 'integer', 'min': 1}, 'package_id': {'type': 'any'}, 'product_id': {'type': 'integer', 'min': 1}, 'lot_id': {'type': 'any'}, 'quantity': {'type': 'number', 'min': 0.0001, 'max': 100000}, 'session_token': {'type': 'string', 'max_length': 128}, 'request_key': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_update" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Correct Count Fact</field><field name="key">ext.count.update_fact</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_update_fact</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'fact_id', 'quantity', 'session_token', 'request_key'], 'required': ['ticket_id', 'fact_id', 'quantity', 'session_token', 'request_key'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'fact_id': {'type': 'integer', 'min': 1}, 'quantity': {'type': 'number', 'min': 0.0001, 'max': 100000}, 'session_token': {'type': 'string', 'max_length': 128}, 'request_key': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_delete" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Delete Count Fact</field><field name="key">ext.count.delete_fact</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_delete_fact</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'fact_id', 'session_token', 'request_key'], 'required': ['ticket_id', 'fact_id', 'session_token', 'request_key'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'fact_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}, 'request_key': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_exit" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Exit Count</field><field name="key">ext.count.exit</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_exit</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'session_token'], 'required': ['ticket_id', 'session_token'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_validate" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Confirm Count</field><field name="key">ext.count.validate</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_validate</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'session_token'], 'required': ['ticket_id', 'session_token'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_cancel" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Cancel Count</field><field name="key">ext.count.cancel</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_cancel</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'session_token'], 'required': ['ticket_id', 'session_token'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'session_token': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_count_force_unlock" model="pda.runtime.action">
+        <field name="name">TV-02 Extension Supervisor Count Unlock</field><field name="key">ext.count.force_unlock</field>
+        <field name="model_name">pda.tv02.count.ticket</field><field name="method_name">action_force_unlock</field>
+        <field name="call_mode">model</field><field name="access_mode">none</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_supervisor')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['ticket_id', 'reason'], 'required': ['ticket_id'], 'types': {'ticket_id': {'type': 'integer', 'min': 1}, 'reason': {'type': 'string', 'max_length': 256}}}}"/>
+    </record>
+    <record id="action_count_admin" model="ir.actions.act_window">
+        <field name="name">TV-02 Cycle Count Tickets</field><field name="res_model">pda.tv02.count.ticket</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

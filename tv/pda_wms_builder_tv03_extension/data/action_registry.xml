@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_tv03_open_inbound" model="pda.runtime.action">
+        <field name="name">TV-03 Open WorldDepot Inbound</field>
+        <field name="key">tv03.inbound.open</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_open_inbound</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['project_name', 'reference'], 'required': ['project_name', 'reference'], 'types': {'project_name': {'type': 'string', 'max_length': 128}, 'reference': {'type': 'string', 'max_length': 128}}}}"/>
+    </record>
+    <record id="action_tv03_inbound_snapshot" model="pda.runtime.action">
+        <field name="name">TV-03 Read Real Inbound Plan and Fact</field>
+        <field name="key">tv03.inbound.snapshot</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_get_inbound_snapshot</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">read</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id'], 'required': ['order_id'], 'types': {'order_id': {'type': 'integer', 'min': 1}}}}"/>
+    </record>
+    <record id="action_tv03_process_inbound_scan" model="pda.runtime.action">
+        <field name="name">TV-03 Resolve Product, LOT or Serial Scan</field>
+        <field name="key">tv03.inbound.scan</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_process_inbound_scan</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id', 'barcode', 'current_product_id', 'current_location_id', 'current_package_id'], 'required': ['order_id', 'barcode'], 'types': {'order_id': {'type': 'integer', 'min': 1}, 'barcode': {'type': 'string', 'max_length': 512}, 'current_product_id': {'type': 'any'}, 'current_location_id': {'type': 'any'}, 'current_package_id': {'type': 'any'}}}}"/>
+    </record>
+    <record id="action_tv03_save_inbound_fact" model="pda.runtime.action">
+        <field name="name">TV-03 Save Real Inbound Fact</field>
+        <field name="key">tv03.inbound.save</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_save_inbound_fact</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id', 'product_id', 'lot_id', 'quantity'], 'required': ['order_id', 'product_id', 'quantity'], 'types': {'order_id': {'type': 'integer', 'min': 1}, 'product_id': {'type': 'integer', 'min': 1}, 'lot_id': {'type': 'any'}, 'quantity': {'type': 'number', 'min': 0.0001, 'max': 100000}}}}"/>
+    </record>
+    <record id="action_tv03_capture_serial_batch" model="pda.runtime.action">
+        <field name="name">TV-03 Atomically Capture Composite Serial Label</field>
+        <field name="key">tv03.inbound.serial_batch</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_capture_serial_batch</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id', 'product_barcode', 'serials'], 'required': ['order_id', 'product_barcode', 'serials'], 'types': {'order_id': {'type': 'integer', 'min': 1}, 'product_barcode': {'type': 'string', 'max_length': 128}, 'serials': {'type': 'array', 'max_length': 100, 'items': {'type': 'string', 'max_length': 128}}}}}"/>
+    </record>
+    <record id="action_tv03_update_inbound_fact" model="pda.runtime.action">
+        <field name="name">TV-03 Update a Real Inbound Fact</field>
+        <field name="key">tv03.inbound.update</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_update_inbound_fact</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id', 'fact_id', 'quantity'], 'required': ['order_id', 'fact_id', 'quantity'], 'types': {'order_id': {'type': 'integer', 'min': 1}, 'fact_id': {'type': 'integer', 'min': 1}, 'quantity': {'type': 'number', 'min': 0.0001, 'max': 100000}}}}"/>
+    </record>
+    <record id="action_tv03_delete_inbound_fact" model="pda.runtime.action">
+        <field name="name">TV-03 Clear a Real Inbound Fact</field>
+        <field name="key">tv03.inbound.delete</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_delete_inbound_fact</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id', 'fact_id'], 'required': ['order_id', 'fact_id'], 'types': {'order_id': {'type': 'integer', 'min': 1}, 'fact_id': {'type': 'integer', 'min': 1}}}}"/>
+    </record>
+    <record id="action_tv03_bind_inbound_product_to_package" model="pda.runtime.action">
+        <field name="name">TV-03 Bind Real Receipt Facts to Pallet</field>
+        <field name="key">tv03.inbound.pallet_bind</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_bind_inbound_product_to_package</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id', 'product_id', 'package_code', 'location_id'], 'required': ['order_id', 'product_id', 'package_code'], 'types': {'order_id': {'type': 'integer', 'min': 1}, 'product_id': {'type': 'integer', 'min': 1}, 'package_code': {'type': 'string', 'max_length': 128}, 'location_id': {'type': 'any'}}}}"/>
+    </record>
+    <record id="action_tv03_validate_inbound" model="pda.runtime.action">
+        <field name="name">TV-03 Validate Real WorldDepot Receipt</field>
+        <field name="key">tv03.inbound.validate</field>
+        <field name="model_name">pda.tv03.integration</field>
+        <field name="method_name">action_validate_inbound</field>
+        <field name="call_mode">model</field>
+        <field name="access_mode">write</field>
+        <field name="allowed_group_ids" eval="[(4, ref('pda_wms_builder_tv02.group_tv02_operator')), (4, ref('base.group_system'))]"/>
+        <field name="argument_schema" eval="{'args': [], 'kwargs': {'allowed': ['order_id'], 'required': ['order_id'], 'types': {'order_id': {'type': 'integer', 'min': 1}}}}"/>
+    </record>
+</odoo>

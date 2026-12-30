@@ -1,0 +1,21 @@
+[submodule "references/open_source/amis"]
+	path = references/open_source/amis
+	url = https://github.com/baidu/amis.git
+[submodule "references/open_source/epage"]
+	path = references/open_source/epage
+	url = https://github.com/didi/epage.git
+[submodule "references/open_source/epage-core"]
+	path = references/open_source/epage-core
+	url = https://github.com/epage-team/epage-core.git
+[submodule "references/open_source/epage-vant"]
+	path = references/open_source/epage-vant
+	url = https://github.com/epage-team/epage-vant.git
+[submodule "references/open_source/form-create"]
+	path = references/open_source/form-create
+	url = https://github.com/xaboy/form-create.git
+[submodule "references/open_source/form-create-designer"]
+	path = references/open_source/form-create-designer
+	url = https://github.com/xaboy/form-create-designer.git
+[submodule "references/open_source/odoo18ce_dashboard"]
+	path = references/open_source/odoo18ce_dashboard
+	url = https://github.com/rambolee200311/odoo18ce_dashboard.git

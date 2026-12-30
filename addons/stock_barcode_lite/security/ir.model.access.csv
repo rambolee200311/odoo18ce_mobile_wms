@@ -1,0 +1,22 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_inbound_product_import_wizard,inbound.product.import.wizard,model_inbound_product_import_wizard,,1,1,1,1
+access_inbound_actual_inbound_confirmation_wizard,inbound.actual.inbound.confirmation.wizard,model_inbound_actual_inbound_confirmation_wizard,,1,1,1,1
+access_outbound_product_import_wizard,outbound.product.import.wizard,model_outbound_product_import_wizard,,1,1,1,1
+access_sunrise_api_config,sunrise.api.config,model_sunrise_api_config,,1,1,1,1
+access_sunrise_api_log,sunrise.api.log,model_sunrise_api_log,,1,1,1,1
+access_sunrise_product_master_import,stock.barcode.lite.sunrise.product.master.import,model_stock_barcode_lite_sunrise_product_master_import,,1,1,1,1
+access_sunrise_product_master_import_line,stock.barcode.lite.sunrise.product.master.import.line,model_stock_barcode_lite_sunrise_product_master_import_line,,1,1,1,1
+access_sunrise_order_import,stock.barcode.lite.sunrise.order.import,model_stock_barcode_lite_sunrise_order_import,,1,1,1,1
+access_sunrise_order_import_line,stock.barcode.lite.sunrise.order.import.line,model_stock_barcode_lite_sunrise_order_import_line,,1,1,1,1
+access_move_line_location_import,move.line.location.import,model_move_line_location_import,,1,1,1,1
+access_move_line_location_import_line,move.line.location.import.line,model_move_line_location_import_line,,1,1,1,1
+access_inbound_actual_pallet,inbound.actual.pallet,model_world_depot_inbound_order_actual_pallet,,1,1,1,1
+access_inbound_actual_pallet_product,inbound.actual.pallet.product,model_world_depot_inbound_order_actual_pallet_product,,1,1,1,1
+access_inbound_actual_pallet_serial,inbound.actual.pallet.product.serial,model_world_depot_inbound_order_actual_pallet_product_serial,,1,1,1,1
+access_inbound_actual_pallet_difference,inbound.actual.pallet.difference,model_world_depot_inbound_order_actual_pallet_difference,,1,1,1,1
+access_inbound_actual_pallet_difference_pallet,inbound.actual.pallet.difference.pallet,model_world_depot_inbound_order_actual_pallet_difference_pallet,,1,1,1,1
+access_inbound_actual_pallet_create_wizard,inbound.actual.pallet.create.wizard,model_inbound_actual_pallet_create_wizard,,1,1,1,1
+access_sunrise_product_specification_import,sunrise.product.specification.import,model_sunrise_product_specification_import,,1,1,1,1
+access_sunrise_product_specification_import_line,sunrise.product.specification.import.line,model_sunrise_product_specification_import_line,,1,1,1,1
+access_world_depot_inbound_order_vas_user,world.depot.inbound.order vas user,worlddepot.model_world_depot_inbound_order,wd_warehouse_value_add.group_vas_user,1,0,0,0
+access_world_depot_outbound_order_vas_user,world.depot.outbound.order vas user,worlddepot.model_world_depot_outbound_order,wd_warehouse_value_add.group_vas_user,1,0,0,0

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tv02_operation_list" model="ir.ui.view">
+        <field name="name">pda.tv02.operation.list</field><field name="model">pda.tv02.operation</field>
+        <field name="arch" type="xml"><list><field name="code"/><field name="name"/><field name="state"/><field name="company_id"/></list></field>
+    </record>
+    <record id="view_tv02_operation_form" model="ir.ui.view">
+        <field name="name">pda.tv02.operation.form</field><field name="model">pda.tv02.operation</field>
+        <field name="arch" type="xml"><form><header><button name="action_admin_unlock" type="object" string="Force Unlock" groups="pda_wms_builder_tv02.group_tv02_supervisor,base.group_system" class="btn-secondary"/></header><sheet><group><field name="code"/><field name="name"/><field name="company_id"/><field name="state" readonly="1"/><field name="validate_date"/><field name="cancel_date"/></group><notebook><page string="Plan"><field name="plan_line_ids"><list><field name="location_id"/><field name="package_id"/><field name="product_id"/><field name="lot_id"/><field name="quantity"/></list></field></page><page string="Fact"><field name="fact_line_ids"><list><field name="location_id"/><field name="package_id"/><field name="product_id"/><field name="lot_id"/><field name="quantity"/></list></field></page></notebook></sheet></form></field>
+    </record>
+    <record id="action_tv02_operations" model="ir.actions.act_window"><field name="name">TV-02 Test Operations</field><field name="res_model">pda.tv02.operation</field><field name="view_mode">list,form</field></record>
+    <menuitem id="menu_tv02_operations_admin" name="TV-02 Test Operations" parent="base.menu_administration" action="action_tv02_operations" sequence="91" groups="base.group_system"/>
+</odoo>
