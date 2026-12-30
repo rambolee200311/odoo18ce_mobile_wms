@@ -133,6 +133,33 @@ class PdaWmsBuilderApplication(models.Model):
             scoped_record.check_access('read')
         return True
 
+    def action_open_runtime(self, page_key=None):
+        """Create a client action that can load only this authorized published Application."""
+        self.ensure_one()
+        self._check_application_scope_access()
+        definition = self.published_version_id.published_config_json
+        if not isinstance(definition, dict):
+            raise AccessError(_('This application is not available.'))
+        start_page_key = next((item.get('targetPageKey') for item in definition.get('menus', [])
+                               if isinstance(item, dict) and item.get('targetPageKey')), None)
+        start_page_key = start_page_key or next((
+            item.get('page', {}).get('key') for item in definition.get('pages', [])
+            if isinstance(item, dict) and isinstance(item.get('page'), dict)
+        ), None)
+        selected_page = page_key or start_page_key
+        page_keys = {
+            item.get('page', {}).get('key') for item in definition.get('pages', [])
+            if isinstance(item, dict) and isinstance(item.get('page'), dict)
+        }
+        if not selected_page or selected_page not in page_keys:
+            raise AccessError(_('This application has no available starting page.'))
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'pda_wms_builder.runtime',
+            'name': self.name,
+            'params': {'application_key': self.stable_key, 'page_key': selected_page},
+        }
+
     @api.model
     def _canonical_json(self, value):
         try:

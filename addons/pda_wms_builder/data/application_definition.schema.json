@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "beesmart-pda-application-definition-1.0",
+  "title": "BeeSmart PDA Builder Application Definition",
+  "type": "object",
+  "required": ["protocolVersion", "menus", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "protocolVersion": {"const": "1.0"},
+    "menus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "title", "sequence", "parentKey", "targetPageKey"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string", "minLength": 1},
+          "title": {"$ref": "#/$defs/title"},
+          "sequence": {"type": "integer"},
+          "parentKey": {"type": ["string", "null"]},
+          "targetPageKey": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "pages": {"type": "array", "items": {"$ref": "#/$defs/pageDefinition"}}
+  },
+  "$defs": {
+    "title": {
+      "oneOf": [
+        {"type": "string"},
+        {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}}
+      ]
+    },
+    "pageDefinition": {
+      "type": "object",
+      "required": ["page", "variables", "events", "navigation", "references"],
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "type": "object",
+          "required": ["key", "title", "template", "regions"],
+          "additionalProperties": false,
+          "properties": {
+            "key": {"type": "string", "minLength": 1},
+            "title": {"$ref": "#/$defs/title"},
+            "template": {"type": "string", "minLength": 1},
+            "regions": {
+              "type": "object",
+              "required": ["header", "content", "actionBar"],
+              "additionalProperties": false,
+              "properties": {
+                "header": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+                "content": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+                "actionBar": {"type": "array", "items": {"$ref": "#/$defs/node"}}
+              }
+            }
+          }
+        },
+        "variables": {"type": "object"},
+        "events": {"type": "object", "additionalProperties": {"$ref": "#/$defs/event"}},
+        "navigation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"targets": {"type": "array", "items": {"type": "string"}}}
+        },
+        "references": {"$ref": "#/$defs/references"}
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "type", "componentVersion", "props", "bindings", "events"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "type": {"type": "string", "minLength": 1},
+        "componentVersion": {"type": "string", "minLength": 1},
+        "props": {"type": "object"},
+        "bindings": {"type": "object"},
+        "events": {"type": "object", "additionalProperties": {"$ref": "#/$defs/event"}},
+        "visibleWhen": {},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/node"}}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "guard": {},
+        "guardMessage": {"type": "string"},
+        "validators": {"type": "array", "items": {"type": "object"}},
+        "calls": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+        "routes": {"type": "array", "items": {"$ref": "#/$defs/route"}},
+        "assign": {"type": "object"},
+        "message": {"$ref": "#/$defs/message"},
+        "messageElse": {"$ref": "#/$defs/message"},
+        "navigate": {"type": "string"},
+        "focus": {"type": "string"}
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["when", "calls"],
+      "additionalProperties": false,
+      "properties": {
+        "when": {},
+        "calls": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+        "stop": {"type": "boolean"}
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["key"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["local", "orm", "script"]},
+        "key": {"type": "string", "minLength": 1},
+        "params": {"type": "object"},
+        "args": {"type": "array"},
+        "kwargs": {"type": "object"},
+        "record_ids": {"type": "array"},
+        "assign": {"type": "object"}
+      }
+    },
+    "message": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {},
+        "type": {"enum": ["info", "success", "warning", "danger"]},
+        "tone": {"enum": ["info", "success", "warning", "danger"]},
+        "when": {}
+      }
+    },
+    "references": {
+      "type": "object",
+      "required": ["components", "plugins", "actions", "scripts"],
+      "additionalProperties": false,
+      "properties": {
+        "components": {"$ref": "#/$defs/referenceList"},
+        "plugins": {"$ref": "#/$defs/referenceList"},
+        "actions": {"$ref": "#/$defs/referenceList"},
+        "scripts": {"$ref": "#/$defs/referenceList"}
+      }
+    },
+    "referenceList": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {"type": "string", "minLength": 1},
+          {"type": "object", "required": ["key"], "additionalProperties": false,
+           "properties": {"key": {"type": "string", "minLength": 1}, "revision": {"type": "string"}}}
+        ]
+      }
+    }
+  }
+}

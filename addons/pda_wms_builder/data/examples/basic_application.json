@@ -1,0 +1,91 @@
+{
+  "protocolVersion": "1.0",
+  "menus": [
+    {
+      "key": "home",
+      "title": {"en_US": "PDA Home"},
+      "sequence": 10,
+      "parentKey": null,
+      "targetPageKey": "home"
+    }
+  ],
+  "pages": [
+    {
+      "page": {
+        "key": "home",
+        "title": {"en_US": "PDA Home"},
+        "template": "home",
+        "regions": {
+          "header": [
+            {
+              "id": "home_header",
+              "type": "PageHeader",
+              "componentVersion": "1.0",
+              "props": {"title": {"en_US": "PDA Home"}, "subtitle": {"en_US": "Configuration-driven Runtime"}},
+              "bindings": {},
+              "events": {}
+            }
+          ],
+          "content": [
+            {
+              "id": "scan_input",
+              "type": "ScanInput",
+              "componentVersion": "1.0",
+              "props": {"label": "Scan a barcode", "placeholder": "Scan and press Enter"},
+              "bindings": {},
+              "events": {
+                "scan": {
+                  "calls": [
+                    {
+                      "type": "local",
+                      "key": "set",
+                      "params": {"path": "last_scan", "value": {"$event": "value"}}
+                    }
+                  ],
+                  "message": {"text": {"$bind": "state.last_scan"}, "type": "success"}
+                }
+              }
+            },
+            {
+              "id": "scan_message",
+              "type": "StatusMessage",
+              "componentVersion": "1.0",
+              "props": {"text": {"$bind": "state.last_scan"}, "tone": "info"},
+              "bindings": {},
+              "events": {}
+            }
+          ],
+          "actionBar": [
+            {
+              "id": "home_actions",
+              "type": "ActionBar",
+              "componentVersion": "1.0",
+              "props": {},
+              "bindings": {},
+              "events": {},
+              "children": [
+                {
+                  "id": "ready_button",
+                  "type": "ActionButton",
+                  "componentVersion": "1.0",
+                  "props": {"label": "Ready", "variant": "primary"},
+                  "bindings": {},
+                  "events": {"click": {"message": {"text": "Runtime is ready", "type": "success"}}}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "variables": {"initial": {"state": {"last_scan": ""}}},
+      "events": {},
+      "navigation": {},
+      "references": {
+        "components": ["PageHeader", "ScanInput", "StatusMessage", "ActionBar", "ActionButton"],
+        "plugins": [],
+        "actions": [],
+        "scripts": []
+      }
+    }
+  ]
+}

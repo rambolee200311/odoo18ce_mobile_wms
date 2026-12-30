@@ -1,0 +1,378 @@
+import { animationFrame, expect, test } from "@odoo/hoot";
+import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { registry } from "@web/core/registry";
+import { RuntimeEventQueue } from "../src/js/event_queue";
+import { registerRuntimeComponent, resolveRuntimeComponent, runtimeComponentRegistry } from "../src/js/component_registry";
+import { PdaBuilderRuntime } from "../src/js/runtime";
+import "../src/js/runtime_components";
+
+function deferred() {
+    let resolve;
+    const promise = new Promise((done) => { resolve = done; });
+    return { promise, resolve };
+}
+
+test("trusted descriptors resolve only the registered OWL implementation", async () => {
+    const descriptor = {
+        key: "ActionButton", version: "1.0", registry_key: "beesmart_pda_builder.ActionButton",
+        descriptor: { props: { properties: { label: { type: "string" } } } },
+    };
+    const Component = resolveRuntimeComponent(
+        { type: descriptor.key, componentVersion: descriptor.version },
+        new Map([[`${descriptor.key}@${descriptor.version}`, descriptor]])
+    );
+    expect(typeof Component).toBe("function");
+    expect(() => resolveRuntimeComponent(
+        { type: descriptor.key, componentVersion: "99.0" },
+        new Map([[`${descriptor.key}@${descriptor.version}`, descriptor]])
+    )).toThrow(/not available/);
+    expect(runtimeComponentRegistry().contains(descriptor.registry_key)).toBe(true);
+});
+
+test("independent OWL component registration is namespaced and rejects duplicates", async () => {
+    class ExtensionWidget {}
+    const key = `test_extension.Widget_${Date.now()}`;
+    registerRuntimeComponent(key, ExtensionWidget);
+    expect(runtimeComponentRegistry().get(key)).toBe(ExtensionWidget);
+    expect(() => registerRuntimeComponent(key, ExtensionWidget)).toThrow(/already registered/);
+});
+
+test("the minimal registered component mounts and routes its click event", async () => {
+    const calls = [];
+    const descriptor = {
+        key: "ActionButton", version: "1.0", registry_key: "beesmart_pda_builder.ActionButton",
+    };
+    const Component = resolveRuntimeComponent(
+        { type: descriptor.key, componentVersion: descriptor.version },
+        new Map([[`${descriptor.key}@${descriptor.version}`, descriptor]])
+    );
+    const runtime = {
+        ui: { loading: false },
+        componentValues: () => ({ label: "Validate", variant: "primary" }),
+        titleText: (value) => value,
+        dispatch: (...args) => calls.push(args),
+    };
+    await mountWithCleanup(Component, {
+        props: { node: { id: "validate", props: {} }, runtime },
+        env: {}, noMainContainer: true, translateFn: (value) => value,
+    });
+    const button = document.querySelector('[data-pda-node="validate"]');
+    expect(button.textContent).toMatch(/Validate/);
+    button.click();
+    expect(calls).toEqual([[{ id: "validate", props: {} }, "click", {}]]);
+});
+
+test("a published Application response resolves and renders its configured OWL page", async () => {
+    const descriptors = [
+        ["PageHeader", "PageHeader"], ["ScanInput", "ScanInput"],
+        ["StatusMessage", "StatusMessage"], ["TextInput", "TextInput"],
+        ["ActionButton", "ActionButton"], ["ActionBar", "ActionBar"],
+    ].map(([key, implementation]) => ({
+        key, version: "1.0", registry_key: `beesmart_pda_builder.${implementation}`,
+        descriptor: { props: { properties: {} } },
+    }));
+    const publishedResponse = {
+        application: { key: "app_cc02_integration", title: "CC-02 JSON Application", version: 1 },
+        start_page_key: "home",
+        page: {
+            page: {
+                key: "home", title: { en_US: "PDA Home" }, template: "home",
+                regions: {
+                    header: [{ id: "home_header", type: "PageHeader", componentVersion: "1.0",
+                        props: { title: { en_US: "PDA Home" }, subtitle: { en_US: "Configuration-driven Runtime" } },
+                        bindings: {}, events: {} }],
+                    content: [
+                        { id: "scan_input", type: "ScanInput", componentVersion: "1.0",
+                            props: { label: "Scan a barcode", placeholder: "Scan and press Enter" }, bindings: {},
+                            events: { scan: { calls: [{ type: "local", key: "set",
+                                params: { path: "last_scan", value: { $event: "value" } } }],
+                                message: { text: { $bind: "state.last_scan" }, type: "success" } } } },
+                        { id: "scan_message", type: "StatusMessage", componentVersion: "1.0",
+                            props: { text: { $bind: "state.last_scan" }, tone: "info" }, bindings: {}, events: {} },
+                    ],
+                    actionBar: [{ id: "home_actions", type: "ActionBar", componentVersion: "1.0",
+                        props: {}, bindings: {}, events: {}, children: [{
+                            id: "ready_button", type: "ActionButton", componentVersion: "1.0",
+                            props: { label: "Ready", variant: "primary" }, bindings: {},
+                            events: { click: { message: { text: "Runtime is ready", type: "success" } } },
+                        }] }],
+                },
+            },
+            variables: { initial: { state: { last_scan: "" } } }, events: {}, navigation: {},
+            references: { components: ["PageHeader", "ScanInput", "StatusMessage", "ActionBar", "ActionButton"],
+                plugins: [], actions: [], scripts: [] },
+        },
+        component_descriptors: descriptors,
+    };
+    const rpcCalls = [];
+    const env = { services: {
+        orm: { call: async (...args) => { rpcCalls.push(args); return publishedResponse; } },
+        action: { doAction: async () => {} },
+        user: { context: { lang: "en_US" } },
+    } };
+    const runtime = await mountWithCleanup(PdaBuilderRuntime, {
+        props: { action: { params: { application_key: "app_cc02_integration", page_key: "home" } } },
+        env, noMainContainer: true, translateFn: (value) => value,
+    });
+    await animationFrame();
+    expect(rpcCalls).toEqual([[
+        "pda.wms.builder.runtime.service", "get_published_page", ["app_cc02_integration", "home"],
+    ]]);
+    expect(document.querySelector(".o_pda_builder_runtime").dataset.page).toBe("home");
+    expect(document.querySelector(".o_pda_builder_header_title h1").textContent).toBe("PDA Home");
+    expect(document.querySelector('[data-pda-node="home_header"] h2').textContent).toBe("PDA Home");
+    expect(document.querySelector('[data-pda-node="ready_button"]').textContent).toMatch(/Ready/);
+
+    const input = document.querySelector('[data-pda-node="scan_input"] input');
+    const scanResults = [];
+    const dispatch = runtime.dispatch.bind(runtime);
+    runtime.dispatch = (...args) => {
+        const result = dispatch(...args);
+        scanResults.push(result);
+        return result;
+    };
+    input.value = "SKU-001";
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(scanResults).toHaveLength(1);
+    await Promise.all(scanResults);
+    expect(runtime.variables.event.type).toBe("scan");
+    expect(runtime.variables.event.value).toBe("SKU-001");
+    expect(runtime.ui.message).toBe("SKU-001");
+    expect(runtime.variables.state.last_scan).toBe("SKU-001");
+    await animationFrame();
+    expect(document.querySelector('[data-pda-node="scan_message"]')?.textContent).toBe("SKU-001");
+    expect(document.querySelector(".o_pda_builder_status_area").textContent).toMatch(/SKU-001/);
+});
+
+test("event queue serializes asynchronous work and retains FIFO order", async () => {
+    const gate = deferred();
+    const started = [];
+    const queue = new RuntimeEventQueue({
+        limit: 20,
+        isCurrent: () => true,
+        process: async (item) => {
+            started.push(item.detail.value);
+            if (item.detail.value === "one") await gate.promise;
+        },
+        onError: () => {},
+    });
+    const first = queue.enqueue({ generation: 1, pageKey: "a", detail: { value: "one" } });
+    const second = queue.enqueue({ generation: 1, pageKey: "a", detail: { value: "two" } });
+    await Promise.resolve();
+    expect(started).toEqual(["one"]);
+    gate.resolve();
+    await Promise.all([first, second]);
+    expect(started).toEqual(["one", "two"]);
+});
+
+test("asynchronous Parser calls are serialized and each event sees its own payload", async () => {
+    const gate = deferred();
+    const parserKey = `cc02_serial_parser_${Date.now()}`;
+    const parserStarts = [];
+    const eventValuesSeenByParser = [];
+    let activeParsers = 0;
+    let maxActiveParsers = 0;
+    registry.category("pda_runtime_parsers").add(parserKey, {
+        parse: async (value, runtime) => {
+            activeParsers++;
+            maxActiveParsers = Math.max(maxActiveParsers, activeParsers);
+            parserStarts.push(value);
+            eventValuesSeenByParser.push(runtime.variables.event.value);
+            if (value === "first") await gate.promise;
+            activeParsers--;
+            return { value };
+        },
+    });
+    const runtime = Object.create(PdaBuilderRuntime.prototype);
+    Object.assign(runtime, {
+        isDestroyed: false, generation: 3,
+        variables: { app: {}, page: { key: "p" }, context: {}, state: { scanned: [] }, event: {}, result: null },
+        ui: { loading: false, message: "", messageType: "info" },
+        pageState: { definition: { page: { key: "p" }, variables: {} }, descriptorIndex: new Map() },
+    });
+    runtime.eventQueue = new RuntimeEventQueue({
+        limit: 20, isCurrent: (generation, pageKey) => runtime.isCurrent(generation, pageKey),
+        process: (item) => runtime.processEvent(item), onError: () => {},
+    });
+    const node = { id: "scan", props: { parsers: [parserKey] }, events: {
+        scan: { calls: [{ type: "local", key: "set", params: {
+            path: "scanned", value: { $event: "value" },
+        } }] },
+    } };
+    const first = runtime.dispatch(node, "scan", { value: "first" });
+    const second = runtime.dispatch(node, "scan", { value: "second" });
+    await Promise.resolve();
+    expect(parserStarts).toEqual(["first"]);
+    expect(Object.isFrozen(runtime.variables.event)).toBe(true);
+    gate.resolve();
+    await Promise.all([first, second]);
+    expect(parserStarts).toEqual(["first", "second"]);
+    expect(eventValuesSeenByParser).toEqual(["first", "second"]);
+    expect(maxActiveParsers).toBe(1);
+    expect(runtime.variables.state.scanned).toBe("second");
+    expect(runtime.variables.event.value).toBe("second");
+});
+
+test("a stale asynchronous parser result cannot update a newly loaded page", async () => {
+    const gate = deferred();
+    const runtime = Object.create(PdaBuilderRuntime.prototype);
+    Object.assign(runtime, {
+        isDestroyed: false,
+        generation: 1,
+        variables: { app: {}, page: { key: "old" }, context: {}, state: { fact: "old" }, event: {}, result: null },
+        ui: { loading: false, message: "", messageType: "info" },
+        parseScan: () => gate.promise,
+    });
+    const node = {
+        id: "scan_old", props: {},
+        events: { scan: { calls: [{ type: "local", key: "set", params: { path: "fact", value: "stale" } }] } },
+    };
+    const work = runtime.processEvent({
+        node, eventName: "scan", detail: { value: "old-code" },
+        pageKey: "old", generation: 1, requestKey: "old-event",
+    });
+    await Promise.resolve();
+    runtime.generation = 2;
+    runtime.variables.page = { key: "new" };
+    runtime.variables.state = { fact: "new-page-value" };
+    runtime.variables.event = {};
+    runtime.variables.result = null;
+    gate.resolve({ value: "late" });
+    await work;
+    expect(runtime.variables.state.fact).toBe("new-page-value");
+    expect(runtime.variables.event).toEqual({});
+    expect(runtime.variables.result).toBe(null);
+    expect(runtime.ui.message).toBe("");
+});
+
+test("a late event result is ignored after Runtime unmount", async () => {
+    const gate = deferred();
+    const runtime = Object.create(PdaBuilderRuntime.prototype);
+    Object.assign(runtime, {
+        isDestroyed: false,
+        generation: 4,
+        variables: { app: {}, page: { key: "mounted" }, context: {}, state: { fact: "before" }, event: {}, result: null },
+        ui: { loading: false, message: "", messageType: "info" },
+        parseScan: () => gate.promise,
+    });
+    const node = { id: "scan", props: {}, events: { scan: { calls: [{ type: "local", key: "set", params: { path: "fact", value: "late" } }] } } };
+    const work = runtime.processEvent({ node, eventName: "scan", detail: { value: "x" }, pageKey: "mounted", generation: 4, requestKey: "late" });
+    await Promise.resolve();
+    runtime.isDestroyed = true;
+    runtime.generation++;
+    runtime.variables.state = { fact: "after-unmount" };
+    gate.resolve({ value: "late" });
+    await work;
+    expect(runtime.variables.state.fact).toBe("after-unmount");
+    expect(runtime.variables.result).toBe(null);
+});
+
+test("late async Action output cannot assign state or run old-page follow-up work", async () => {
+    const gate = deferred();
+    const actionType = `cc02_delayed_${Date.now()}`;
+    registry.category("pda_builder_runtime_actions").add(actionType, {
+        execute: () => gate.promise,
+    });
+    const runtime = Object.create(PdaBuilderRuntime.prototype);
+    Object.assign(runtime, {
+        isDestroyed: false,
+        generation: 7,
+        variables: { app: {}, page: { key: "old" }, context: {}, state: { fact: "old" }, event: {}, result: null },
+        ui: { loading: false, message: "", messageType: "info" },
+    });
+    const node = {
+        id: "confirm", props: {},
+        events: { click: { calls: [{ type: actionType, key: "delayed", assign: { fact: "result.value" } }],
+            assign: { follow_up: "result.value" } } },
+    };
+    const work = runtime.processEvent({
+        node, eventName: "click", detail: {}, pageKey: "old", generation: 7, requestKey: "delayed-action",
+    });
+    await Promise.resolve();
+    runtime.generation = 8;
+    runtime.variables.page = { key: "new" };
+    runtime.variables.state = { fact: "new-page-value" };
+    runtime.variables.event = {};
+    runtime.variables.result = null;
+    gate.resolve({ value: "late-result" });
+    await work;
+    expect(runtime.variables.state).toEqual({ fact: "new-page-value" });
+    expect(runtime.variables.event).toEqual({});
+    expect(runtime.variables.result).toBe(null);
+});
+
+test("late async Validator output cannot emit feedback or continue the old event", async () => {
+    const gate = deferred();
+    const validatorKey = `cc02_late_validator_${Date.now()}`;
+    registry.category("pda_runtime_validators").add(validatorKey, {
+        validate: () => gate.promise,
+    });
+    const runtime = Object.create(PdaBuilderRuntime.prototype);
+    Object.assign(runtime, {
+        isDestroyed: false, generation: 5,
+        variables: { app: {}, page: { key: "old" }, context: {}, state: { fact: "old" }, event: {}, result: null },
+        ui: { loading: false, message: "", messageType: "info" },
+    });
+    const node = { id: "confirm", props: {}, events: { click: {
+        validators: [{ key: validatorKey }],
+        calls: [{ type: "local", key: "set", params: { path: "fact", value: "late" } }],
+        message: { text: "old-page message" }, focus: "scan", navigate: "old-target",
+    } } };
+    const work = runtime.processEvent({
+        node, eventName: "click", detail: {}, pageKey: "old", generation: 5, requestKey: "late-validator",
+    });
+    await Promise.resolve();
+    runtime.generation = 6;
+    runtime.variables.page = { key: "new" };
+    runtime.variables.state = { fact: "new-page-value" };
+    runtime.variables.event = {};
+    runtime.variables.result = null;
+    const navigations = [];
+    runtime.loadPage = async (key) => navigations.push(key);
+    gate.resolve({ valid: true });
+    await work;
+    expect(runtime.variables.state).toEqual({ fact: "new-page-value" });
+    expect(runtime.variables.event).toEqual({});
+    expect(runtime.variables.result).toBe(null);
+    expect(runtime.ui.message).toBe("");
+    expect(navigations).toEqual([]);
+});
+
+test("queue resumes after a rejected item and cancels pending events from the old page", async () => {
+    const gate = deferred();
+    const processed = [];
+    const queue = new RuntimeEventQueue({
+        limit: 2,
+        isCurrent: (generation) => generation === 2,
+        process: async (item) => {
+            processed.push(item.detail.value);
+            if (item.detail.value === "fail") throw new Error("expected");
+            if (item.detail.value === "wait") await gate.promise;
+        },
+        onError: () => {},
+    });
+    const stale = queue.enqueue({ generation: 1, pageKey: "old", detail: { value: "stale" } });
+    const status = await stale;
+    expect(status.cancelled).toBe(true);
+    const failure = queue.enqueue({ generation: 2, pageKey: "new", detail: { value: "fail" } });
+    const next = queue.enqueue({ generation: 2, pageKey: "new", detail: { value: "ok" } });
+    await Promise.all([failure, next]);
+    expect(processed).toEqual(["fail", "ok"]);
+});
+
+test("queue overflow is explicit while the active item is awaiting", async () => {
+    const gate = deferred();
+    const queue = new RuntimeEventQueue({
+        limit: 1,
+        isCurrent: () => true,
+        process: async (item) => { if (item.detail.value === "active") await gate.promise; },
+        onError: () => {},
+    });
+    const active = queue.enqueue({ generation: 1, pageKey: "p", detail: { value: "active" } });
+    await Promise.resolve();
+    const pending = queue.enqueue({ generation: 1, pageKey: "p", detail: { value: "pending" } });
+    const overflow = await queue.enqueue({ generation: 1, pageKey: "p", detail: { value: "overflow" } });
+    expect(overflow).toEqual({ accepted: false, reason: "overflow" });
+    gate.resolve();
+    await Promise.all([active, pending]);
+});

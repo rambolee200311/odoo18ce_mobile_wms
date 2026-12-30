@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pda_wms_builder.Runtime">
+        <main class="o_pda_builder_runtime" t-ref="runtimeRoot" t-att-data-page="variables.page.key">
+            <div t-if="ui.loading &amp;&amp; !page" class="o_pda_builder_loading" role="status">Loading…</div>
+            <div t-elif="page" class="o_pda_builder_shell">
+                <header class="o_pda_builder_header">
+                    <button type="button" class="o_pda_builder_back" t-on-click="goHome" aria-label="Home">‹</button>
+                    <div class="o_pda_builder_header_title">
+                        <h1 t-esc="titleText(variables.page.title)"/>
+                        <small t-esc="variables.app.title"/>
+                    </div>
+                    <span class="o_pda_builder_online">Online</span>
+                </header>
+                <section class="o_pda_builder_region o_pda_builder_region_header">
+                    <t t-foreach="regionHeader" t-as="node" t-key="node.id">
+                        <t t-set="Widget" t-value="getComponent(node)"/>
+                        <t t-if="isVisible(node)" t-component="Widget" node="node" runtime="this" revision="pageState.revision"/>
+                    </t>
+                </section>
+                <section class="o_pda_builder_region o_pda_builder_region_content">
+                    <t t-foreach="regionContent" t-as="node" t-key="node.id">
+                        <t t-set="Widget" t-value="getComponent(node)"/>
+                        <t t-if="isVisible(node)" t-component="Widget" node="node" runtime="this" revision="pageState.revision"/>
+                    </t>
+                </section>
+                <section class="o_pda_builder_status_area" aria-live="polite">
+                    <div t-if="ui.message" t-att-class="'o_pda_builder_message is_' + ui.messageType" role="status" t-esc="ui.message"/>
+                </section>
+                <footer class="o_pda_builder_region o_pda_builder_region_action_bar">
+                    <t t-foreach="regionActionBar" t-as="node" t-key="node.id">
+                        <t t-set="Widget" t-value="getComponent(node)"/>
+                        <t t-if="isVisible(node)" t-component="Widget" node="node" runtime="this" revision="pageState.revision"/>
+                    </t>
+                </footer>
+                <div t-if="ui.loading" class="o_pda_builder_busy" aria-live="polite">Working…</div>
+            </div>
+            <div t-elif="ui.message" class="o_pda_builder_load_error" role="alert" t-esc="ui.message"/>
+        </main>
+    </t>
+
+    <t t-name="pda_wms_builder.PageHeader">
+        <section class="o_pda_builder_page_header" t-att-data-pda-node="config.id">
+            <h2 t-esc="titleText(values.title)"/>
+            <p t-if="values.subtitle" t-esc="titleText(values.subtitle)"/>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder.ScanInput">
+        <label class="o_pda_builder_scan" t-att-data-pda-node="config.id">
+            <span t-esc="titleText(values.label) || 'Scan a barcode'"/>
+            <input t-ref="scanInput" type="text" autocomplete="off" t-att-placeholder="values.placeholder || 'Scan barcode'" t-on-keydown="onEnter"/>
+        </label>
+    </t>
+    <t t-name="pda_wms_builder.StatusMessage">
+        <div t-if="values.text" t-att-class="'o_pda_builder_message is_' + (values.tone || 'info')" t-att-data-pda-node="config.id" role="status" t-esc="values.text"/>
+    </t>
+    <t t-name="pda_wms_builder.TextInput">
+        <label class="o_pda_builder_field" t-att-data-pda-node="config.id">
+            <span t-esc="titleText(values.label)"/>
+            <input type="text" t-att-value="values.value || ''" t-att-placeholder="values.placeholder || ''" t-on-input="onInput"/>
+        </label>
+    </t>
+    <t t-name="pda_wms_builder.ActionButton">
+        <button type="button" t-att-class="'o_pda_builder_button is_' + (values.variant || 'primary')" t-att-data-pda-node="config.id" t-att-disabled="values.disabled || runtime.ui.loading" t-on-click="onClick">
+            <t t-esc="titleText(values.label) || 'Continue'"/>
+        </button>
+    </t>
+    <t t-name="pda_wms_builder.ActionBar">
+        <div class="o_pda_builder_action_bar" t-att-data-pda-node="config.id">
+            <t t-foreach="children" t-as="child" t-key="child.id">
+                <t t-set="Widget" t-value="getComponent(child)"/>
+                <t t-if="runtime.isVisible(child)" t-component="Widget" node="child" runtime="runtime" revision="runtime.pageState.revision"/>
+            </t>
+        </div>
+    </t>
+</templates>

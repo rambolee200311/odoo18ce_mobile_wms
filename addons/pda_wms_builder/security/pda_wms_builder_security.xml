@@ -33,6 +33,30 @@
         <field name="global" eval="True"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_pda_builder_application_assigned_user" model="ir.rule">
+        <field name="name">PDA Applications: runtime assignment</field>
+        <field name="model_id" ref="model_pda_wms_builder_application"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('owner_user_id', '=', user.id), ('allowed_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_pda_builder_application_configurator" model="ir.rule">
+        <field name="name">PDA Applications: configurator access</field>
+        <field name="model_id" ref="model_pda_wms_builder_application"/>
+        <field name="groups" eval="[(4, ref('group_pda_builder_configurator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_pda_builder_version_assigned_user" model="ir.rule">
+        <field name="name">PDA Application Versions: runtime assignment</field>
+        <field name="model_id" ref="model_pda_wms_builder_application_version"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('application_id.owner_user_id', '=', user.id), ('application_id.allowed_user_ids', 'in', [user.id])]</field>
+    </record>
+    <record id="rule_pda_builder_version_configurator" model="ir.rule">
+        <field name="name">PDA Application Versions: configurator access</field>
+        <field name="model_id" ref="model_pda_wms_builder_application_version"/>
+        <field name="groups" eval="[(4, ref('group_pda_builder_configurator'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
     <record id="rule_pda_builder_action_company" model="ir.rule">
         <field name="name">PDA Actions: allowed companies</field>
         <field name="model_id" ref="model_pda_wms_builder_action_definition"/>

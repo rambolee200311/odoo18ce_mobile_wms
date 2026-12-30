@@ -7,7 +7,7 @@
 | 目标 addon | `pda_wms_builder` |
 | 计划需求 | GEN-003；APP-001..012；SEC-001、SEC-005..007；NFR-004、NFR-005 |
 | 关联验收 | AT-01 的 Application/版本基础、AT-10 的授权/审计基础 |
-| 当前阶段结论 | CC-01 已关闭；CC-02 尚未授权实施 |
+| 当前阶段结论 | CC-01、CC-02 已关闭；CC-03 Work Package v1.0 已提交评审，尚未授权实施 |
 
 ## 1. 工作目标
 

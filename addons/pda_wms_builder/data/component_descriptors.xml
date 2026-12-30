@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- 此注册记录是服务端校验和 OWL Resolver 共用的可信组件描述来源。 -->
+    <record id="component_descriptor_page_header" model="pda.wms.builder.component.descriptor">
+        <field name="key">PageHeader</field>
+        <field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.PageHeader</field>
+        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'title': {'type': ['string', 'object']}, 'subtitle': {'type': ['string', 'object']}}, 'required': []}, 'children': False}"/>
+    </record>
+    <record id="component_descriptor_scan_input" model="pda.wms.builder.component.descriptor">
+        <field name="key">ScanInput</field>
+        <field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.ScanInput</field>
+        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'placeholder': {'type': 'string'}, 'parsers': {'type': 'array'}}, 'required': []}, 'children': False}"/>
+    </record>
+    <record id="component_descriptor_status_message" model="pda.wms.builder.component.descriptor">
+        <field name="key">StatusMessage</field>
+        <field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.StatusMessage</field>
+        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'text': {'type': 'string'}, 'tone': {'type': 'string'}}, 'required': []}, 'children': False}"/>
+    </record>
+    <record id="component_descriptor_text_input" model="pda.wms.builder.component.descriptor">
+        <field name="key">TextInput</field>
+        <field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.TextInput</field>
+        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'placeholder': {'type': 'string'}, 'value': {'type': 'string'}}, 'required': []}, 'children': False}"/>
+    </record>
+    <record id="component_descriptor_action_button" model="pda.wms.builder.component.descriptor">
+        <field name="key">ActionButton</field>
+        <field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.ActionButton</field>
+        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'variant': {'type': 'string'}, 'disabled': {'type': 'boolean'}}, 'required': []}, 'children': False}"/>
+    </record>
+    <record id="component_descriptor_action_bar" model="pda.wms.builder.component.descriptor">
+        <field name="key">ActionBar</field>
+        <field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.ActionBar</field>
+        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {}, 'required': []}, 'children': True}"/>
+    </record>
+</odoo>

@@ -283,4 +283,4 @@ CC 顺序为：平台配置基础 → JSON/Runtime → Registry/组件 → ORM A
 - 如真实业务 Method 缺失，先在现有业务 addon 或必要的 Integration addon 中按业务所有权实现窄方法；保留 ORM 权限、状态、事务和库存约束。不修改 Runtime 来编码业务分支。
 - 技术 PASS 不等于 UAT PASS。UAT 状态须由授权业务用户基于交接包独立确认；业务用户尚未签署时标记 `PENDING`，不得在技术验收或 HVR 中宣称 UAT 完成。
 
-**基线状态：** Implementation Plan v1.0 已批准并冻结；三个 addon 边界、CC-01 至 CC-09 顺序、118 项需求分配及 AT-01..AT-14 验收位置保持不变。CC-01 已按用户授权关闭，范围内实现和测试见其 ATR/IHR。CC-02 契约正在起草；未据此启动 CC-02 实施。
+**基线状态：** Implementation Plan v1.0 已批准并冻结；三个 addon 边界、CC-01 至 CC-09 顺序、118 项需求分配及 AT-01..AT-14 验收位置保持不变。CC-01、CC-02 已按授权关闭，实施和测试证据见各自 ATR/IHR。[CC-03 Work Package v1.0](BeeSmart_PDA_Builder_CC-03_Work_Package_v1.0.md) 已提交评审；CC-03 实施未启动。
