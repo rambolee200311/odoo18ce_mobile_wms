@@ -3,10 +3,13 @@
 Run from the repository root:
 
     PYTHONPATH=../odoo-18.0 python3 ../odoo-18.0/odoo-bin shell \
-      --shell-interface=python -d pda_tv01 \
-      --addons-path=../odoo-18.0/odoo/addons,../odoo-18.0/addons,addons,tv \
-      --db_host=127.0.0.1 --db_port=55432 --db_user=lijianqiang \
+      --shell-interface=python \
+      -c "$HOME/Library/Application Support/Odoo/pda_tv01_5555.conf" \
       --no-http < tv/scripts/setup_worlddepot_test_project.py
+
+The shared non-production configuration targets pda_tv01 on PostgreSQL 5555.
+This is a historical TV setup script; do not rerun it during CC work unless
+the specific data operation has been separately authorized.
 
 This script changes stock feature settings and creates only a dedicated test
 warehouse and project. It does not create or validate orders and does not alter

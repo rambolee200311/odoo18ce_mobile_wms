@@ -35,8 +35,8 @@
 
 ### 2.2 环境和主数据
 
-- 复用现有非生产 Odoo 18 CE `pda_tv01` / `http://127.0.0.1:8071` 服务及 TV-01/02/03 初始化的主数据。开始每个 CC 前通过 Odoo 服务配置、进程信息及 ORM 核验目标环境和数据库；TV-03 报告中的 PostgreSQL 端口 `55432` 只用于辨别环境，禁止直接连接 PostgreSQL。
-- 不为 CC 新建数据库；不得擅自删除任何已有数据库，不得连接或改动生产数据库。所有数据查询、检查、准备、修改和清理仅通过 Odoo ORM（命令行使用 `odoo-bin shell` 并显式指定 `pda_tv01`）；禁止 `psql`、`psycopg2`、直接 PostgreSQL、`env.cr.execute()` 和只读 SQL。
+- 复用已迁移的非生产环境：PostgreSQL `127.0.0.1:5555`（角色 `odoo`）、数据库 `pda_tv01`、Odoo HTTP `http://127.0.0.1:8071`，以及 TV-01/02/03 已有主数据。执行前通过 `/Users/lijianqiang/Library/Application Support/Odoo/pda_tv01_5555.conf`、服务进程和 ORM 核验目标。历史 TV 报告中的 `55432` 是迁移前源环境证据，不能用于当前 CC 连接。
+- 不为 CC 新建数据库；不得擅自删除任何已有数据库，不得连接或改动生产数据库。所有数据查询、检查、准备、修改和清理仅通过 Odoo ORM（命令行使用 `odoo-bin shell -c "$HOME/Library/Application Support/Odoo/pda_tv01_5555.conf"`，目标库由受限配置明确指定）；禁止 `psql`、`psycopg2`、直接 PostgreSQL、`env.cr.execute()` 和只读 SQL。迁移期间经授权执行的官方备份/恢复流程及证据见迁移报告。
 - 复用现有业务模块与主数据；未经针对具体数据和操作的授权，不新增、删除或修改主数据、测试用户权限及基础配置。若确需补充主数据，先写明对象、原因和影响并取得授权，再用幂等 ORM 流程执行；保留已有单据、Fact、用户和测试证据。
 - 只更新当前已授权 CC 所需的正式 addon 及真实依赖；依据业务 addon manifest 和实际调用链确认依赖。不安装旧 PDA 应用或无关模块，不因 Builder Runtime 自身增加 `stock_barcode` 依赖。业务 addon 自身需要的依赖单独核实。
 - Runtime/Core manifest 不依赖 `stock_barcode`。如果被选定的现有 WMS 业务 addon 自身声明该依赖，则按其业务依赖处理，不把它变成 Builder Runtime 的架构依赖。`wd_barcode_lite_core` 也不是 Builder 核心的强制依赖；仅在经核实的现有业务 Method/扫码服务调用链确实需要时由业务集成依赖。
@@ -264,8 +264,8 @@ CC 顺序为：平台配置基础 → JSON/Runtime → Registry/组件 → ORM A
 
 ## 8. 测试环境、数据与证据治理
 
-1. **单一非生产环境。** CC-01..09 复用现有 `pda_tv01`、Odoo `8071` 和现存测试主数据；仅在具体 CC 已授权的范围内升级模块或重启服务，不创建同名或新数据库。生产环境永不用于开发测试。
-2. **连接前核验。** 通过当前 Odoo 配置和服务信息确认目标为 `pda_tv01` / `8071`，并通过 Odoo ORM 核验已安装模块及数据基线。运行 `odoo-bin shell` 等工具时显式指定经核验的配置和数据库名；不得把 PostgreSQL host/port 填入直连工具，不得运行 SQL。环境不符时停止，不创建替代数据库。
+1. **单一非生产环境。** CC-01..09 复用现有 `pda_tv01`、Odoo `8071`、PostgreSQL `5555` 和现存测试主数据；仅在具体 CC 已授权的范围内升级模块或重启服务，不创建同名或新数据库。生产环境永不用于开发测试。
+2. **连接前核验。** 通过 `/Users/lijianqiang/Library/Application Support/Odoo/pda_tv01_5555.conf`、当前 Odoo 进程和服务信息确认目标为 PostgreSQL `5555` 上的 `pda_tv01` / HTTP `8071`，并通过 Odoo ORM 核验已安装模块及数据基线；不得把 PostgreSQL host/port 填入直连工具，不得运行 SQL。环境不符时停止，不创建替代数据库。
 3. **主数据幂等。** 默认只读复用既有主数据；未获针对具体主数据/操作的授权，不创建、删除、覆盖或修改记录、用户权限或基础配置。取得授权后通过 Odoo ORM 和幂等脚本准备限定的测试数据；初始化脚本不写临时密码，清理只限本轮明确创建且已核验归属的数据。
 4. **依赖审查。** 每个正式 addon 的 manifest 和被调用业务 addon 的依赖链经源码核实。只安装本 CC manifest 直接/传递声明的真实必需依赖；不安装旧 PDA addon，不给 Runtime 增加 `stock_barcode` 依赖，不按猜测扩大依赖。
 5. **自动化分层。** Python/Odoo 测试覆盖 ACL、Method、事务、业务状态、错误和并发；OWL/Hoot 覆盖 schema/Registry、动态渲染、组件事件、Action 参数和结果绑定、预览隔离、脚本及反馈；浏览器人工操作覆盖正式 HVR 的完整用户旅程。所有层在最终 CC 汇总回归。
@@ -283,4 +283,4 @@ CC 顺序为：平台配置基础 → JSON/Runtime → Registry/组件 → ORM A
 - 如真实业务 Method 缺失，先在现有业务 addon 或必要的 Integration addon 中按业务所有权实现窄方法；保留 ORM 权限、状态、事务和库存约束。不修改 Runtime 来编码业务分支。
 - 技术 PASS 不等于 UAT PASS。UAT 状态须由授权业务用户基于交接包独立确认；业务用户尚未签署时标记 `PENDING`，不得在技术验收或 HVR 中宣称 UAT 完成。
 
-**本轮结论：** Implementation Plan v1.0 已批准并冻结为实施基线；三个 addon 边界、CC-01 至 CC-09 顺序、118 项需求分配及 AT-01..AT-14 验收位置保持不变。本轮另行起草 CC-01 工作包，但不启动 CC-01、不修改产品源码、不安装模块、不访问数据库或主数据。
+**基线状态：** Implementation Plan v1.0 已批准并冻结；三个 addon 边界、CC-01 至 CC-09 顺序、118 项需求分配及 AT-01..AT-14 验收位置保持不变。CC-01 已按用户授权关闭，范围内实现和测试见其 ATR/IHR。CC-02 契约正在起草；未据此启动 CC-02 实施。

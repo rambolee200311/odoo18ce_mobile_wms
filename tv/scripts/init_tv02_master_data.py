@@ -3,10 +3,13 @@
 Run from this workspace with:
 
     PYTHONPATH=../odoo-18.0 python3 ../odoo-18.0/odoo-bin shell \
-      --shell-interface=python -d pda_tv01 \
-      --addons-path=../odoo-18.0/addons,addons,tv \
-      --db_host=127.0.0.1 --db_port=55432 --db_user=lijianqiang \
+      --shell-interface=python \
+      -c "$HOME/Library/Application Support/Odoo/pda_tv01_5555.conf" \
       --no-http < tv/scripts/init_tv02_master_data.py
+
+The shared non-production configuration targets pda_tv01 on PostgreSQL 5555.
+This is a historical TV initializer; do not rerun it during CC work unless
+the specific data operation has been separately authorized.
 
 The script never creates stock quants or changes inventory. Reserved keys that
 already exist with conflicting values stop the run rather than being overwritten.

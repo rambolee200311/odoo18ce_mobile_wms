@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pda_builder_application_list" model="ir.ui.view">
+        <field name="name">pda.wms.builder.application.list</field>
+        <field name="model">pda.wms.builder.application</field>
+        <field name="arch" type="xml">
+            <list string="PDA Applications">
+                <field name="name"/>
+                <field name="stable_key"/>
+                <field name="owner_user_id"/>
+                <field name="company_id"/>
+                <field name="draft_revision"/>
+                <field name="published_version_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pda_builder_application_form" model="ir.ui.view">
+        <field name="name">pda.wms.builder.application.form</field>
+        <field name="model">pda.wms.builder.application</field>
+        <field name="arch" type="xml">
+            <form string="PDA Application">
+                <header>
+                    <button name="button_publish" type="object" string="Publish Draft" class="oe_highlight" groups="pda_wms_builder.group_pda_builder_admin,pda_wms_builder.group_pda_builder_configurator" invisible="not active"/>
+                    <button name="action_copy_application" type="object" string="Copy Application" groups="pda_wms_builder.group_pda_builder_admin,pda_wms_builder.group_pda_builder_configurator"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="stable_key" readonly="1"/>
+                            <field name="owner_user_id"/>
+                            <field name="owner_partner_id"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="scope_model_id"/>
+                            <field name="scope_res_id"/>
+                            <field name="allowed_user_ids" widget="many2many_tags"/>
+                            <field name="draft_revision" readonly="1"/>
+                            <field name="published_version_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Draft Definition" name="draft">
+                            <field name="draft_definition_json" readonly="1" nolabel="1"/>
+                        </page>
+                        <page string="Published Versions" name="versions">
+                            <field name="version_ids" readonly="1">
+                                <list>
+                                    <field name="version_number"/>
+                                    <field name="protocol_version"/>
+                                    <field name="checksum"/>
+                                    <field name="author_id"/>
+                                    <field name="published_at"/>
+                                    <button name="action_rollback_version" type="object" string="Restore This Configuration" groups="pda_wms_builder.group_pda_builder_admin,pda_wms_builder.group_pda_builder_configurator"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="References" name="references">
+                            <field name="reference_index_ids" readonly="1">
+                                <list>
+                                    <field name="source_kind"/>
+                                    <field name="source_revision"/>
+                                    <field name="target_kind"/>
+                                    <field name="target_key"/>
+                                    <field name="target_revision"/>
+                                    <field name="path"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pda_builder_action_list" model="ir.ui.view">
+        <field name="name">pda.wms.builder.action.definition.list</field>
+        <field name="model">pda.wms.builder.action.definition</field>
+        <field name="arch" type="xml">
+            <list string="ORM Actions">
+                <field name="name"/>
+                <field name="stable_key"/>
+                <field name="model_id"/>
+                <field name="method_name"/>
+                <field name="invocation_style"/>
+                <field name="contract_revision"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pda_builder_action_form" model="ir.ui.view">
+        <field name="name">pda.wms.builder.action.definition.form</field>
+        <field name="model">pda.wms.builder.action.definition</field>
+        <field name="arch" type="xml">
+            <form string="ORM Action Definition">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="stable_key" readonly="1"/>
+                            <field name="active"/>
+                            <field name="model_id"/>
+                            <field name="method_name"/>
+                            <field name="invocation_style"/>
+                            <field name="contract_revision" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="authorized_group_ids" widget="many2many_tags"/>
+                            <field name="allowed_company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                            <field name="description"/>
+                            <field name="result_description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Call Contract">
+                            <group><field name="args_schema"/><field name="kwargs_schema"/><field name="record_ids_schema"/><field name="result_schema"/></group>
+                        </page>
+                        <page string="Configuration References">
+                            <field name="reference_index_ids" readonly="1">
+                                <list><field name="application_id"/><field name="source_kind"/><field name="source_revision"/><field name="path"/></list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pda_builder_script_list" model="ir.ui.view">
+        <field name="name">pda.wms.builder.script.asset.list</field>
+        <field name="model">pda.wms.builder.script.asset</field>
+        <field name="arch" type="xml">
+            <list string="Script Assets">
+                <field name="name"/><field name="stable_key"/><field name="script_type"/>
+                <field name="purpose"/><field name="revision"/><field name="review_state"/>
+                <field name="author_id"/><field name="timeout_ms"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pda_builder_script_form" model="ir.ui.view">
+        <field name="name">pda.wms.builder.script.asset.form</field>
+        <field name="model">pda.wms.builder.script.asset</field>
+        <field name="arch" type="xml">
+            <form string="Trusted Script Asset">
+                <header>
+                    <button name="action_mark_reviewed" type="object" string="Approve" class="oe_highlight" groups="pda_wms_builder.group_pda_builder_script_reviewer" context="{'approved': True}"/>
+                    <button name="action_mark_reviewed" type="object" string="Reject" groups="pda_wms_builder.group_pda_builder_script_reviewer" context="{'approved': False}"/>
+                    <field name="review_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/><field name="stable_key" readonly="1"/>
+                        <field name="script_type"/><field name="purpose"/><field name="timeout_ms"/>
+                        <field name="revision" readonly="1"/><field name="checksum" readonly="1"/>
+                        <field name="author_id" readonly="1"/><field name="reviewer_id" readonly="1"/>
+                    </group>
+                    <field name="code" widget="text"/>
+                    <notebook>
+                        <page string="Data Contract"><group><field name="input_schema"/><field name="output_schema"/></group></page>
+                        <page string="References"><field name="reference_index_ids" readonly="1"><list><field name="application_id"/><field name="source_kind"/><field name="path"/></list></field></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pda_builder_reference_list" model="ir.ui.view">
+        <field name="name">pda.wms.builder.reference.index.list</field><field name="model">pda.wms.builder.reference.index</field>
+        <field name="arch" type="xml"><list string="Configuration References"><field name="application_id"/><field name="source_kind"/><field name="source_revision"/><field name="target_kind"/><field name="target_key"/><field name="target_revision"/><field name="path"/></list></field>
+    </record>
+    <record id="view_pda_builder_audit_list" model="ir.ui.view">
+        <field name="name">pda.wms.builder.audit.event.list</field><field name="model">pda.wms.builder.audit.event</field>
+        <field name="arch" type="xml"><list string="PDA Builder Audit" create="0" edit="0" delete="0"><field name="occurred_at"/><field name="actor_id"/><field name="event_type"/><field name="result"/><field name="application_id"/><field name="action_definition_id"/><field name="script_asset_id"/><field name="from_version_id"/><field name="to_version_id"/><field name="safe_message"/></list></field>
+    </record>
+
+    <record id="action_pda_builder_applications" model="ir.actions.act_window">
+        <field name="name">Applications</field><field name="res_model">pda.wms.builder.application</field><field name="view_mode">list,form</field>
+    </record>
+    <record id="action_pda_builder_actions" model="ir.actions.act_window">
+        <field name="name">ORM Actions</field><field name="res_model">pda.wms.builder.action.definition</field><field name="view_mode">list,form</field>
+    </record>
+    <record id="action_pda_builder_scripts" model="ir.actions.act_window">
+        <field name="name">Script Assets</field><field name="res_model">pda.wms.builder.script.asset</field><field name="view_mode">list,form</field>
+    </record>
+    <record id="action_pda_builder_references" model="ir.actions.act_window">
+        <field name="name">Configuration References</field><field name="res_model">pda.wms.builder.reference.index</field><field name="view_mode">list</field>
+    </record>
+    <record id="action_pda_builder_audit" model="ir.actions.act_window">
+        <field name="name">Audit Events</field><field name="res_model">pda.wms.builder.audit.event</field><field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_pda_builder_root" name="PDA Builder" sequence="65" groups="group_pda_builder_configurator"/>
+    <menuitem id="menu_pda_builder_applications" name="Applications" parent="menu_pda_builder_root" action="action_pda_builder_applications" sequence="10" groups="group_pda_builder_configurator"/>
+    <menuitem id="menu_pda_builder_actions" name="ORM Actions" parent="menu_pda_builder_root" action="action_pda_builder_actions" sequence="20" groups="group_pda_builder_action_manager"/>
+    <menuitem id="menu_pda_builder_scripts" name="Script Assets" parent="menu_pda_builder_root" action="action_pda_builder_scripts" sequence="30" groups="group_pda_builder_script_author"/>
+    <menuitem id="menu_pda_builder_references" name="Configuration References" parent="menu_pda_builder_root" action="action_pda_builder_references" sequence="40" groups="group_pda_builder_configurator"/>
+    <menuitem id="menu_pda_builder_audit" name="Audit Events" parent="menu_pda_builder_root" action="action_pda_builder_audit" sequence="50" groups="group_pda_builder_configurator"/>
+</odoo>

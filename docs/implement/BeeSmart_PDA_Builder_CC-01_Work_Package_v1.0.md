@@ -2,12 +2,12 @@
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | Draft / Not Started（工作包草案，尚未实施） |
+| 状态 | Closed — PASS（2026-12-30，经用户授权关闭） |
 | 基线 | [Approved Implementation Plan v1.0](BeeSmart_PDA_Builder_Implementation_Plan_v1.0.md)、冻结 SRS v1.1、冻结 TDD v1.1 |
 | 目标 addon | `pda_wms_builder` |
 | 计划需求 | GEN-003；APP-001..012；SEC-001、SEC-005..007；NFR-004、NFR-005 |
 | 关联验收 | AT-01 的 Application/版本基础、AT-10 的授权/审计基础 |
-| 当前阶段结论 | 仅起草工作包；CC-01 代码、环境及数据操作均未启动 |
+| 当前阶段结论 | CC-01 已关闭；CC-02 尚未授权实施 |
 
 ## 1. 工作目标
 
@@ -16,11 +16,12 @@
 ## 2. 前置与授权边界
 
 - SRS v1.1、TDD v1.1、Technical Decision Log v1.1、Design Traceability v1.1 和 Implementation Plan v1.0 均为已冻结/批准基线；本工作包不得改写这些基线。
-- Implementation Plan 已批准，但用户明确要求目前只起草 CC-01；**本文件不授权开始 CC-01 开发**。实现任务开始前必须有针对 CC-01 的明确执行授权。
-- 计划测试环境为现有非生产 Odoo `http://127.0.0.1:8071`、数据库 `pda_tv01`。开始实际 CC 时经当前 Odoo 服务配置和 ORM 核验环境；PostgreSQL 端口 `55432` 仅作为环境辨认信息，不直连 PostgreSQL。
+- Implementation Plan 和本工作包均已批准；当前任务明确授权启动 CC-01，实施严格限定在本工作包内，不进入 CC-02 或后续 CC。
+- 当前测试环境为本机 PostgreSQL `127.0.0.1:5555`（角色 `odoo`）、数据库 `pda_tv01`、Odoo HTTP `http://127.0.0.1:8071`。使用仓库外受限配置 `/Users/lijianqiang/Library/Application Support/Odoo/pda_tv01_5555.conf`，并通过 Odoo 服务进程及 ORM 核验目标。历史 TV 证据中的 `55432` 是迁移前源环境，不用于当前 CC。
 - 所有数据检查/准备/修改/清理仅通过 Odoo ORM。禁止 `psql`、`psycopg2`、SQL、直接 PostgreSQL 和 `env.cr.execute()`，包括只读操作。Odoo shell 使用明确目标数据库；不得新建数据库或擅自删除已有数据库。
 - 复用现有主数据、用户和权限。未经具体授权不修改基础数据、用户或权限；若执行中确需补充，应先说明对象、用途和影响并取得授权。测试密码不得进入代码、报告或版本库。
-- 未经单独授权，不改变 Docker/Compose、Odoo 启动/数据库配置、端口或容器；不访问生产环境，不安装旧 PDA 模块或当前 CC 无关模块。
+- 自动化/组件集成测试可在 Odoo 测试事务中经 ORM 构造必要的临时测试用户、权限和配置数据；测试必须回滚，不能永久更改现有主数据、测试用户、用户组或基础权限配置。不得用测试事务豁免正式访问控制。
+- 经用户明确授权，测试环境已按 Odoo 官方流程迁移并将 8071 切换到 PostgreSQL 5555；实施证据见 [迁移报告](BeeSmart_PDA_Builder_Test_Environment_Migration_Report_v1.0.md)。此授权不涵盖后续端口、连接配置或容器变更；今后若需调整仍须单独授权。不访问生产环境，不安装旧 PDA 模块或当前 CC 无关模块。
 
 ## 3. CC-01 与 CC-02 的配置契约边界
 
@@ -31,12 +32,14 @@
 - 发布版本中的完整不可变配置快照、原子发布/回滚状态变化和相关审计。发布/回滚不复制 Menu/Page 子表，不回滚 addon 软件代码。
 - 当前 App/用户/作用范围授权、服务端管理权限、发布审计和安全停用接口。草稿或快照中的配置不能缓存/冻结安全授权。
 - 发布操作调用共享 JSON Validator 的委托接口；引用索引有存储/查询接口、来源修订号和可重建标记，但由协议解析层提供引用集合。
+- Validator Stub 只允许由自动化测试/组件集成测试注入。正式发布必须调用真实、受信的共享 JSON Validator 和 Reference Extractor；其缺失、异常或拒绝时必须 fail closed，不得有 production context、管理员开关或应用配置可以绕过校验。
 
 ### CC-02 负责
 
 - 唯一 Page Definition JSON 的根结构、协议版本、页面/菜单节点结构、组件实例、绑定、事件、导航、插件/Action 引用语法和字段约束。
 - 唯一结构/语义 Validator 与 Reference Extractor。Designer、JSON 编辑、导入、发布和 Runtime 都调用同一实现。
 - 将 CC-01 暴露的 Validator/Reference Extractor 接口接上正式实现。CC-01 的测试可用 contract stub 验证发布委托与事务，不得另写一份页面 schema、引用语法解析或 Runtime JSON 校验器。
+- Stub 由测试专用依赖注入限定，仅用于验证 CC-01 的委托、失败回滚和事务；它不是有效配置校验器，禁止注册到正式服务、生产部署或被正式发布流程调用。
 
 ### 明确不做
 
@@ -61,7 +64,9 @@ CC-01 不定义组件属性 schema、不校验事件/变量绑定、不解析页
   - `BeeSmart_PDA_Builder_CC-01_ATR_v1.0.md`
   - `BeeSmart_PDA_Builder_CC-01_IHR_v1.0.md`
 
-当前草拟阶段只有本 Work Package；ATR/IHR 是将来实际执行后填写的记录，不预先创建虚构结果。
+本次实际交付记录：[CC-01 ATR v1.0](BeeSmart_PDA_Builder_CC-01_ATR_v1.0.md) 和 [CC-01 IHR v1.0](BeeSmart_PDA_Builder_CC-01_IHR_v1.0.md)。
+
+本 Work Package、实际 ATR 和 IHR 已独立归档；最终实测结论及限制以 [ATR](BeeSmart_PDA_Builder_CC-01_ATR_v1.0.md) 和 [IHR](BeeSmart_PDA_Builder_CC-01_IHR_v1.0.md) 为准。
 
 ## 6. 验收准则
 
@@ -75,9 +80,9 @@ CC-01 不定义组件属性 schema、不校验事件/变量绑定、不解析页
 - Odoo 后端自动化测试和与配置生命周期相关的服务集成测试通过；AT-01、AT-10 的 CC-01 基础证据可复现。未完成项在 ATR 标为 `INCOMPLETE` 或 `BLOCKED`。
 - Work Package、ATR、IHR 均独立存在并相互链接；在 ATR/IHR 完成前不得关闭 CC-01。
 
-## 7. 测试设计（待执行）
+## 7. 测试设计与执行记录
 
-测试须在 CC-01 获得实施授权后执行；此处是计划，不是测试结果。
+下表为批准的测试设计；实际运行命令、结果、失败重跑、浏览器冒烟边界及最终 ORM 核对见独立 [ATR](BeeSmart_PDA_Builder_CC-01_ATR_v1.0.md) 和 [IHR](BeeSmart_PDA_Builder_CC-01_IHR_v1.0.md)。
 
 | 测试组 | 计划验证 |
 |---|---|
@@ -100,4 +105,4 @@ CC-01 不定义组件属性 schema、不校验事件/变量绑定、不解析页
 
 ## 9. 工作包状态
 
-`Draft / Not Started`。本工作包现在只描述边界、交付与测试方案；没有开始代码、安装/升级模块、调用 8071 服务、修改数据库或主数据。只有收到 CC-01 明确执行授权后，才进入实施并创建实际 ATR/IHR 结果。
+`CLOSED — PASS (2026-12-30)`。用户已明确授权关闭 CC-01。Implementation、范围内测试结果和残余边界分别记录在独立 ATR/IHR；临时浏览器用户及联系人已清理，目标主数据基线保留。CC-02 仅起草契约，未实施。

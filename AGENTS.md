@@ -20,9 +20,10 @@
 
 ## 3. Odoo 测试环境与数据安全（强制）
 
-- 默认复用 TV 阶段的非生产 Odoo 18 CE 服务 `http://127.0.0.1:8071`、数据库 `pda_tv01` 和已存在的测试主数据。TV-03 报告记录的 PostgreSQL 端口 `55432` 只用于辨别环境，**不得据此直接连接 PostgreSQL**。
+- 默认测试环境为本机 PostgreSQL `127.0.0.1:5555`（角色 `odoo`）、数据库 `pda_tv01` 和 Odoo HTTP `http://127.0.0.1:8071`。Odoo 使用 `/Users/lijianqiang/Library/Application Support/Odoo/pda_tv01_5555.conf`；凭证只保存在该仓库外的受限权限配置文件中，不复制到文档、脚本或 Git。所有测试和 Odoo shell 操作均以该配置为准。
+- PostgreSQL `127.0.0.1:55432` 是迁移保留的历史源实例，包含迁移前 `pda_tv01` 及其源 Filestore。不得将其用于当前开发、不得停止或删除源数据；如需后续清理，必须另获明确授权。历史 TV 报告和命令记录保留原样，不将历史端口改写成当前环境。
 - 每次执行前核对 Odoo 实际配置、进程、目标数据库和 addons 路径。禁止使用 Contract 项目的 `odoo18ce_contract` 或 8070 服务作为本项目默认环境。
-- 不为 TV、CC 或测试场景新建数据库；不得擅自删除此前误建或遗留的数据库。备份、恢复或其他数据库管理只能按用户明确授权和官方管理流程执行。
+- 不为 TV、CC 或测试场景新建数据库；不得擅自删除此前误建或遗留的数据库。备份、恢复或其他数据库管理只能按用户明确授权和 Odoo 官方管理流程执行。本次已授权迁移的记录见 `docs/implement/BeeSmart_PDA_Builder_Test_Environment_Migration_Report_v1.0.md`。
 - 复用现有业务模块与测试主数据。只安装当前批准任务实际需要的模块及其真实依赖；不为复用业务 Method 而恢复整套旧 PDA 应用，也不安装与当前任务无关的模块。
 - 未经明确授权，不修改 Docker/Compose、服务启动配置、端口、数据库连接配置，不重建或替换容器，不访问生产环境。涉及 Docker 时先阅读 `odoo-docker-dev` Skill 和本项目实际开发指南；不得照搬 Contract 项目的 Compose 路径。
 - 不硬编码 ngrok 或其他公网隧道地址；新增公网暴露须单独取得授权。
