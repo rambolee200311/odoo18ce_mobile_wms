@@ -5,6 +5,7 @@ import { registry } from "@web/core/registry";
 import { BarcodeRuntimeBase } from "./barcode_runtime_base";
 import { RuntimeEventQueue } from "./event_queue";
 import { resolveRuntimeComponent } from "./component_registry";
+import { resolveRuntimePlugin } from "./plugin_registry";
 
 const StaleEvent = Symbol("stale-runtime-event");
 
@@ -13,7 +14,7 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
 
     setup() {
         super.setup();
-        this.pageState = useState({ definition: null, revision: 0, descriptorIndex: new Map() });
+        this.pageState = useState({ definition: null, revision: 0, descriptorIndex: new Map(), pluginIndex: new Map() });
         this.variables = useState({
             app: {}, page: {}, context: {}, state: {}, event: {}, result: null,
         });
@@ -81,7 +82,11 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
             const descriptors = new Map(result.component_descriptors.map((item) => [
                 `${item.key}@${item.version}`, item,
             ]));
+            const plugins = new Map((result.plugin_descriptors || []).map((item) => [
+                `${item.kind}:${item.key}@${item.version}`, item,
+            ]));
             this.pageState.descriptorIndex = descriptors;
+            this.pageState.pluginIndex = plugins;
             this.pageState.definition = result.page;
             this.pageState.revision++;
             this.variables.app = {
@@ -132,7 +137,8 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
     }
 
     componentValues(node) {
-        const values = this.resolveValue(node.props || {});
+        const descriptor = this.pageState.descriptorIndex.get(`${node.type}@${node.componentVersion}`);
+        const values = { ...(descriptor?.descriptor?.defaults || {}), ...this.resolveValue(node.props || {}) };
         for (const [property, binding] of Object.entries(node.bindings || {})) {
             values[property] = this.resolveValue(binding);
         }
@@ -179,6 +185,12 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
         if (condition.all) return condition.all.every((item) => this.matches(item));
         if (condition.any) return condition.any.some((item) => this.matches(item));
         if (condition.not) return !this.matches(condition.not);
+        if (condition.plugin) {
+            const { implementation } = this.resolvePlugin("condition", condition);
+            return Boolean(implementation.evaluate({
+                params: this.resolveValue(condition.params || {}), runtime: this,
+            }));
+        }
         const actual = this.resolvePath(condition.path);
         const expected = this.resolveValue(condition.value);
         switch (condition.op || "truthy") {
@@ -228,6 +240,10 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
             let payload = detail;
             if (eventName === "scan") payload = await this.parseScan(node, detail, generation, pageKey);
             if (!this.isCurrent(generation, pageKey)) return;
+            if (eventName === "scan") {
+                // 把标准化后的 Parser 输出放入当前事件作用域，供校验、路由和动作统一绑定。
+                this.variables.event = Object.freeze({ ...this.variables.event, ...payload });
+            }
             if (eventName === "input") this.applyInputBinding(node, payload.value, generation, pageKey);
             if (!eventDefinition) return;
             if (eventDefinition.guard && !this.matches(eventDefinition.guard)) {
@@ -268,10 +284,12 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
     async parseScan(node, detail, generation, pageKey) {
         let parsed = { format: "text", value: detail.value };
         const registryCategory = registry.category("pda_runtime_parsers");
-        for (const key of node.props?.parsers || []) {
+        for (const parserRef of node.props?.parsers || []) {
             if (!this.isCurrent(generation, pageKey)) throw StaleEvent;
-            const parser = registryCategory.get(key, null);
-            if (!parser) throw new Error(`Barcode parser '${key}' is not registered.`);
+            const { implementation: parser } = this.pageState?.pluginIndex
+                ? this.resolvePlugin("parser", parserRef)
+                : { implementation: registryCategory.get(typeof parserRef === "string" ? parserRef : parserRef.key, null) };
+            if (!parser) throw new Error(`Barcode parser '${typeof parserRef === "string" ? parserRef : parserRef.key}' is not registered.`);
             const result = await parser.parse(detail.value, this);
             if (!this.isCurrent(generation, pageKey)) throw StaleEvent;
             if (result) { parsed = result; break; }
@@ -284,7 +302,9 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
         for (const rule of rules) {
             if (!this.isCurrent(generation, pageKey)) throw StaleEvent;
             if (rule.when && !this.matches(rule.when)) continue;
-            const validator = category.get(rule.key, null);
+            const { implementation: validator } = this.pageState?.pluginIndex
+                ? this.resolvePlugin("validator", rule)
+                : { implementation: category.get(rule.key, null) };
             if (!validator) throw new Error(`Validator '${rule.key}' is not registered.`);
             const result = await validator.validate(this.resolveValue(rule.value), rule.params || {}, {
                 runtime: this, node, eventName, detail,
@@ -331,8 +351,26 @@ export class PdaBuilderRuntime extends BarcodeRuntimeBase {
             case "navigate":
                 await this.loadPage(params.page, generation);
                 return { page: params.page };
-            default: throw new Error(`Local action '${call.key}' is not supported.`);
+            default: {
+                const category = registry.category("pda_runtime_local_actions");
+                const action = this.pageState?.pluginIndex
+                    ? this.resolvePlugin("local_action", call).implementation
+                    : category.get(call.key, null);
+                if (!action) throw new Error(`Local action '${call.key}' is not supported.`);
+                return action.execute({ params, runtime: this, generation, pageKey });
+            }
         }
+    }
+
+    resolvePlugin(kind, reference) {
+        const key = typeof reference === "string" ? reference : reference?.key || reference?.plugin;
+        const pluginIndex = this.pageState?.pluginIndex;
+        const version = typeof reference === "object" && reference?.version
+            ? reference.version
+            : [...(pluginIndex?.keys() || [])]
+                .find((candidate) => candidate.startsWith(`${kind}:${key}@`))?.split("@").at(-1);
+        if (!key || !version) throw new Error(`Runtime ${kind} reference is incomplete.`);
+        return resolveRuntimePlugin(kind, key, version, pluginIndex);
     }
 
     applyInputBinding(node, value, generation, pageKey) {

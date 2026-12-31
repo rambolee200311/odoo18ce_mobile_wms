@@ -30,6 +30,7 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
         warnings = []
         references = []
         descriptors = self._descriptor_map()
+        plugins = self._plugin_map()
 
         def issue(code, message, path, severity='error'):
             (issues if severity == 'error' else warnings).append({
@@ -89,7 +90,7 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
                 page_keys.append(key)
             else:
                 issue('MISSING_PAGE_KEY', _('Page key is required.'), path + '.page.key')
-            self._validate_page_shape(page, path, descriptors, references, navigation_targets, issue)
+            self._validate_page_shape(page, path, descriptors, plugins, references, navigation_targets, issue)
 
         self._report_duplicates(page_keys, 'DUPLICATE_PAGE_KEY', _('Page keys must be unique.'), '$.pages', issue)
         for index, menu in enumerate(menus):
@@ -133,10 +134,11 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
         """Validate one page locally; cross-page references need full app context."""
         issues, warnings, references, targets = [], [], [], []
         descriptors = self._descriptor_map()
+        plugins = self._plugin_map()
         if not isinstance(page_definition, dict):
             issues.append(self._diagnostic('INVALID_PAGE', _('Page Definition must be an object.'), '$'))
         else:
-            self._validate_page_shape(page_definition, '$.pages[0]', descriptors, references, targets,
+            self._validate_page_shape(page_definition, '$.pages[0]', descriptors, plugins, references, targets,
                                       lambda c, m, p, severity='error':
                                       (issues if severity == 'error' else warnings).append(
                                           self._diagnostic(c, m, p, severity)))
@@ -162,7 +164,7 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
         return result
 
     @api.model
-    def _validate_page_shape(self, page, path, descriptors, references, navigation_targets, issue):
+    def _validate_page_shape(self, page, path, descriptors, plugins, references, navigation_targets, issue):
         page_info = page.get('page')
         if not isinstance(page_info, dict):
             issue('INVALID_PAGE_INFO', _('Page metadata must be an object.'), path + '.page')
@@ -184,7 +186,7 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
                 issue('INVALID_REGION_NODES', _('Region content must be an array.'), region_path)
                 continue
             for index, node in enumerate(nodes):
-                self._validate_node(node, '%s[%d]' % (region_path, index), descriptors,
+                self._validate_node(node, '%s[%d]' % (region_path, index), descriptors, plugins,
                                     references, navigation_targets, node_ids, issue)
         self._report_duplicates(node_ids, 'DUPLICATE_NODE_ID', _('Component node IDs must be unique within a page.'), path, issue)
         if not isinstance(page.get('variables', {}), dict):
@@ -202,7 +204,7 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
             issue('INVALID_REFERENCES', _('Page references must be an object.'), path + '.references')
 
     @api.model
-    def _validate_node(self, node, path, descriptors, references, navigation_targets, node_ids, issue):
+    def _validate_node(self, node, path, descriptors, plugins, references, navigation_targets, node_ids, issue):
         if not isinstance(node, dict):
             issue('INVALID_NODE', _('Component node must be an object.'), path)
             return
@@ -227,9 +229,20 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
         if not isinstance(node.get('bindings', {}), dict):
             issue('INVALID_BINDINGS', _('Component bindings must be an object.'), path + '.bindings')
         else:
-            self._validate_bindings(node.get('bindings', {}), path + '.bindings', issue)
+            self._validate_bindings(node.get('bindings', {}), path + '.bindings', plugins, references, issue)
         if 'visibleWhen' in node:
-            self._validate_condition(node['visibleWhen'], path + '.visibleWhen', issue)
+            self._validate_condition(node['visibleWhen'], path + '.visibleWhen', plugins, references, issue)
+        component_descriptor = descriptors.get((key, version)) if isinstance(key, str) and isinstance(version, str) else None
+        component_meta = component_descriptor.get('descriptor', {}) if component_descriptor else {}
+        self._validate_strategy_reference(node.get('props', {}).get('mergeStrategy'), 'merge_strategy',
+                                          component_meta, plugins, path + '.props.mergeStrategy', references, issue)
+        self._validate_strategy_reference(node.get('props', {}).get('compareStrategy'), 'compare_strategy',
+                                          component_meta, plugins, path + '.props.compareStrategy', references, issue)
+        parser_refs = node.get('props', {}).get('parsers', [])
+        if isinstance(parser_refs, list):
+            for index, parser_ref in enumerate(parser_refs):
+                self._validate_plugin_reference('parser', parser_ref, plugins,
+                                                '%s.props.parsers[%d]' % (path, index), references, issue)
         events = node.get('events', {})
         if not isinstance(events, dict):
             issue('INVALID_NODE_EVENTS', _('Component events must be an object.'), path + '.events')
@@ -240,20 +253,27 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
                     issue('INVALID_EVENT', _('Event definition must be an object.'), event_path)
                     continue
                 if 'guard' in event:
-                    self._validate_condition(event['guard'], event_path + '.guard', issue)
+                    self._validate_condition(event['guard'], event_path + '.guard', plugins, references, issue)
+                validators = event.get('validators', [])
+                if not isinstance(validators, list):
+                    issue('INVALID_VALIDATORS', _('Event validators must be an array.'), event_path + '.validators')
+                else:
+                    for index, validator_ref in enumerate(validators):
+                        self._validate_plugin_reference('validator', validator_ref, plugins,
+                                                        '%s.validators[%d]' % (event_path, index), references, issue)
                 calls = event.get('calls', [])
                 if not isinstance(calls, list):
                     issue('INVALID_EVENT_CALLS', _('Event calls must be an array.'), event_path + '.calls')
                     continue
                 for index, call in enumerate(calls):
-                    self._validate_call(call, '%s.calls[%d]' % (event_path, index), references, navigation_targets, issue)
+                    self._validate_call(call, '%s.calls[%d]' % (event_path, index), plugins, references, navigation_targets, issue)
                 for index, route in enumerate(event.get('routes', [])):
                     if isinstance(route, dict):
                         if 'when' in route:
-                            self._validate_condition(route['when'], '%s.routes[%d].when' % (event_path, index), issue)
+                            self._validate_condition(route['when'], '%s.routes[%d].when' % (event_path, index), plugins, references, issue)
                         for call_index, call in enumerate(route.get('calls', [])):
                             self._validate_call(call, '%s.routes[%d].calls[%d]' % (event_path, index, call_index),
-                                                references, navigation_targets, issue)
+                                                plugins, references, navigation_targets, issue)
                 if isinstance(event.get('navigate'), str):
                     navigation_targets.append((event['navigate'], event_path + '.navigate'))
         children = node.get('children', [])
@@ -264,12 +284,19 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
                 descriptor = descriptors.get((key, version))
                 if descriptor and not descriptor.get('descriptor', {}).get('children', False):
                     issue('CHILDREN_NOT_ALLOWED', _('This component descriptor does not accept child components.'), path + '.children')
+                elif descriptor:
+                    allowed_children = descriptor.get('descriptor', {}).get('childTypes')
+                    if isinstance(allowed_children, list):
+                        for index, child in enumerate(children):
+                            if isinstance(child, dict) and child.get('type') not in allowed_children:
+                                issue('CHILD_TYPE_NOT_ALLOWED', _('Child component type is not allowed in this container.'),
+                                      '%s.children[%d].type' % (path, index))
             for index, child in enumerate(children):
-                self._validate_node(child, '%s.children[%d]' % (path, index), descriptors,
+                self._validate_node(child, '%s.children[%d]' % (path, index), descriptors, plugins,
                                     references, navigation_targets, node_ids, issue)
 
     @api.model
-    def _validate_call(self, call, path, references, navigation_targets, issue):
+    def _validate_call(self, call, path, plugins, references, navigation_targets, issue):
         if not isinstance(call, dict):
             issue('INVALID_ACTION', _('Event action must be an object.'), path)
             return
@@ -280,7 +307,7 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
             return
         if action_type == 'local':
             if key not in self._local_actions:
-                issue('UNKNOWN_LOCAL_ACTION', _('Local action is not supported by this Runtime.'), path + '.key')
+                self._validate_plugin_reference('local_action', call, plugins, path, references, issue)
             if key == 'navigate' and isinstance(call.get('params'), dict) and isinstance(call['params'].get('page'), str):
                 navigation_targets.append((call['params']['page'], path + '.params.page'))
         elif action_type == 'orm':
@@ -331,13 +358,13 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
                 issue('INVALID_COMPONENT_PROP_TYPE', _('Component property has an invalid value type.'), path + '.' + name)
 
     @api.model
-    def _validate_bindings(self, value, path, issue):
+    def _validate_bindings(self, value, path, plugins, references, issue):
         if isinstance(value, dict):
             for operator in ('$bind', '$event', '$result', '$condition'):
                 if operator in value:
                     target = value[operator]
                     if operator == '$condition':
-                        self._validate_condition(target, path + '.$condition', issue)
+                        self._validate_condition(target, path + '.$condition', plugins, references, issue)
                     elif not isinstance(target, str) or not target or any(
                         part in ('', '__proto__', 'constructor', 'prototype') for part in target.split('.')
                     ):
@@ -349,13 +376,13 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
                     continue
             for key, child in value.items():
                 if key not in ('$bind', '$event', '$result', '$condition'):
-                    self._validate_bindings(child, path + '.' + key, issue)
+                    self._validate_bindings(child, path + '.' + key, plugins, references, issue)
         elif isinstance(value, list):
             for index, child in enumerate(value):
-                self._validate_bindings(child, '%s[%d]' % (path, index), issue)
+                self._validate_bindings(child, '%s[%d]' % (path, index), plugins, references, issue)
 
     @api.model
-    def _validate_condition(self, condition, path, issue):
+    def _validate_condition(self, condition, path, plugins, references, issue):
         if isinstance(condition, bool):
             return
         if not isinstance(condition, dict):
@@ -367,10 +394,13 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
                     issue('INVALID_CONDITION_GROUP', _('Combined condition must contain an array.'), path + '.' + logical)
                 else:
                     for index, child in enumerate(condition[logical]):
-                        self._validate_condition(child, '%s.%s[%d]' % (path, logical, index), issue)
+                        self._validate_condition(child, '%s.%s[%d]' % (path, logical, index), plugins, references, issue)
                 return
         if 'not' in condition:
-            self._validate_condition(condition['not'], path + '.not', issue)
+            self._validate_condition(condition['not'], path + '.not', plugins, references, issue)
+            return
+        if condition.get('plugin'):
+            self._validate_plugin_reference('condition', condition, plugins, path, references, issue)
             return
         ref_path = condition.get('path')
         if not isinstance(ref_path, str) or not ref_path or ref_path.split('.', 1)[0] not in {
@@ -408,6 +438,85 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
     def _descriptor_map(self):
         descriptors = self.env['pda.wms.builder.component.descriptor'].search([('active', '=', True)])
         return {(item.key, item.version): item.export_contract() for item in descriptors}
+
+    @api.model
+    def _plugin_map(self):
+        plugins = self.env['pda.wms.builder.plugin.descriptor'].search([('active', '=', True)])
+        return {(item.kind, item.key, item.version): item.export_contract() for item in plugins}
+
+    @api.model
+    def _validate_plugin_reference(self, kind, reference, plugins, path, references, issue):
+        key = reference if isinstance(reference, str) else (
+            reference.get('key') or reference.get('plugin') if isinstance(reference, dict) else None
+        )
+        version = reference.get('version') if isinstance(reference, dict) else None
+        if not isinstance(key, str) or not key:
+            issue('INVALID_PLUGIN_REFERENCE', _('Plugin key is required.'), path)
+            return
+        candidates = [item for (item_kind, item_key, _version), item in plugins.items()
+                      if item_kind == kind and item_key == key]
+        descriptor = plugins.get((kind, key, version)) if version else (candidates[0] if len(candidates) == 1 else None)
+        if not descriptor:
+            code = 'INCOMPATIBLE_PLUGIN_VERSION' if candidates and version else 'UNKNOWN_PLUGIN'
+            issue(code, _('Plugin or compatible version is not registered by a trusted addon.'), path)
+            return
+        if isinstance(reference, dict):
+            self._validate_plugin_parameters(descriptor, reference, path, issue)
+        references.append({'kind': 'plugin', 'key': key, 'revision': descriptor['version'], 'path': path})
+
+    @api.model
+    def _validate_plugin_parameters(self, descriptor, reference, path, issue):
+        """Validate configured plugin arguments against trusted descriptor metadata."""
+        metadata = descriptor.get('descriptor') or {}
+        parameter_schema = metadata.get('parameters') or {}
+        params = reference.get('params', {})
+        if not isinstance(params, dict):
+            issue('INVALID_PLUGIN_PARAMS', _('Plugin parameters must be an object.'), path + '.params')
+            return
+        for name in set(params) - set(parameter_schema):
+            issue('UNKNOWN_PLUGIN_PARAMETER', _('Plugin parameter is not declared by its trusted descriptor.'),
+                  path + '.params.' + name)
+        type_checks = {
+            'string': lambda value: isinstance(value, str),
+            'boolean': lambda value: isinstance(value, bool),
+            'number': lambda value: isinstance(value, (int, float)) and not isinstance(value, bool),
+            'integer': lambda value: isinstance(value, int) and not isinstance(value, bool),
+            'array': lambda value: isinstance(value, list),
+            'object': lambda value: isinstance(value, dict),
+        }
+        for name, description in parameter_schema.items():
+            if not isinstance(description, dict):
+                continue
+            parameter_path = path + '.params.' + name
+            if description.get('required') and name not in params:
+                issue('MISSING_PLUGIN_PARAMETER', _('Required plugin parameter is missing.'), parameter_path)
+                continue
+            if name not in params:
+                continue
+            value = params[name]
+            expected = description.get('type')
+            expected_types = expected if isinstance(expected, list) else [expected]
+            checks = [type_checks[item] for item in expected_types if item in type_checks]
+            if checks and not any(check(value) for check in checks):
+                issue('INVALID_PLUGIN_PARAMETER_TYPE', _('Plugin parameter has an invalid value type.'), parameter_path)
+                continue
+            if 'enum' in description and value not in description['enum']:
+                issue('INVALID_PLUGIN_PARAMETER_VALUE', _('Plugin parameter value is not allowed.'), parameter_path)
+                continue
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if 'minimum' in description and value < description['minimum']:
+                    issue('INVALID_PLUGIN_PARAMETER_VALUE', _('Plugin parameter is below its allowed minimum.'), parameter_path)
+                if 'maximum' in description and value > description['maximum']:
+                    issue('INVALID_PLUGIN_PARAMETER_VALUE', _('Plugin parameter exceeds its allowed maximum.'), parameter_path)
+
+    @api.model
+    def _validate_strategy_reference(self, reference, kind, component_meta, plugins, path, references, issue):
+        if reference in (None, False, ''):
+            return
+        if not component_meta.get('pluginSlots', {}).get(kind):
+            issue('PLUGIN_SLOT_NOT_SUPPORTED', _('This component does not declare the requested plugin slot.'), path)
+            return
+        self._validate_plugin_reference(kind, reference, plugins, path, references, issue)
 
     @api.model
     def _report_duplicates(self, values, code, message, path, issue):

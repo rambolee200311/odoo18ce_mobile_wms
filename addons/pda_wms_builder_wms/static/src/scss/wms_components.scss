@@ -1,0 +1,20 @@
+.o_pda_builder_wms_tracking, .o_pda_builder_wms_summary, .o_pda_builder_wms_editor,
+.o_pda_builder_wms_plan_fact, .o_pda_builder_wms_context, .o_pda_builder_wms_pallet {
+    display: grid;
+    gap: .65rem;
+    margin: .65rem 0;
+    padding: .8rem;
+    border: 1px solid #d5dce6;
+    border-radius: .85rem;
+    background: white;
+}
+.o_pda_builder_wms_context { grid-template-columns: 1fr auto 1fr; align-items: center; }
+.o_pda_builder_wms_context div, .o_pda_builder_wms_summary div { display: grid; }
+.o_pda_builder_wms_context small, .o_pda_builder_wms_summary p { color: #64748b; }
+.o_pda_builder_wms_summary dl { display: flex; gap: .7rem; flex-wrap: wrap; margin: 0; }
+.o_pda_builder_wms_summary dt { color: #64748b; }
+.o_pda_builder_wms_summary dd { font-weight: 700; margin: 0 .6rem 0 0; }
+.o_pda_builder_wms_editor_actions { display: flex; gap: .5rem; }
+.o_pda_builder_wms_diff { display: flex; gap: .5rem; align-items: center; padding: .65rem; border-left: 4px solid #14866d; }
+.o_pda_builder_wms_diff.is_difference { border-left-color: #c62828; background: #fff3f2; color: #8e1616; }
+.o_pda_builder_wms_diff strong { flex: 1; }

@@ -60,6 +60,32 @@
             <input type="text" t-att-value="values.value || ''" t-att-placeholder="values.placeholder || ''" t-on-input="onInput"/>
         </label>
     </t>
+    <t t-name="pda_wms_builder.NumberInput">
+        <label class="o_pda_builder_field" t-att-data-pda-node="config.id">
+            <span t-esc="titleText(values.label)"/>
+            <input type="number" t-att-min="values.min" t-att-max="values.max" t-att-step="values.step || 'any'" t-att-value="values.value ?? ''" t-on-input="onInput"/>
+        </label>
+    </t>
+    <t t-name="pda_wms_builder.SelectionInput">
+        <label class="o_pda_builder_field" t-att-data-pda-node="config.id">
+            <span t-esc="titleText(values.label)"/>
+            <select t-on-change="onInput">
+                <option t-if="values.placeholder" value="" t-esc="titleText(values.placeholder)"/>
+                <option t-foreach="values.options || []" t-as="option" t-key="option.value" t-att-value="option.value" t-att-selected="option.value === values.value" t-esc="titleText(option.label)"/>
+            </select>
+        </label>
+    </t>
+    <t t-name="pda_wms_builder.RecordCardList">
+        <section class="o_pda_builder_record_list" t-att-data-pda-node="config.id">
+            <h3 t-if="values.title" t-esc="titleText(values.title)"/>
+            <article t-foreach="values.items || []" t-as="record" t-key="record.id || record.key" class="o_pda_builder_record_card">
+                <strong t-esc="titleText(record.title || record.name || record.label)"/>
+                <small t-if="record.subtitle" t-esc="titleText(record.subtitle)"/>
+                <span t-if="record.status" t-esc="titleText(record.status)"/>
+            </article>
+            <p t-if="!(values.items || []).length" class="o_pda_builder_empty" t-esc="titleText(values.emptyText || '')"/>
+        </section>
+    </t>
     <t t-name="pda_wms_builder.ActionButton">
         <button type="button" t-att-class="'o_pda_builder_button is_' + (values.variant || 'primary')" t-att-data-pda-node="config.id" t-att-disabled="values.disabled || runtime.ui.loading" t-on-click="onClick">
             <t t-esc="titleText(values.label) || 'Continue'"/>
@@ -72,5 +98,22 @@
                 <t t-if="runtime.isVisible(child)" t-component="Widget" node="child" runtime="runtime" revision="runtime.pageState.revision"/>
             </t>
         </div>
+    </t>
+    <t t-name="pda_wms_builder.Container">
+        <section t-att-class="'o_pda_builder_container is_' + (values.layout || 'vertical')" t-att-data-pda-node="config.id">
+            <t t-foreach="children" t-as="child" t-key="child.id">
+                <t t-set="Widget" t-value="getComponent(child)"/>
+                <t t-if="runtime.isVisible(child)" t-component="Widget" node="child" runtime="runtime" revision="runtime.pageState.revision"/>
+            </t>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder.Section">
+        <section class="o_pda_builder_section" t-att-data-pda-node="config.id">
+            <h3 t-if="values.title" t-esc="titleText(values.title)"/>
+            <t t-foreach="children" t-as="child" t-key="child.id">
+                <t t-set="Widget" t-value="getComponent(child)"/>
+                <t t-if="runtime.isVisible(child)" t-component="Widget" node="child" runtime="runtime" revision="runtime.pageState.revision"/>
+            </t>
+        </section>
     </t>
 </templates>

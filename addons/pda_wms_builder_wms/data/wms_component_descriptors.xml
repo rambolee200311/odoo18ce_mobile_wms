@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="component_product_tracking_input" model="pda.wms.builder.component.descriptor">
+        <field name="key">ProductTrackingInput</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.ProductTrackingInput</field>
+        <field name="descriptor_json" eval="{'label': 'Product Tracking Input', 'group': 'WMS', 'defaults': {'tracking': 'none', 'quantity': 1}, 'props': {'additionalProperties': False, 'properties': {'product': {'type': 'object'}, 'tracking': {'type': 'string', 'enum': ['serial', 'lot', 'none'], 'default': 'none'}, 'quantity': {'type': 'number', 'default': 1}, 'focusTarget': {'type': 'string'}}, 'required': []}, 'inputs': ['product', 'tracking', 'quantity', 'focusTarget'], 'outputs': ['confirm.product', 'confirm.tracking', 'confirm.lot', 'confirm.serial', 'confirm.quantity'], 'events': [{'name': 'confirm', 'parameters': {'product': 'object', 'tracking': 'string', 'lot': 'string', 'serial': 'string', 'quantity': 'number'}}], 'children': False, 'apiVersion': '1'}"/>
+    </record>
+    <record id="component_product_quantity_input" model="pda.wms.builder.component.descriptor">
+        <field name="key">ProductQuantityInput</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.ProductQuantityInput</field>
+        <field name="descriptor_json" eval="{'label': 'Product and Quantity Input', 'group': 'WMS', 'defaults': {'defaultQuantity': 1, 'focusField': 'productCode'}, 'props': {'additionalProperties': False, 'properties': {'product': {'type': 'object', 'binding': True}, 'productCode': {'type': 'string', 'binding': True}, 'productLabel': {'type': 'string'}, 'defaultQuantity': {'type': 'number', 'default': 1}, 'quantity': {'type': 'number', 'binding': True}, 'focusField': {'type': 'string', 'default': 'productCode', 'enum': ['productCode', 'quantity']}, 'productPlaceholder': {'type': 'string'}, 'quantityLabel': {'type': 'string'}, 'confirmLabel': {'type': 'string'}}, 'required': []}, 'inputs': ['product', 'productCode', 'productLabel', 'quantity', 'defaultQuantity', 'focusField'], 'outputs': ['identify.code', 'confirm.product', 'confirm.productCode', 'confirm.quantity'], 'events': [{'name': 'identify', 'parameters': {'code': 'string'}}, {'name': 'confirm', 'parameters': {'product': 'object', 'productCode': 'string', 'quantity': 'number'}}], 'children': False, 'apiVersion': '1'}"/>
+    </record>
+    <record id="component_operation_summary" model="pda.wms.builder.component.descriptor">
+        <field name="key">OperationSummary</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.OperationSummary</field>
+        <field name="descriptor_json" eval="{'label': 'Operation Summary', 'group': 'WMS', 'props': {'additionalProperties': False, 'properties': {'title': {'type': 'string'}, 'subtitle': {'type': 'string'}, 'metrics': {'type': 'array'}}, 'required': []}, 'inputs': ['title', 'subtitle', 'metrics'], 'outputs': [], 'children': False, 'apiVersion': '1'}"/>
+    </record>
+    <record id="component_record_editor" model="pda.wms.builder.component.descriptor">
+        <field name="key">RecordEditor</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.RecordEditor</field>
+        <field name="descriptor_json" eval="{'label': 'Record Editor', 'group': 'WMS', 'props': {'additionalProperties': False, 'properties': {'record': {'type': 'object'}, 'fields': {'type': 'array'}, 'readOnly': {'type': 'boolean'}}, 'required': []}, 'inputs': ['record', 'fields', 'readOnly'], 'outputs': ['save.record', 'delete.id'], 'events': [{'name': 'save', 'parameters': {'record': 'object'}}, {'name': 'delete', 'parameters': {'id': 'string'}}], 'children': False, 'apiVersion': '1'}"/>
+    </record>
+    <record id="component_plan_fact_board" model="pda.wms.builder.component.descriptor">
+        <field name="key">PlanFactBoard</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.PlanFactBoard</field>
+        <field name="descriptor_json" eval="{'label': 'Plan / Fact Board', 'group': 'WMS', 'props': {'additionalProperties': False, 'properties': {'plan': {'type': 'array'}, 'fact': {'type': 'array'}, 'compareStrategy': {'type': 'object'}, 'mergeStrategy': {'type': 'object'}}, 'required': []}, 'pluginSlots': {'compare_strategy': True, 'merge_strategy': True}, 'inputs': ['plan', 'fact', 'compareStrategy', 'mergeStrategy'], 'outputs': ['rows', 'differences'], 'children': False, 'apiVersion': '1'}"/>
+    </record>
+    <record id="component_source_target_context" model="pda.wms.builder.component.descriptor">
+        <field name="key">SourceTargetContext</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.SourceTargetContext</field>
+        <field name="descriptor_json" eval="{'label': 'Source / Target Context', 'group': 'WMS', 'props': {'additionalProperties': False, 'properties': {'source': {'type': ['string', 'object']}, 'target': {'type': ['string', 'object']}, 'sourceLabel': {'type': 'string'}, 'targetLabel': {'type': 'string'}}, 'required': []}, 'inputs': ['source', 'target', 'sourceLabel', 'targetLabel'], 'outputs': [], 'children': False, 'apiVersion': '1'}"/>
+    </record>
+    <record id="component_pallet_content" model="pda.wms.builder.component.descriptor">
+        <field name="key">PalletContent</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.PalletContent</field>
+        <field name="descriptor_json" eval="{'label': 'Pallet Content', 'group': 'WMS', 'props': {'additionalProperties': False, 'properties': {'pallet': {'type': 'object'}, 'items': {'type': 'array'}, 'emptyText': {'type': 'string'}}, 'required': []}, 'inputs': ['pallet', 'items', 'emptyText'], 'outputs': [], 'children': False, 'apiVersion': '1'}"/>
+    </record>
+</odoo>

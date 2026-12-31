@@ -2,14 +2,14 @@
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | **Draft — 提交评审；未授权实施** |
+| 状态 | **Approved / Baseline — v1.0 已冻结；含 CC-03-SUP-01 补充交付** |
 | 基线 | Approved Implementation Plan v1.0、冻结 SRS v1.1、冻结 TDD v1.1、冻结 Design Traceability v1.1 |
 | 前置 CC | CC-01 CLOSED — PASS；CC-02 CLOSED — PASS |
 | 前置工作包 | [CC-02 Work Package v1.0](BeeSmart_PDA_Builder_CC-02_Work_Package_v1.0.md)、[CC-02 ATR v1.0](BeeSmart_PDA_Builder_CC-02_ATR_v1.0.md)、[CC-02 IHR v1.0](BeeSmart_PDA_Builder_CC-02_IHR_v1.0.md) |
-| 目标 addon | `pda_wms_builder`；可选扩展 `pda_wms_builder_wms` |
+| 目标 addon | `pda_wms_builder` 与正式扩展 `pda_wms_builder_wms` |
 | 计划需求 | GEN-004；COMP-001..008；PLUG-001..006 |
 | 关联验收 | AT-03 扩展发现及复用；部分 AT-02 Runtime 组件集成。Designer 完整交互验收在 CC-05，不前移到本 CC。 |
-| 当前阶段结论 | CC-03 Work Package v1.0 已提交评审；尚未授权修改源码、升级模块或运行实施测试。 |
+| 当前阶段结论 | 已纳入评审补充验收要求并冻结；CC-03 实施已获授权。 |
 
 ## 1. 工作目标
 
@@ -29,6 +29,7 @@
   - `addons/pda_wms_builder/static/src/js/runtime.js`：组件 Resolver、插件事件和通用绑定/事件运行基础。
 - 新增代码应以扩展已有 Descriptor/Registry/Resolver/Runtime 扩展点为主。若实现中证明某项通用接口缺失，须先在本 CC 范围内说明原因和最小修改，再确保它不增加业务专用分支；不得静默另建目录或 Resolver。
 - Component/Plugin 元数据、Runtime 结果和 Designer 编辑值均服从同一 Page Definition JSON。不得建立第二套配置语言、WMS 作业引擎或全局组件名硬编码分支。
+- 优先在正式 `pda_wms_builder_wms` addon 中交付并验证组件及插件扩展，不为满足隔离演示额外创建临时实验 addon。核心 addon 保持对 WMS/`stock` 的依赖无感；WMS addon 仅声明经实际实现需要的依赖。
 - 仅在授权的非生产环境 `127.0.0.1:5555 / pda_tv01 / 8071` 验证；遵守 `AGENTS.md` 的 ORM-only 数据规则，不新建数据库或端口，不重新初始化主数据，不安装与该 CC 无关的模块。升级 addon、重启服务及新增 addon 的安装须在 CC-03 实施授权后执行。
 - 不修改真实 WMS 业务模块或真实库存事实；基础/复合组件负责呈现、交互和局部通用校验，业务权限、Plan/Fact 和库存事务仍由后续受控 ORM Action 与业务 Method 负责。
 
@@ -61,7 +62,7 @@ WMS 专用但业务事务无关的可选复合组件至少覆盖：
 
 `ProductTrackingInput`、`OperationSummary`、`RecordEditor`、`PlanFactBoard`、`SourceTargetContext`、`PalletContent`。
 
-复合组件须声明输入/输出、绑定、事件、校验和焦点交互契约，能组合基础组件并响应配置数据；不内置托盘为必需对象的假设、不直接 CRUD 真实 WMS 表，也不代替 ORM Method 的服务端校验。`pda_wms_builder_wms` 可选 addon 与核心 addon 的边界遵循 Implementation Plan 的三 addon 划分。
+复合组件须声明输入/输出、绑定、事件、校验和焦点交互契约，能组合基础组件并响应配置数据；不内置托盘为必需对象的假设、不直接 CRUD 真实 WMS 表，也不代替 ORM Method 的服务端校验。`pda_wms_builder_wms` 正式 addon 与核心 addon 的边界遵循 Implementation Plan 的三 addon 划分。至少两份结构不同的 Page Definition JSON 应通过不同 props、bindings 和事件配置复用同一个 WMS 复合组件，验证单一实现的实例级复用。
 
 ## 4. 明确不在 CC-03 范围内
 
@@ -76,17 +77,20 @@ WMS 专用但业务事务无关的可选复合组件至少覆盖：
 
 1. 扩展后的统一 Component Descriptor/Plugin metadata 契约及 Schema/示例。
 2. 扩展已有模型/服务/注册机制的正式 core addon 实现；未另建 Resolver 或 Component Registry。
-3. 可选 `pda_wms_builder_wms` addon 的基础/复合组件与插件实现（与核心保持依赖边界）。
-4. 至少一个独立测试扩展 addon 或等效隔离测试 fixture，证明扩展组件和插件可由注册/元数据发现并被页面 JSON 实际调用。
-5. 属性/默认值/绑定/事件/输入输出/区域限制 metadata 测试及 Schema 版本兼容测试。
-6. Component/Plugin Registry、Resolver、服务端 Validator/Runtime Service 和 OWL Runtime 的组件集成自动化测试。
-7. `BeeSmart_PDA_Builder_CC-03_ATR_v1.0.md`、`BeeSmart_PDA_Builder_CC-03_IHR_v1.0.md`；二者为 CC 关闭必需交付物。
+3. 正式 `pda_wms_builder_wms` addon 的基础/复合组件与插件实现（与核心保持依赖边界）。
+4. 通过正式 WMS addon 证明组件和插件可注册、发现、校验及动态调用；覆盖缺失扩展与版本不兼容拒绝路径，不新增独立实验 addon。
+5. 至少两份不同 JSON 页面配置复用同一 WMS 复合组件，验证不同配置下实例行为。
+6. 属性/默认值/绑定/事件/输入输出/区域限制 metadata 测试及 Schema 版本兼容测试；自动化证明 Component/Plugin metadata 可直接提供给后续 Designer 消费。
+7. Component/Plugin Registry、Resolver、服务端 Validator/Runtime Service 和 OWL Runtime 的组件集成自动化测试。
+8. `BeeSmart_PDA_Builder_CC-03_ATR_v1.0.md`、`BeeSmart_PDA_Builder_CC-03_IHR_v1.0.md`；二者为 CC 关闭必需交付物。
 
 ## 6. 验收标准
 
 - 在 CC-02 组件 Descriptor/Registry/Resolver/Runtime 上完成扩展；测试确认没有第二个 Component Registry 或 Resolver，已发布页面仍由现有 Runtime 调用现有 `resolveRuntimeComponent()` 机制加载。
 - 同一受信 Descriptor metadata 经服务端 Service 输出、Validator 校验，并由前端 Resolver 的同一 `key + version + registry implementation` 接受；故意制造缺项、冲突、无效属性或 API 不兼容时明确拒绝。
-- 新增独立 addon 的组件和插件能自动被发现，其默认值、参数描述、绑定/事件契约可导出并可供未来 Designer 消费；完成发现和引用配置不需修改 Runtime 或 Designer 核心。
+- 正式 `pda_wms_builder_wms` addon 的组件和插件能自动被发现，其默认值、参数描述、绑定/事件契约可导出并可供未来 Designer 消费；缺失扩展和不兼容版本被拒绝。完成发现和引用配置不需修改 Runtime 或 Designer 核心。
+- 两份不同 JSON 页面配置实际复用同一个 WMS 复合组件，并由自动化测试核对配置差异和组件输出。
+- 自动化测试将 Component/Plugin metadata 投影为后续 Designer 可消费的属性、绑定、事件和参数定义，覆盖默认值、类型、选项及自定义编辑器标识；不实现 Designer UI。
 - 基础组件全部按 metadata 约束挂载、渲染、输入和响应式刷新；`Container/Section` 的子组件限制由 metadata/Validator 校验，而非组件名业务分支。
 - 插件实现按契约读取参数并返回约定结构；至少验证组合 Condition、基础 Validator、Parser 路由、Local Action 与 Merge/Compare 的代表行为。未知 key、错误参数、异常结果及不兼容版本有明确失败行为。
 - WMS 复合组件在纯 JSON/OWL 测试数据下覆盖 `serial`、`lot`、`none` 展示联动及产品追踪输入清理/焦点合同；不执行真实业务保存。业务 Rule 和持久事实仍不由前端取代。
@@ -98,7 +102,8 @@ WMS 专用但业务事务无关的可选复合组件至少覆盖：
 | 测试组 | 验证范围 |
 |---|---|
 | Descriptor 契约 | 已有六组件升级兼容；metadata schema/default/约束、key/version 唯一性、跨服务导出一致性、未知版本/错误实现拒绝。 |
-| 独立 addon 扩展 | 新组件、新复合组件、Validator、Condition、Local Action、Parser、Merge/Compare 插件经独立 addon 注册并由现有目录发现；确认不改 Resolver/Runtime 核心查找机制。 |
+| 正式 WMS addon 扩展 | 新组件、新复合组件、Validator、Condition、Local Action、Parser、Merge/Compare 插件经 `pda_wms_builder_wms` 注册并由现有目录发现；缺失扩展/不兼容版本拒绝；确认不改 Resolver/Runtime 核心查找机制。 |
+| 复合组件复用与 Designer 元数据契约 | 两份不同 JSON 配置复用同一个 WMS 复合组件；自动化验证 metadata 可投影为 Designer 属性/绑定/事件/参数描述，不实现 Designer UI。 |
 | Validator/Condition | 必填、正负数/范围/格式等可复用校验；单条件和 `all`/`any`/`not` 组合；非法参数与未登记 key 阻断。 |
 | 事件/插件集成 | Scan/Click/Input 事件进入现有串行队列；Parser/Validator/Local Action 依序调用；结果绑定、焦点、异常恢复和变量隔离不回退。 |
 | 基础组件集成 | 注册发现、默认值、输入/输出、响应式绑定、容器子节点检查、窄屏布局基础及事件触发。 |
@@ -131,8 +136,28 @@ WMS 专用但业务事务无关的可选复合组件至少覆盖：
 
 - **元数据兼容演进：** 不得静默改变 CC-02 最小 Descriptor 字段语义或现有 JSON 的含义。需要协议变更时必须增版本、显式兼容/拒绝测试并按 TDD 兼容策略处理。
 - **Designer 依赖：** CC-03 交付可消费的元数据契约和 registry-backed discovery 接口；CC-05 将复用该契约生成实际设计器 UI。不得因 CC-05 尚未开始而在 CC-03 建立一次性编辑协议。
-- **可选 WMS addon：** 核验实际模块 manifest 和安装路径后再定义 addon 依赖；不得让核心 `pda_wms_builder` 引入 `stock`、`stock_barcode`、旧 PDA 或特定业务 addon。
+- **正式 WMS addon：** 通过 `pda_wms_builder_wms` 隔离 WMS 组件和插件；依据实际源码确认最小依赖。不得让核心 `pda_wms_builder` 引入 `stock`、`stock_barcode`、旧 PDA 或特定业务 addon。
 - **客户端安全：** 页面 JSON 不能注入组件实现、JS 模块路径或替代 registry key。展示 metadata 不授予 ORM Action 执行权限。
 - 所有实现与测试文件、组件清单、插件清单和 SRS 需求 PASS/FAIL/INCOMPLETE 项应在 ATR/IHR 如实记录。中间 CC 未覆盖项不能被静态审查或 Designer 后续计划标作 PASS。
 
-**评审请求：** 请确认本工作包的范围、复用边界、基础/复合组件清单、插件注册种类及验收门槛。获批和独立实施授权之前，不修改产品源码、不安装/升级 addon、不创建测试数据库、不运行 CC-03 实施测试。
+**冻结记录：** 评审通过后补入本工作包的验收要求已同步至范围、交付物、验收标准和测试设计：正式 WMS addon 扩展及拒绝路径、两个不同 JSON 页面复用同一复合组件、Component/Plugin metadata 的 Designer 可消费性自动化证明。随后按独立实施授权执行 CC-03。
+
+## 10. CC-03-SUP-01 补充交付：ProductQuantityInput
+
+本节记录授权增加的 WMS 复合组件验收，不重开 SRS v1.1 或 TDD v1.1 基线。需求映射到既有 GEN-004、COMP-006、COMP-007：新增独立通用交互组件；ProductTrackingInput 的追踪采集职责和冻结需求含义不变。
+
+### 范围
+
+- 在正式 `pda_wms_builder_wms` addon 中新增并独立注册 `ProductQuantityInput`，与 `ProductTrackingInput` 使用不同的 Descriptor key、OWL 类及模板。
+- 提供产品条码输入/识别事件、产品名称呈现、始终可用的数量输入、可配置默认数量、`product`/`productCode`/`quantity` 变量绑定、`identify`/`confirm` 事件，以及声明式 Validator 和焦点属性。
+- 对 `serial`、`lot`、`none` 三类产品采用相同交互合同：组件不显示或输出 LOT/SN 字段，数量字段始终显示；不同追踪规则的业务合法性由服务端 Method 校验。
+- 复用 `ProductCaptureWidget` 等公共呈现逻辑及既有基础输入、Runtime binding/event queue 和 Validator Registry。组件只负责交互与结构化事件数据；不得直接执行库存事务或自行持久化。
+- Designer metadata 描述 key/version、group/label、props schema、默认值、binding、events、输入输出和 focus 配置，能够直接投影供后续 Designer 使用；本补充不实现 Designer UI。
+
+### 补充验收与证据
+
+1. 同一个 OWL 组件分别用于 `serial`、`lot`、`none` 产品，数量字段均可输入和确认，且不采集 LOT/SN。
+2. 初始焦点、扫描识别事件、产品切换时旧条码/数量临时值清理，以及产品识别后数量焦点转移均通过 OWL/Hoot 测试。
+3. 产品确认输出产品对象、条码及数值数量；已配置 Validator 可校验数量，不合法数据不得通过 Runtime 事件处理；后端业务 ORM 仍是最终校验权威。
+4. 有效 Descriptor metadata 可供 Validator 和 Designer 投影机制读取；缺失/不兼容版本仍由既有 Resolver 拒绝。
+5. 更新 ATR/IHR，注明实际文件、addon 版本、自动化测试结果、缺陷及复测结果。SRS/TDD 不因本交付增加新需求编号，也不修改核心 Runtime 架构。

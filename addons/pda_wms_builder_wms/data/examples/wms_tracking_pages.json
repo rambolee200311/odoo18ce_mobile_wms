@@ -1,0 +1,84 @@
+{
+  "protocolVersion": "1.0",
+  "menus": [
+    {"key": "serial", "title": {"en_US": "Serial capture"}, "sequence": 10, "parentKey": null, "targetPageKey": "serial_capture"},
+    {"key": "lot", "title": {"en_US": "Lot capture"}, "sequence": 20, "parentKey": null, "targetPageKey": "lot_capture"},
+    {"key": "quantity", "title": {"en_US": "Product quantity"}, "sequence": 30, "parentKey": null, "targetPageKey": "quantity_capture"}
+  ],
+  "pages": [
+    {
+      "page": {
+        "key": "serial_capture", "title": {"en_US": "Serial capture"}, "template": "operation",
+        "regions": {
+          "header": [],
+          "content": [{
+            "id": "serial_product", "type": "ProductTrackingInput", "componentVersion": "1.0",
+            "props": {"product": {"id": 101, "name": "Trail Shoe"}, "tracking": "serial", "quantity": 1},
+            "bindings": {}, "events": {"confirm": {"validators": [{"key": "beesmart_wms.required", "version": "1.0", "value": {"$event": "serial"}}]}}
+          }],
+          "actionBar": []
+        }
+      },
+      "variables": {"initial": {"state": {}}}, "events": {}, "navigation": {},
+      "references": {"components": ["ProductTrackingInput"], "plugins": ["beesmart_wms.required"], "actions": [], "scripts": []}
+    },
+    {
+      "page": {
+        "key": "lot_capture", "title": {"en_US": "Lot capture"}, "template": "operation",
+        "regions": {
+          "header": [],
+          "content": [
+            {
+              "id": "lot_product", "type": "ProductTrackingInput", "componentVersion": "1.0",
+              "props": {"product": {"id": 202, "name": "Protein Bar"}, "tracking": "lot", "quantity": 24},
+              "bindings": {}, "events": {"confirm": {"validators": [{"key": "beesmart_wms.required", "version": "1.0", "value": {"$event": "lot"}}]}}
+            },
+            {
+              "id": "scan", "type": "ScanInput", "componentVersion": "1.0",
+              "props": {"label": "Lookup product", "parsers": [{"key": "beesmart_wms.trim_code", "version": "1.0"}]},
+              "bindings": {}, "events": {"scan": {"calls": [{"type": "local", "key": "beesmart_wms.normalize_record", "version": "1.0", "params": {"value": {"code": {"$event": "value"}}}}]}}
+            },
+            {
+              "id": "plan_fact", "type": "PlanFactBoard", "componentVersion": "1.0",
+              "props": {
+                "plan": [{"key": "SKU-1", "quantity": 24}], "fact": [{"key": "SKU-1", "quantity": 20}, {"key": "SKU-1", "quantity": 2}],
+                "mergeStrategy": {"key": "beesmart_wms.sum_by_key", "version": "1.0"},
+                "compareStrategy": {"key": "beesmart_wms.compare_quantity", "version": "1.0"}
+              },
+              "bindings": {}, "events": {}, "visibleWhen": {"plugin": "beesmart_wms.has_value", "version": "1.0", "params": {"path": "state.showBoard"}}
+            }
+          ],
+          "actionBar": []
+        }
+      },
+      "variables": {"initial": {"state": {"showBoard": true}}}, "events": {}, "navigation": {},
+      "references": {
+        "components": ["ProductTrackingInput", "ScanInput", "PlanFactBoard"],
+        "plugins": ["beesmart_wms.required", "beesmart_wms.has_value", "beesmart_wms.trim_code", "beesmart_wms.normalize_record", "beesmart_wms.sum_by_key", "beesmart_wms.compare_quantity"],
+        "actions": [], "scripts": []
+      }
+    },
+    {
+      "page": {
+        "key": "quantity_capture", "title": {"en_US": "Product quantity"}, "template": "operation",
+        "regions": {
+          "header": [],
+          "content": [
+            {"id": "qty_serial", "type": "ProductQuantityInput", "componentVersion": "1.0",
+              "props": {"product": {"id": 303, "name": "Serial kettle", "tracking": "serial"}, "defaultQuantity": 1},
+              "bindings": {}, "events": {"identify": {}, "confirm": {"validators": [{"key": "beesmart_wms.number_range", "version": "1.0", "params": {"min": 1, "max": 5000}, "value": {"$event": "quantity"}}]}}},
+            {"id": "qty_lot", "type": "ProductQuantityInput", "componentVersion": "1.0",
+              "props": {"product": {"id": 304, "name": "Lot coffee", "tracking": "lot"}, "defaultQuantity": 5},
+              "bindings": {}, "events": {"identify": {}, "confirm": {"validators": [{"key": "beesmart_wms.number_range", "version": "1.0", "params": {"min": 1, "max": 5000}, "value": {"$event": "quantity"}}]}}},
+            {"id": "qty_none", "type": "ProductQuantityInput", "componentVersion": "1.0",
+              "props": {"product": {"id": 305, "name": "Untracked mug", "tracking": "none"}, "defaultQuantity": 8},
+              "bindings": {}, "events": {"identify": {}, "confirm": {"validators": [{"key": "beesmart_wms.number_range", "version": "1.0", "params": {"min": 1, "max": 5000}, "value": {"$event": "quantity"}}]}}}
+          ],
+          "actionBar": []
+        }
+      },
+      "variables": {"initial": {"state": {}}}, "events": {}, "navigation": {},
+      "references": {"components": ["ProductQuantityInput"], "plugins": ["beesmart_wms.number_range"], "actions": [], "scripts": []}
+    }
+  ]
+}

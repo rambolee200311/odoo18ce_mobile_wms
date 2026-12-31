@@ -35,12 +35,18 @@ class ScanInput extends RuntimeWidget {
 }
 class StatusMessage extends RuntimeWidget { static template = "pda_wms_builder.StatusMessage"; }
 class TextInput extends RuntimeWidget { static template = "pda_wms_builder.TextInput"; }
+class NumberInput extends RuntimeWidget { static template = "pda_wms_builder.NumberInput"; }
+class SelectionInput extends RuntimeWidget { static template = "pda_wms_builder.SelectionInput"; }
+class RecordCardList extends RuntimeWidget { static template = "pda_wms_builder.RecordCardList"; }
 class ActionButton extends RuntimeWidget { static template = "pda_wms_builder.ActionButton"; }
 class ActionBar extends RuntimeWidget { static template = "pda_wms_builder.ActionBar"; }
+class Container extends RuntimeWidget { static template = "pda_wms_builder.Container"; }
+class Section extends RuntimeWidget { static template = "pda_wms_builder.Section"; }
 
 const namespace = "beesmart_pda_builder.";
 for (const [name, component] of Object.entries({
-    PageHeader, ScanInput, StatusMessage, TextInput, ActionButton, ActionBar,
+    PageHeader, ScanInput, StatusMessage, TextInput, NumberInput, SelectionInput,
+    RecordCardList, ActionButton, ActionBar, Container, Section,
 })) {
     // 命名空间避免正式 addon 与已安装 TV 原型在同一 Odoo Registry 中冲突。
     registerRuntimeComponent(namespace + name, component);

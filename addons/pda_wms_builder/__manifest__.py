@@ -2,7 +2,7 @@
 {
     'name': 'BeeSmart PDA Builder',
     'summary': 'Configuration-driven PDA application and OWL runtime foundation',
-    'version': '18.0.1.0.2',
+    'version': '18.0.1.0.4',
     'category': 'Operations',
     'author': 'beesmart group',
     'website': 'https://beesmart.group',
@@ -18,6 +18,7 @@
     'assets': {
         'web.assets_backend': [
             'pda_wms_builder/static/src/js/component_registry.js',
+            'pda_wms_builder/static/src/js/plugin_registry.js',
             'pda_wms_builder/static/src/js/event_queue.js',
             'pda_wms_builder/static/src/js/barcode_runtime_base.js',
             'pda_wms_builder/static/src/js/runtime_components.js',
@@ -27,6 +28,7 @@
         ],
         'web.assets_unit_tests': [
             'pda_wms_builder/static/src/js/component_registry.js',
+            'pda_wms_builder/static/src/js/plugin_registry.js',
             'pda_wms_builder/static/src/js/event_queue.js',
             'pda_wms_builder/static/src/js/barcode_runtime_base.js',
             'pda_wms_builder/static/src/js/runtime_components.js',

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pda_wms_builder_wms.ProductTrackingInput">
+        <section class="o_pda_builder_wms_tracking" t-att-data-pda-node="config.id">
+            <strong t-esc="productLabel"/>
+            <label t-if="tracking === 'lot'" class="o_pda_builder_field">
+                <span>Lot / batch</span><input data-field="lot" type="text" t-att-value="draft.lot" t-on-input="onValueInput"/>
+            </label>
+            <label t-if="tracking === 'serial'" class="o_pda_builder_field">
+                <span>Serial number</span><input data-field="serial" type="text" t-att-value="draft.serial" t-on-input="onValueInput"/>
+            </label>
+            <label t-if="tracking !== 'serial'" class="o_pda_builder_field">
+                <span>Quantity</span><input data-field="quantity" type="number" min="0" step="any" t-att-value="draft.quantity" t-on-input="onValueInput"/>
+            </label>
+            <button type="button" class="o_pda_builder_button" t-on-click="onConfirm">Confirm item</button>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder_wms.ProductQuantityInput">
+        <section class="o_pda_builder_wms_quantity" t-att-data-pda-node="config.id">
+            <label class="o_pda_builder_field">
+                <span t-esc="title(values.productLabel || 'Product barcode')"/>
+                <input data-field="productCode" type="text" autocomplete="off" t-att-value="draft.productCode" t-att-placeholder="title(values.productPlaceholder || 'Scan or enter product code')" t-on-input="(ev) => draft.productCode = ev.target.value" t-on-keydown="onProductKeydown"/>
+            </label>
+            <strong t-if="productLabel" class="o_pda_builder_wms_product_name" t-esc="productLabel"/>
+            <label class="o_pda_builder_field">
+                <span t-esc="title(values.quantityLabel || 'Quantity')"/>
+                <input data-field="quantity" type="number" min="0" step="any" t-att-value="draft.quantity" t-on-input="onValueInput"/>
+            </label>
+            <button type="button" class="o_pda_builder_button" t-on-click="onConfirm"><t t-esc="title(values.confirmLabel || 'Confirm item')"/></button>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder_wms.OperationSummary">
+        <section class="o_pda_builder_wms_summary" t-att-data-pda-node="config.id">
+            <div><h3 t-esc="title(values.title)"/><p t-if="values.subtitle" t-esc="title(values.subtitle)"/></div>
+            <dl><t t-foreach="values.metrics || []" t-as="metric" t-key="metric.key"><dt t-esc="title(metric.label)"/><dd t-esc="metric.value"/></t></dl>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder_wms.RecordEditor">
+        <section class="o_pda_builder_wms_editor" t-att-data-pda-node="config.id">
+            <label t-foreach="values.fields || []" t-as="field" t-key="field.key" class="o_pda_builder_field">
+                <span t-esc="title(field.label)"/><input t-att-type="field.type || 'text'" t-att-data-field="field.key" t-att-value="fieldValue(field)" t-att-readonly="values.readOnly" t-on-input="onFieldInput"/>
+            </label>
+            <div class="o_pda_builder_wms_editor_actions"><button type="button" t-att-disabled="values.readOnly" t-on-click="onSave">Save</button><button type="button" t-att-disabled="values.readOnly" t-on-click="onDelete">Delete</button></div>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder_wms.PlanFactBoard">
+        <section class="o_pda_builder_wms_plan_fact" t-att-data-pda-node="config.id">
+            <article t-foreach="rows" t-as="row" t-key="row.key || row.id" t-att-data-row-key="row.key || row.id" t-att-class="'o_pda_builder_wms_diff ' + (row.difference ? 'is_difference' : 'is_matched')">
+                <strong t-esc="row.label || row.name || row.key"/><span>Plan <t t-esc="row.plan || 0"/></span><span>Fact <t t-esc="row.fact || 0"/></span><b t-esc="row.difference || 0"/>
+                <button type="button" t-on-click="onEdit">Edit</button><button type="button" t-on-click="onDelete">Delete</button>
+            </article>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder_wms.SourceTargetContext">
+        <section class="o_pda_builder_wms_context" t-att-data-pda-node="config.id">
+            <div><small t-esc="title(values.sourceLabel || 'Source')"/><strong t-esc="title(values.source)"/></div><span aria-hidden="true">→</span>
+            <div><small t-esc="title(values.targetLabel || 'Target')"/><strong t-esc="title(values.target)"/></div>
+        </section>
+    </t>
+    <t t-name="pda_wms_builder_wms.PalletContent">
+        <section class="o_pda_builder_wms_pallet" t-att-data-pda-node="config.id">
+            <h3 t-esc="title(values.pallet?.name || values.pallet?.barcode || 'Package')"/>
+            <article t-foreach="rows" t-as="row" t-key="row.id || row.key" class="o_pda_builder_record_card"><strong t-esc="row.product || row.name || row.key"/><span t-esc="row.quantity"/><small t-if="row.lot" t-esc="row.lot"/></article>
+            <p t-if="!rows.length" class="o_pda_builder_empty" t-esc="title(values.emptyText || 'No contents')"/>
+        </section>
+    </t>
+</templates>

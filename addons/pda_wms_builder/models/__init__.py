@@ -1,6 +1,7 @@
 from . import application
 from . import definition_contract
 from . import component_descriptor
+from . import plugin_descriptor
 from . import definition_validator
 from . import runtime_service
 from . import application_version

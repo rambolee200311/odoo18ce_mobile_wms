@@ -15,6 +15,14 @@ class PdaBuilderRuntimeService(models.AbstractModel):
         return [record.export_contract() for record in records]
 
     @api.model
+    def get_plugin_descriptors(self):
+        """Expose trusted plugin contracts; runtime code remains addon supplied."""
+        records = self.env['pda.wms.builder.plugin.descriptor'].search([
+            ('active', '=', True),
+        ])
+        return [record.export_contract() for record in records]
+
+    @api.model
     def get_published_page(self, application_key, page_key):
         if not isinstance(application_key, str) or (page_key is not None and not isinstance(page_key, str)):
             raise AccessError(_('The requested PDA Application or page is unavailable.'))
@@ -41,7 +49,12 @@ class PdaBuilderRuntimeService(models.AbstractModel):
                                 and page['page'].get('key') == page_key), None)
         if not page_definition:
             raise AccessError(_('The requested PDA Application or page is unavailable.'))
+        validation = self.env['pda.wms.builder.definition.validator'].validate_application(
+            application, definition, mode='publish')
+        if not validation['valid']:
+            raise UserError(_('A component or plugin in the published Application is no longer available.'))
         descriptors = self.get_component_descriptors()
+        plugins = self.get_plugin_descriptors()
         allowed = {(item['key'], item['version']) for item in descriptors}
         for node in self._walk_nodes(page_definition.get('page', {}).get('regions', {})):
             if (node.get('type'), node.get('componentVersion')) not in allowed:
@@ -53,6 +66,7 @@ class PdaBuilderRuntimeService(models.AbstractModel):
             'start_page_key': start_page_key,
             'page': page_definition,
             'component_descriptors': descriptors,
+            'plugin_descriptors': plugins,
         }
 
     @api.model

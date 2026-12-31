@@ -9,3 +9,4 @@ access_pda_builder_audit_configurator,pda.builder.audit.configurator,model_pda_w
 access_pda_builder_application_runtime,pda.builder.application.runtime,model_pda_wms_builder_application,base.group_user,1,0,0,0
 access_pda_builder_version_runtime,pda.builder.version.runtime,model_pda_wms_builder_application_version,base.group_user,1,0,0,0
 access_pda_builder_component_descriptor_runtime,pda.builder.component.descriptor.runtime,model_pda_wms_builder_component_descriptor,base.group_user,1,0,0,0
+access_pda_builder_plugin_descriptor_runtime,pda.builder.plugin.descriptor.runtime,model_pda_wms_builder_plugin_descriptor,base.group_user,1,0,0,0

@@ -91,7 +91,10 @@ class TestPdaDefinitionRuntime(TransactionCase):
             if (name := part.strip()) and re.fullmatch(r'[A-Za-z][A-Za-z0-9]*', name)
         }
         registered_keys = {'beesmart_pda_builder.' + name for name in component_names}
-        self.assertEqual({item['registry_key'] for item in descriptors}, registered_keys)
+        # WMS addon 注册的组件同样属于受信总目录；核心实现集合只核对核心命名空间。
+        core_descriptors = {item['registry_key'] for item in descriptors
+                           if item['registry_key'].startswith('beesmart_pda_builder.')}
+        self.assertEqual(core_descriptors, registered_keys)
         self.assertEqual(
             {(item['key'], item['version']) for item in descriptors},
             {(record.key, record.version) for record in self.manager_env[

@@ -376,3 +376,117 @@ test("queue overflow is explicit while the active item is awaiting", async () =>
     gate.resolve();
     await Promise.all([active, pending]);
 });
+
+test("every registered PDA base component mounts, binds its controls and routes configured events", async () => {
+    const componentNames = [
+        "PageHeader", "ScanInput", "TextInput", "NumberInput", "SelectionInput",
+        "RecordCardList", "StatusMessage", "ActionButton", "ActionBar", "Container", "Section",
+    ];
+    const descriptors = new Map(componentNames.map((key) => [
+        `${key}@1.0`, { key, version: "1.0", registry_key: `beesmart_pda_builder.${key}` },
+    ]));
+    const events = [];
+    const focusCalls = [];
+    const runtime = {
+        ui: { loading: false }, generation: 1, pageState: { revision: 0 },
+        componentValues: (node) => node.props || {},
+        titleText: (value) => typeof value === "object" ? value?.en_US || "" : String(value || ""),
+        dispatch: (node, name, detail) => events.push({ id: node.id, name, detail }),
+        focusNode: (nodeId) => {
+            focusCalls.push(nodeId);
+            document.querySelector(`[data-pda-node="${CSS.escape(nodeId)}"] input`)?.focus();
+        },
+        getComponent: (node) => resolveRuntimeComponent(node, descriptors),
+        isVisible: () => true,
+    };
+    const mount = async (node) => {
+        const Component = resolveRuntimeComponent(node, descriptors);
+        await mountWithCleanup(Component, {
+            props: { node, runtime }, env: {}, noMainContainer: true, translateFn: (value) => value,
+        });
+        await animationFrame();
+        return document.querySelector(`[data-pda-node="${CSS.escape(node.id)}"]`);
+    };
+
+    let root = await mount({ id: "base_header", type: "PageHeader", componentVersion: "1.0",
+        props: { title: "Receipt", subtitle: "Dock 2" } });
+    expect(root.querySelector("h2").textContent).toBe("Receipt");
+    expect(root.querySelector("p").textContent).toBe("Dock 2");
+
+    root = await mount({ id: "base_scan", type: "ScanInput", componentVersion: "1.0",
+        props: { label: "Scan item", placeholder: "Barcode" } });
+    const scanInput = root.querySelector("input");
+    expect(scanInput.placeholder).toBe("Barcode");
+    expect(document.activeElement).toBe(scanInput);
+    expect(focusCalls.includes("base_scan")).toBe(true);
+    scanInput.value = "SKU-77";
+    scanInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(scanInput.value).toBe("");
+    expect(events.at(-1)).toEqual({ id: "base_scan", name: "scan", detail: { value: "SKU-77" } });
+
+    root = await mount({ id: "base_text", type: "TextInput", componentVersion: "1.0",
+        props: { label: "Reference", placeholder: "Enter reference", value: "IN-1" } });
+    const textInput = root.querySelector("input");
+    expect(textInput.value).toBe("IN-1");
+    textInput.value = "IN-2";
+    textInput.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(events.at(-1)).toEqual({ id: "base_text", name: "input", detail: { value: "IN-2" } });
+
+    root = await mount({ id: "base_number", type: "NumberInput", componentVersion: "1.0",
+        props: { label: "Quantity", min: 1, max: 12, step: 1, value: 2 } });
+    const numberInput = root.querySelector("input");
+    expect(numberInput.type).toBe("number");
+    expect(numberInput.min).toBe("1");
+    expect(numberInput.max).toBe("12");
+    expect(numberInput.step).toBe("1");
+    numberInput.value = "4";
+    numberInput.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(events.at(-1).detail.value).toBe("4");
+
+    root = await mount({ id: "base_select", type: "SelectionInput", componentVersion: "1.0",
+        props: { label: "Tracking", value: "lot", options: [
+            { value: "none", label: "Untracked" }, { value: "lot", label: "Lot" },
+        ] } });
+    const select = root.querySelector("select");
+    expect(select.value).toBe("lot");
+    select.value = "none";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(events.at(-1)).toEqual({ id: "base_select", name: "input", detail: { value: "none" } });
+
+    root = await mount({ id: "base_cards", type: "RecordCardList", componentVersion: "1.0",
+        props: { title: "Lines", items: [{ id: 1, title: "Trail Shoe", subtitle: "SKU-1", status: "Ready" }] } });
+    expect(root.textContent).toMatch(/Lines/);
+    expect(root.textContent).toMatch(/Trail Shoe/);
+    expect(root.textContent).toMatch(/Ready/);
+
+    root = await mount({ id: "base_message", type: "StatusMessage", componentVersion: "1.0",
+        props: { text: "Saved", tone: "success" } });
+    expect(root.getAttribute("role")).toBe("status");
+    expect(root.className.includes("is_success")).toBe(true);
+
+    root = await mount({ id: "base_button", type: "ActionButton", componentVersion: "1.0",
+        props: { label: "Confirm", variant: "primary" } });
+    root.click();
+    expect(events.at(-1)).toEqual({ id: "base_button", name: "click", detail: {} });
+
+    root = await mount({ id: "base_action_bar", type: "ActionBar", componentVersion: "1.0", props: {}, children: [{
+        id: "bar_confirm", type: "ActionButton", componentVersion: "1.0", props: { label: "Bar Confirm" },
+    }] });
+    expect(root.querySelector("button").textContent).toMatch(/Bar Confirm/);
+    root.querySelector("button").click();
+    expect(events.at(-1).id).toBe("bar_confirm");
+
+    root = await mount({ id: "base_container", type: "Container", componentVersion: "1.0",
+        props: { layout: "horizontal" }, children: [{
+            id: "container_text", type: "TextInput", componentVersion: "1.0", props: { label: "Child field" },
+        }] });
+    expect(root.className.includes("is_horizontal")).toBe(true);
+    expect(root.querySelector('[data-pda-node="container_text"] input')).not.toBe(null);
+
+    root = await mount({ id: "base_section", type: "Section", componentVersion: "1.0",
+        props: { title: "Contents" }, children: [{
+            id: "section_message", type: "StatusMessage", componentVersion: "1.0", props: { text: "Counted" },
+        }] });
+    expect(root.querySelector("h3").textContent).toBe("Contents");
+    expect(root.querySelector('[data-pda-node="section_message"]').textContent).toBe("Counted");
+});

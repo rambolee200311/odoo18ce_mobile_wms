@@ -114,6 +114,7 @@
       "properties": {
         "type": {"enum": ["local", "orm", "script"]},
         "key": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
         "params": {"type": "object"},
         "args": {"type": "array"},
         "kwargs": {"type": "object"},

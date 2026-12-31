@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="plugin_validator_required" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">validator</field><field name="key">beesmart_wms.required</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.required</field>
+        <field name="descriptor_json" eval="{'label': 'Required Value', 'group': 'Validation', 'registry': 'pda_runtime_validators', 'apiVersion': '1', 'parameters': {'message': {'type': 'string', 'default': 'A value is required.'}}, 'input': 'any', 'output': 'ValidationResult'}"/>
+    </record>
+    <record id="plugin_validator_number_range" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">validator</field><field name="key">beesmart_wms.number_range</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.number_range</field>
+        <field name="descriptor_json" eval="{'label': 'Number Range', 'group': 'Validation', 'registry': 'pda_runtime_validators', 'apiVersion': '1', 'parameters': {'min': {'type': 'number'}, 'max': {'type': 'number'}, 'minInclusive': {'type': 'boolean', 'default': True}, 'maxInclusive': {'type': 'boolean', 'default': True}, 'message': {'type': 'string', 'default': 'Number is outside the allowed range.'}}, 'input': 'number', 'output': 'ValidationResult'}"/>
+    </record>
+    <record id="plugin_condition_has_value" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">condition</field><field name="key">beesmart_wms.has_value</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.has_value</field>
+        <field name="descriptor_json" eval="{'label': 'Has Value', 'group': 'Conditions', 'registry': 'pda_runtime_conditions', 'apiVersion': '1', 'parameters': {'path': {'type': 'string', 'required': True}}, 'input': 'RuntimeVariables', 'output': 'boolean'}"/>
+    </record>
+    <record id="plugin_local_normalize_record" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">local_action</field><field name="key">beesmart_wms.normalize_record</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.normalize_record</field>
+        <field name="descriptor_json" eval="{'label': 'Normalize Record', 'group': 'Data', 'registry': 'pda_runtime_local_actions', 'apiVersion': '1', 'parameters': {'value': {'type': 'object', 'required': True}}, 'input': 'object', 'output': 'object'}"/>
+    </record>
+    <record id="plugin_parser_trim_code" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">parser</field><field name="key">beesmart_wms.trim_code</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.trim_code</field>
+        <field name="descriptor_json" eval="{'label': 'Trim Barcode', 'group': 'Barcode Parser', 'registry': 'pda_runtime_parsers', 'apiVersion': '1', 'parameters': {}, 'input': 'string', 'output': 'ParsedBarcode'}"/>
+    </record>
+    <record id="plugin_merge_sum" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">merge_strategy</field><field name="key">beesmart_wms.sum_by_key</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.sum_by_key</field>
+        <field name="descriptor_json" eval="{'label': 'Sum by Key', 'group': 'Merge Strategy', 'registry': 'pda_runtime_merge_strategies', 'apiVersion': '1', 'parameters': {'keyField': {'type': 'string', 'default': 'key'}, 'valueField': {'type': 'string', 'default': 'quantity'}}, 'input': 'array', 'output': 'array'}"/>
+    </record>
+    <record id="plugin_compare_quantity" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">compare_strategy</field><field name="key">beesmart_wms.compare_quantity</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.compare_quantity</field>
+        <field name="descriptor_json" eval="{'label': 'Compare Quantity', 'group': 'Compare Strategy', 'registry': 'pda_runtime_compare_strategies', 'apiVersion': '1', 'parameters': {'keyField': {'type': 'string', 'default': 'key'}, 'quantityField': {'type': 'string', 'default': 'quantity'}}, 'input': 'PlanFact', 'output': 'DifferenceRows'}"/>
+    </record>
+    <record id="plugin_orm_action_contract" model="pda.wms.builder.plugin.descriptor">
+        <field name="kind">orm_action</field><field name="key">beesmart_wms.orm_action_contract</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder_wms.orm_action_contract</field>
+        <field name="descriptor_json" eval="{'label': 'ORM Action Contract', 'group': 'Actions', 'registry': 'pda_runtime_orm_action_descriptors', 'apiVersion': '1', 'parameters': {'actionKey': {'type': 'string', 'required': True}}, 'input': 'ActionArguments', 'output': 'ActionResult', 'executionOwner': 'CC-04'}"/>
+    </record>
+</odoo>

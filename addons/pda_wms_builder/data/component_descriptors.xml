@@ -1,40 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo noupdate="1">
-    <!-- 此注册记录是服务端校验和 OWL Resolver 共用的可信组件描述来源。 -->
+<odoo>
+    <!-- 组件说明同时供 Validator、OWL Resolver 和后续 Designer 使用。 -->
     <record id="component_descriptor_page_header" model="pda.wms.builder.component.descriptor">
-        <field name="key">PageHeader</field>
-        <field name="version">1.0</field>
+        <field name="key">PageHeader</field><field name="version">1.0</field>
         <field name="registry_key">beesmart_pda_builder.PageHeader</field>
-        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'title': {'type': ['string', 'object']}, 'subtitle': {'type': ['string', 'object']}}, 'required': []}, 'children': False}"/>
+        <field name="descriptor_json" eval="{'label': 'Page Header', 'group': 'Layout', 'defaults': {'title': 'Operation'}, 'props': {'additionalProperties': False, 'properties': {'title': {'type': 'string', 'default': 'Operation'}, 'subtitle': {'type': 'string', 'default': ''}}, 'required': []}, 'events': [], 'inputs': ['title', 'subtitle'], 'outputs': [], 'children': False}"/>
     </record>
     <record id="component_descriptor_scan_input" model="pda.wms.builder.component.descriptor">
-        <field name="key">ScanInput</field>
-        <field name="version">1.0</field>
+        <field name="key">ScanInput</field><field name="version">1.0</field>
         <field name="registry_key">beesmart_pda_builder.ScanInput</field>
-        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'placeholder': {'type': 'string'}, 'parsers': {'type': 'array'}}, 'required': []}, 'children': False}"/>
+        <field name="descriptor_json" eval="{'label': 'Scan Input', 'group': 'Input', 'defaults': {'label': 'Scan barcode', 'placeholder': 'Scan and press Enter', 'parsers': []}, 'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string', 'default': 'Scan barcode'}, 'placeholder': {'type': 'string'}, 'parsers': {'type': 'array', 'items': {'type': 'string'}}}, 'required': []}, 'events': [{'name': 'scan', 'parameters': {'value': 'string', 'parsed': 'object'}}], 'inputs': ['label', 'placeholder', 'parsers'], 'outputs': ['scan.value', 'scan.parsed'], 'children': False}"/>
     </record>
     <record id="component_descriptor_status_message" model="pda.wms.builder.component.descriptor">
-        <field name="key">StatusMessage</field>
-        <field name="version">1.0</field>
+        <field name="key">StatusMessage</field><field name="version">1.0</field>
         <field name="registry_key">beesmart_pda_builder.StatusMessage</field>
-        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'text': {'type': 'string'}, 'tone': {'type': 'string'}}, 'required': []}, 'children': False}"/>
+        <field name="descriptor_json" eval="{'label': 'Status Message', 'group': 'Feedback', 'defaults': {'tone': 'info'}, 'props': {'additionalProperties': False, 'properties': {'text': {'type': 'string'}, 'tone': {'type': 'string', 'enum': ['info', 'success', 'warning', 'danger'], 'default': 'info'}}, 'required': []}, 'inputs': ['text', 'tone'], 'outputs': [], 'events': [], 'children': False}"/>
     </record>
     <record id="component_descriptor_text_input" model="pda.wms.builder.component.descriptor">
-        <field name="key">TextInput</field>
-        <field name="version">1.0</field>
+        <field name="key">TextInput</field><field name="version">1.0</field>
         <field name="registry_key">beesmart_pda_builder.TextInput</field>
-        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'placeholder': {'type': 'string'}, 'value': {'type': 'string'}}, 'required': []}, 'children': False}"/>
+        <field name="descriptor_json" eval="{'label': 'Text Input', 'group': 'Input', 'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'placeholder': {'type': 'string'}, 'value': {'type': 'string'}}, 'required': []}, 'events': [{'name': 'input', 'parameters': {'value': 'string'}}], 'inputs': ['label', 'placeholder', 'value'], 'outputs': ['input.value'], 'children': False}"/>
+    </record>
+    <record id="component_descriptor_number_input" model="pda.wms.builder.component.descriptor">
+        <field name="key">NumberInput</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.NumberInput</field>
+        <field name="descriptor_json" eval="{'label': 'Number Input', 'group': 'Input', 'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'value': {'type': 'number'}, 'min': {'type': 'number'}, 'max': {'type': 'number'}, 'step': {'type': 'number'}}, 'required': []}, 'events': [{'name': 'input', 'parameters': {'value': 'number'}}], 'inputs': ['label', 'value', 'min', 'max', 'step'], 'outputs': ['input.value'], 'children': False}"/>
+    </record>
+    <record id="component_descriptor_selection_input" model="pda.wms.builder.component.descriptor">
+        <field name="key">SelectionInput</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.SelectionInput</field>
+        <field name="descriptor_json" eval="{'label': 'Selection Input', 'group': 'Input', 'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'placeholder': {'type': 'string'}, 'value': {'type': 'string'}, 'options': {'type': 'array'}}, 'required': []}, 'events': [{'name': 'input', 'parameters': {'value': 'string'}}], 'inputs': ['label', 'placeholder', 'value', 'options'], 'outputs': ['input.value'], 'children': False}"/>
+    </record>
+    <record id="component_descriptor_record_card_list" model="pda.wms.builder.component.descriptor">
+        <field name="key">RecordCardList</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.RecordCardList</field>
+        <field name="descriptor_json" eval="{'label': 'Record Card List', 'group': 'Data Display', 'props': {'additionalProperties': False, 'properties': {'title': {'type': 'string'}, 'items': {'type': 'array'}, 'emptyText': {'type': 'string'}}, 'required': []}, 'inputs': ['title', 'items', 'emptyText'], 'outputs': [], 'children': False}"/>
     </record>
     <record id="component_descriptor_action_button" model="pda.wms.builder.component.descriptor">
-        <field name="key">ActionButton</field>
-        <field name="version">1.0</field>
+        <field name="key">ActionButton</field><field name="version">1.0</field>
         <field name="registry_key">beesmart_pda_builder.ActionButton</field>
-        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'variant': {'type': 'string'}, 'disabled': {'type': 'boolean'}}, 'required': []}, 'children': False}"/>
+        <field name="descriptor_json" eval="{'label': 'Action Button', 'group': 'Action', 'props': {'additionalProperties': False, 'properties': {'label': {'type': 'string'}, 'variant': {'type': 'string', 'enum': ['primary', 'secondary', 'danger']}, 'disabled': {'type': 'boolean'}}, 'required': []}, 'events': [{'name': 'click', 'parameters': {}}], 'outputs': ['click'], 'children': False}"/>
     </record>
     <record id="component_descriptor_action_bar" model="pda.wms.builder.component.descriptor">
-        <field name="key">ActionBar</field>
-        <field name="version">1.0</field>
+        <field name="key">ActionBar</field><field name="version">1.0</field>
         <field name="registry_key">beesmart_pda_builder.ActionBar</field>
-        <field name="descriptor_json" eval="{'props': {'additionalProperties': False, 'properties': {}, 'required': []}, 'children': True}"/>
+        <field name="descriptor_json" eval="{'label': 'Action Bar', 'group': 'Layout', 'props': {'additionalProperties': False, 'properties': {}, 'required': []}, 'children': True, 'childTypes': ['ActionButton', 'TextInput', 'NumberInput']}"/>
+    </record>
+    <record id="component_descriptor_container" model="pda.wms.builder.component.descriptor">
+        <field name="key">Container</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.Container</field>
+        <field name="descriptor_json" eval="{'label': 'Container', 'group': 'Layout', 'props': {'additionalProperties': False, 'properties': {'layout': {'type': 'string', 'enum': ['vertical', 'horizontal', 'grid'], 'default': 'vertical'}}, 'required': []}, 'children': True, 'childTypes': ['PageHeader', 'ScanInput', 'StatusMessage', 'TextInput', 'NumberInput', 'SelectionInput', 'RecordCardList', 'ActionButton', 'Section', 'Container']}"/>
+    </record>
+    <record id="component_descriptor_section" model="pda.wms.builder.component.descriptor">
+        <field name="key">Section</field><field name="version">1.0</field>
+        <field name="registry_key">beesmart_pda_builder.Section</field>
+        <field name="descriptor_json" eval="{'label': 'Section', 'group': 'Layout', 'props': {'additionalProperties': False, 'properties': {'title': {'type': 'string'}}, 'required': []}, 'children': True, 'childTypes': ['PageHeader', 'ScanInput', 'StatusMessage', 'TextInput', 'NumberInput', 'SelectionInput', 'RecordCardList', 'ActionButton', 'Container']}"/>
     </record>
 </odoo>
