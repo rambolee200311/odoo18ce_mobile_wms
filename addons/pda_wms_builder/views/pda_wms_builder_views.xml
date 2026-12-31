@@ -21,8 +21,8 @@
         <field name="arch" type="xml">
             <form string="PDA Application">
                 <header>
-                    <button name="button_publish" type="object" string="Publish Draft" class="oe_highlight" groups="pda_wms_builder.group_pda_builder_admin,pda_wms_builder.group_pda_builder_configurator" invisible="not active"/>
-                    <button name="action_copy_application" type="object" string="Copy Application" groups="pda_wms_builder.group_pda_builder_admin,pda_wms_builder.group_pda_builder_configurator"/>
+                    <button name="button_publish" type="object" string="Publish Draft" class="oe_highlight" groups="pda_wms_builder.group_pda_builder_admin" invisible="not active"/>
+                    <button name="action_copy_application" type="object" string="Copy Application" groups="pda_wms_builder.group_pda_builder_admin"/>
                     <field name="active" widget="boolean_toggle"/>
                 </header>
                 <sheet>
@@ -54,7 +54,7 @@
                                     <field name="checksum"/>
                                     <field name="author_id"/>
                                     <field name="published_at"/>
-                                    <button name="action_rollback_version" type="object" string="Restore This Configuration" groups="pda_wms_builder.group_pda_builder_admin,pda_wms_builder.group_pda_builder_configurator"/>
+                                    <button name="action_rollback_version" type="object" string="Restore This Configuration" groups="pda_wms_builder.group_pda_builder_admin"/>
                                 </list>
                             </field>
                         </page>
@@ -96,20 +96,22 @@
         <field name="model">pda.wms.builder.action.definition</field>
         <field name="arch" type="xml">
             <form string="ORM Action Definition">
+                <header>
+                    <button name="action_open_test" type="object" string="Test Action" class="oe_highlight" groups="pda_wms_builder.group_pda_builder_admin"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
                             <field name="name"/>
                             <field name="stable_key" readonly="1"/>
                             <field name="active"/>
-                            <field name="model_id"/>
-                            <field name="method_name"/>
-                            <field name="invocation_style"/>
+                            <field name="trusted_method_id" options="{'no_create': True}"/>
+                            <field name="model_id" readonly="1"/>
+                            <field name="method_name" readonly="1"/>
+                            <field name="invocation_style" readonly="1"/>
                             <field name="contract_revision" readonly="1"/>
                         </group>
                         <group>
-                            <field name="authorized_group_ids" widget="many2many_tags"/>
-                            <field name="allowed_company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
                             <field name="description"/>
                             <field name="result_description"/>
                         </group>
@@ -125,6 +127,66 @@
                         </page>
                     </notebook>
                 </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pda_builder_trusted_method_list" model="ir.ui.view">
+        <field name="name">pda.wms.builder.trusted.method.list</field>
+        <field name="model">pda.wms.builder.trusted.method</field>
+        <field name="arch" type="xml">
+            <list string="Trusted Business Methods">
+                <field name="name"/><field name="model_id"/><field name="method_name"/>
+                <field name="invocation_style"/><field name="access_mode"/>
+                <field name="implementation_module"/><field name="transactional_only"/>
+                <field name="test_safe"/><field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pda_builder_trusted_method_form" model="ir.ui.view">
+        <field name="name">pda.wms.builder.trusted.method.form</field>
+        <field name="model">pda.wms.builder.trusted.method</field>
+        <field name="arch" type="xml">
+            <form string="Trusted Business Method">
+                <sheet>
+                    <group>
+                        <field name="name"/><field name="active"/>
+                        <field name="model_id"/><field name="method_name"/>
+                        <field name="invocation_style"/><field name="access_mode"/>
+                        <field name="implementation_module" readonly="1"/>
+                        <field name="transactional_only"/><field name="test_safe"/>
+                        <field name="rationale"/>
+                    </group>
+                    <field name="action_ids" readonly="1">
+                        <list><field name="name"/><field name="stable_key"/><field name="active"/></list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_pda_builder_action_test_wizard_form" model="ir.ui.view">
+        <field name="name">pda.wms.builder.action.test.wizard.form</field>
+        <field name="model">pda.wms.builder.action.test.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Test ORM Action">
+                <group>
+                    <field name="action_definition_id"/>
+                    <field name="environment_profile"/>
+                </group>
+                <group string="Test Inputs">
+                    <field name="record_ids_json"/>
+                    <field name="args_json"/>
+                    <field name="kwargs_json"/>
+                </group>
+                <group string="Result">
+                    <field name="rolled_back"/>
+                    <field name="result_json"/>
+                    <field name="error_message"/>
+                </group>
+                <footer>
+                    <button name="action_execute_test" type="object" string="Run Rollback-only Test" class="oe_highlight"/>
+                    <button string="Close" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>
@@ -146,8 +208,8 @@
         <field name="arch" type="xml">
             <form string="Trusted Script Asset">
                 <header>
-                    <button name="action_mark_reviewed" type="object" string="Approve" class="oe_highlight" groups="pda_wms_builder.group_pda_builder_script_reviewer" context="{'approved': True}"/>
-                    <button name="action_mark_reviewed" type="object" string="Reject" groups="pda_wms_builder.group_pda_builder_script_reviewer" context="{'approved': False}"/>
+                    <button name="action_mark_reviewed" type="object" string="Approve" class="oe_highlight" groups="pda_wms_builder.group_pda_builder_admin" context="{'approved': True}"/>
+                    <button name="action_mark_reviewed" type="object" string="Reject" groups="pda_wms_builder.group_pda_builder_admin" context="{'approved': False}"/>
                     <field name="review_state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -182,6 +244,9 @@
     <record id="action_pda_builder_actions" model="ir.actions.act_window">
         <field name="name">ORM Actions</field><field name="res_model">pda.wms.builder.action.definition</field><field name="view_mode">list,form</field>
     </record>
+    <record id="action_pda_builder_trusted_methods" model="ir.actions.act_window">
+        <field name="name">Trusted Business Methods</field><field name="res_model">pda.wms.builder.trusted.method</field><field name="view_mode">list,form</field>
+    </record>
     <record id="action_pda_builder_scripts" model="ir.actions.act_window">
         <field name="name">Script Assets</field><field name="res_model">pda.wms.builder.script.asset</field><field name="view_mode">list,form</field>
     </record>
@@ -192,10 +257,11 @@
         <field name="name">Audit Events</field><field name="res_model">pda.wms.builder.audit.event</field><field name="view_mode">list</field>
     </record>
 
-    <menuitem id="menu_pda_builder_root" name="PDA Builder" sequence="65" groups="group_pda_builder_configurator"/>
-    <menuitem id="menu_pda_builder_applications" name="Applications" parent="menu_pda_builder_root" action="action_pda_builder_applications" sequence="10" groups="group_pda_builder_configurator"/>
-    <menuitem id="menu_pda_builder_actions" name="ORM Actions" parent="menu_pda_builder_root" action="action_pda_builder_actions" sequence="20" groups="group_pda_builder_action_manager"/>
-    <menuitem id="menu_pda_builder_scripts" name="Script Assets" parent="menu_pda_builder_root" action="action_pda_builder_scripts" sequence="30" groups="group_pda_builder_script_author"/>
-    <menuitem id="menu_pda_builder_references" name="Configuration References" parent="menu_pda_builder_root" action="action_pda_builder_references" sequence="40" groups="group_pda_builder_configurator"/>
-    <menuitem id="menu_pda_builder_audit" name="Audit Events" parent="menu_pda_builder_root" action="action_pda_builder_audit" sequence="50" groups="group_pda_builder_configurator"/>
+    <menuitem id="menu_pda_builder_root" name="PDA Builder" sequence="65" groups="group_pda_builder_admin" web_icon="pda_wms_builder,static/description/icon.png"/>
+    <menuitem id="menu_pda_builder_applications" name="Applications" parent="menu_pda_builder_root" action="action_pda_builder_applications" sequence="10" groups="group_pda_builder_admin"/>
+    <menuitem id="menu_pda_builder_actions" name="ORM Actions" parent="menu_pda_builder_root" action="action_pda_builder_actions" sequence="20" groups="group_pda_builder_admin"/>
+    <menuitem id="menu_pda_builder_trusted_methods" name="Trusted Business Methods" parent="menu_pda_builder_root" action="action_pda_builder_trusted_methods" sequence="25" groups="group_pda_builder_admin"/>
+    <menuitem id="menu_pda_builder_scripts" name="Script Assets" parent="menu_pda_builder_root" action="action_pda_builder_scripts" sequence="30" groups="group_pda_builder_admin"/>
+    <menuitem id="menu_pda_builder_references" name="Configuration References" parent="menu_pda_builder_root" action="action_pda_builder_references" sequence="40" groups="group_pda_builder_admin"/>
+    <menuitem id="menu_pda_builder_audit" name="Audit Events" parent="menu_pda_builder_root" action="action_pda_builder_audit" sequence="50" groups="group_pda_builder_admin"/>
 </odoo>

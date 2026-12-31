@@ -13,7 +13,9 @@ class TestPdaApplicationLifecycle(TransactionCase):
         cls.operator = cls.env['res.users'].search([
             ('share', '=', False), ('id', 'not in', [1, cls.manager.id]),
         ], order='id', limit=1)
-        cls.manager.sudo().write({'groups_id': [(4, cls.env.ref('pda_wms_builder.group_pda_builder_admin').id)]})
+        cls.manager.sudo().write({'groups_id': [
+            (4, cls.env.ref('pda_wms_builder.group_pda_builder_admin').id),
+        ]})
 
     def _manager_env(self):
         return self.env(user=self.manager.id)
@@ -88,10 +90,24 @@ class TestPdaApplicationLifecycle(TransactionCase):
 
     def test_publish_rollback_snapshot_references_and_audit(self):
         manager_env = self._manager_env()
+        trusted = manager_env['pda.wms.builder.trusted.method'].create({
+            'name': 'Company currency lookup',
+            'model_id': manager_env['ir.model']._get('res.users').id,
+            'method_name': 'get_company_currency_id',
+            'invocation_style': 'model',
+            'access_mode': 'read',
+            'rationale': 'Read-only lookup fixture for Application reference indexing.',
+            'test_safe': True,
+        })
         action = manager_env['pda.wms.builder.action.definition'].create({
             'name': 'Lookup test action',
-            'model_id': manager_env['ir.model']._get('res.partner').id,
-            'method_name': 'name_search',
+            'model_id': manager_env['ir.model']._get('res.users').id,
+            'method_name': 'get_company_currency_id',
+            'invocation_style': 'model',
+            'trusted_method_id': trusted.id,
+            'args_schema': {'type': 'array'},
+            'kwargs_schema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+            'result_schema': {'type': 'integer'},
         })
         self.action_reference_key = action.stable_key
         app = self._application()

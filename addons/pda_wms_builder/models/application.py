@@ -110,15 +110,13 @@ class PdaWmsBuilderApplication(models.Model):
                     raise ValidationError(_('The configured scope record does not exist.'))
 
     def _check_configuration_manager(self):
-        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_configurator'):
-            raise AccessError(_('You are not allowed to manage PDA Builder applications.'))
+        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_admin'):
+            raise AccessError(_('Only a PDA Builder Administrator may manage Applications.'))
 
     def _check_application_scope_access(self):
         self.ensure_one()
         if not self.active or not self.published_version_id:
             raise AccessError(_('This application is not available.'))
-        if self.env.user.has_group('pda_wms_builder.group_pda_builder_admin'):
-            return True
         if self.company_id not in self.env.user.company_ids:
             raise AccessError(_('You do not have access to this application company.'))
         if self.allowed_user_ids and self.env.user not in self.allowed_user_ids:

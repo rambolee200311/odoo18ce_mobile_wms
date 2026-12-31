@@ -6,7 +6,8 @@
 
 - 正式产品名称为 **BeeSmart PDA Builder**，服务于 BeeSmart 3PL ERP 多货主移动仓储作业，技术平台为 Odoo 18 CE / OWL。
 - TV-01、TV-02（含补充验证）和 TV-03 的技术验证已完成。TV PASS 不等于正式产品验收或业务用户 UAT 签署。保留 TV 源码、报告、测试记录、截图及历史证据；不得将实验 addon 当作正式产品直接安装。
-- 冻结需求基线为 `docs/design/BeeSmart_PDA_Builder_SRS_v1.1.md`；冻结技术基线为 `docs/design/BeeSmart_PDA_Builder_TDD_v1.1.md`、`BeeSmart_PDA_Builder_Technical_Decision_Log_v1.1.md` 和 `BeeSmart_PDA_Builder_Design_Traceability_v1.1.md`。实施前以仓库实际文件及其状态为准。
+- CC-01、CC-02、CC-03（含补充交付）和 CC-04 已 CLOSED — PASS。CC-05 尚未启动；当前允许进行产品 UI/UX 设计，但这不构成 CC-05 工程实施授权。
+- 需求基线为 `docs/design/BeeSmart_PDA_Builder_SRS_v1.1.md`；技术基线为 `docs/design/BeeSmart_PDA_Builder_TDD_v1.1.md`、`BeeSmart_PDA_Builder_Technical_Decision_Log_v1.1.md` 和 `BeeSmart_PDA_Builder_Design_Traceability_v1.1.md`。TD-039 是已批准的权限简化补充，覆盖上述基线中冲突的细分 Builder/Action 角色描述；不改变业务需求编号、优先级和范围。实施前以仓库实际文件及其状态为准。
 - Implementation Plan、CC 工作包及验收报告须放在 `docs/implement/`；最终人工验证记录 HVR 放在 `docs/hvr/`；需求与技术设计文档放在 `docs/design/`。不得把计划、预期结果写成已实施证据。
 - 当前正式实施顺序以经评审批准的 Implementation Plan 和明确的 CC 任务为准。状态仍为“草案/待评审”的文档不构成实施批准；不要仅因本仓库已有计划文件就启动 CC。
 - 不新增 TV 阶段，不擅自扩大冻结范围。若发现实质性需求、业务或架构问题，记录依据和影响并提交评审；未经批准不得改变基线。
@@ -57,6 +58,26 @@
 - 不建设统一 Fact 表、强制 Adapter Framework、通用 BPM、离线写入或多版本软件 Runtime。
 - 可以直接复用、完善或新增现有业务模块的 ORM Method；仅在需要时增加独立 Integration addon。改动业务 Method 必须有针对性回归；Runtime 核心保持通用不等于禁止修改业务 addon。
 - 不将 TV 实验模型、方法名称或实验操作顺序直接固化为正式业务规范。
+
+### 4.1 通用工具产品建设原则（强制）
+
+BeeSmart PDA Builder 是面向可信管理员的通用低代码开发工作台，不是传统 Odoo 业务管理模块。
+
+- 产品设计以管理员构建、调试和交付 Application 的效率、灵活性与操作体验为首要目标；交互参考成熟 Builder 工具，包括 eh_board 的可用交互思路，但遵守代码许可证边界。
+- 平台提供通用能力，不替 Application 开发者规定作业流程、业务规则或 Plan/Fact 结构。
+- 充分使用 Odoo ORM、ACL、Record Rules、事务和业务 Method；不重复建设 ORM、业务校验、库存规则或第二套业务权限引擎。
+- 能组件化的组件化，能配置化的配置化，难以抽象的 JS 化，业务事务 ORM 化。
+- 不追求过度抽象、过度配置、过度权限控制或理论上的架构完备性；新增机制必须对应明确的实际使用价值。
+- 技术自动化测试通过只是技术验收，不代表 Builder 的产品目标或真实业务用户 UAT 已完成。最终评价是可信管理员能否简单、快速、灵活地构建并交付不同货主的 PDA WMS Application。
+
+### 4.2 Builder 与 Runtime 权限边界（强制）
+
+- Builder 管理采用单一 `PDA Builder Administrator` Odoo 组，统一管理 Application、Menu、Page、Component/Plugin 元数据、ORM Action、JS Library、配置审核及发布。不得再按页面/组件/Action/脚本功能拆分多个 Builder 管理角色，也不建设组件级权限矩阵。
+- Builder 管理权限不自动授予任何 PDA Application 的运行权限。Runtime 仍按 Application 的授权用户/公司/适用范围检查当前用户；菜单隐藏不是授权边界。
+- Runtime ORM Action 只从服务端已登记的 Action Definition 调用，并且必须是当前已授权发布版本、当前 Page JSON 实际引用的 Action。Action 参数/结果契约、可信 Method 登记、事务边界、异常脱敏与审计仍保留。
+- Action 不再叠加 Action 级用户组或公司授权策略。业务记录访问由当前操作用户的 ORM 环境、ACL、Record Rules 和被调用业务 Method 负责；平台不复制业务授权逻辑。
+- 可信 Method 目录用于限定可调用实现来源和登记过的 Model/Method，并约束调用形态、事务及测试属性；它不是第二套业务角色/记录权限引擎。管理员登记不要求每个 Method 新增代码级 Registry 或 Adapter。
+- JS 脚本的审核状态、安全边界和审计仍保留；作者/审核不拆成独立 Builder 角色，由统一 Builder Administrator 管理。
 
 ## 5. 配置、发布和安全（强制）
 

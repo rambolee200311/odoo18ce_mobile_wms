@@ -311,10 +311,36 @@ class PdaBuilderDefinitionValidator(models.AbstractModel):
             if key == 'navigate' and isinstance(call.get('params'), dict) and isinstance(call['params'].get('page'), str):
                 navigation_targets.append((call['params']['page'], path + '.params.page'))
         elif action_type == 'orm':
-            action = self.env['pda.wms.builder.action.definition'].search([('stable_key', '=', key)], limit=1)
+            action = self.env['pda.wms.builder.action.definition'].sudo().search(
+                [('stable_key', '=', key)], limit=1,
+            )
             if not action:
                 issue('UNKNOWN_ACTION', _('Referenced ORM Action is not registered.'), path + '.key')
-            references.append({'kind': 'action', 'key': key, 'path': path})
+                return
+            revision = call.get('version')
+            if not isinstance(revision, str) or not revision:
+                issue('ACTION_VERSION_REQUIRED', _('An ORM Action reference must pin its call contract revision.'), path + '.version')
+            elif revision != str(action.contract_revision):
+                issue('ACTION_VERSION_MISMATCH', _('The ORM Action contract revision is stale.'), path + '.version')
+            trust = action.trusted_method_id
+            if not action.active:
+                issue('INACTIVE_ACTION', _('An inactive ORM Action cannot be published.'), path + '.key')
+            if not trust or not trust.active:
+                issue('UNTRUSTED_ACTION_METHOD', _('The ORM Action does not reference an active trusted business Method.'), path + '.key')
+            else:
+                if (action.model_id != trust.model_id or action.method_name != trust.method_name
+                        or action.invocation_style != trust.invocation_style):
+                    issue('ACTION_TRUST_MISMATCH', _('The Action target differs from its trusted business Method.'), path)
+                try:
+                    if trust._implementation_details(trust.model_id.model, trust.method_name) != trust.implementation_module:
+                        issue('ACTION_METHOD_IMPLEMENTATION_CHANGED', _('The trusted method implementation changed.'), path)
+                    action._validate_contract_schemas()
+                except Exception:
+                    issue('INVALID_ACTION_CONTRACT', _('The ORM Action contract or trusted method is not valid.'), path)
+            references.append({
+                'kind': 'action', 'key': key,
+                'revision': str(action.contract_revision), 'path': path,
+            })
         elif action_type == 'script':
             script = self.env['pda.wms.builder.script.asset'].search([
                 ('stable_key', '=', key), ('review_state', '=', 'approved')

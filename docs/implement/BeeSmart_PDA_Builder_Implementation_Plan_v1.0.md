@@ -1,5 +1,7 @@
 # BeeSmart PDA Builder Implementation Plan v1.0
 
+**批准补充：** Builder 管理权限按 TD-039 收敛至单一 PDA Builder Administrator 组；Runtime 保留 Application 使用授权，业务数据访问交由当前用户 ORM ACL、Record Rules 和 Method。后续 CC 不增加细粒度 Builder/Action 权限矩阵。
+
 | 属性 | 内容 |
 |---|---|
 | 状态 | Approved / Baseline（已批准，实施基线） |
@@ -93,7 +95,7 @@ CC 顺序为：平台配置基础 → JSON/Runtime → Registry/组件 → ORM A
 |---|---|
 | 目标 | 创建核心 addon `pda_wms_builder` 的模型、权限、服务端接口和管理基础；建立唯一草稿 JSON、不可变发布快照、实时授权和审计边界。 |
 | 前置 | SRS/TDD/Technical Decision Log/Design Traceability 和本 Implementation Plan 均已冻结；检查现有 ACL、用户组及实验模型的可复用依据；通过现有 Odoo 服务和 ORM 核验 `pda_tv01`，不得直连 PostgreSQL。 |
-| 范围 | Application/Version/Script/ORM Action 配置与审核元数据、Audit 模型；owner/project/warehouse/user 适用范围；草稿保存、复制、导入导出生命周期、发布/回滚原子切换；发布和引用解析的服务接口契约；引用索引存储/查询作为可重建缓存；App/Action 安全停用实时生效；权限组及 Odoo 后台管理基础视图/API。草稿 JSON 在本 CC 作为不透明配置载荷持久化；CC-01 只校验 JSON 可序列化和 Application 级信封/版本约束，不定义 Page Definition 节点结构、组件 schema、绑定/事件语法，也不编写递归 JSON schema 校验器。 |
+| 范围 | Application/Version/Script/ORM Action 配置与审核元数据、Audit 模型；owner/project/warehouse/user 适用范围；草稿保存、复制、导入导出生命周期、发布/回滚原子切换；发布和引用解析的服务接口契约；引用索引存储/查询作为可重建缓存；App/Action 安全停用实时生效；单一 Builder Administrator 组及 Odoo 后台管理基础视图/API。Runtime Application 使用授权和业务 ORM 权限分开保留。草稿 JSON 在本 CC 作为不透明配置载荷持久化；CC-01 只校验 JSON 可序列化和 Application 级信封/版本约束，不定义 Page Definition 节点结构、组件 schema、绑定/事件语法，也不编写递归 JSON schema 校验器。 |
 | 复用 | TV-01 Action Registry 的受控调用与权限测试思路；TV 数据结构仅用作迁移参考，不迁移实验作业模型。 |
 | 交付物 | 核心 addon 初版；ACL/record rule；草稿/发布版本服务接口；发布验证委托接口（由 CC-02 的共享 JSON Validator 实现，不在此重复实现）；引用抽取委托接口（由 CC-02 协议解析器实现，CC-01 仅保存/查询派生索引）；模型和服务测试；升级脚本及权限矩阵；发布/回滚/索引重建测试记录；CC-01 独立 Work Package、ATR、IHR。 |
 | 需求 | GEN-003；APP-001..012；SEC-001、SEC-005..007；NFR-004、NFR-005。 |
@@ -132,12 +134,12 @@ CC 顺序为：平台配置基础 → JSON/Runtime → Registry/组件 → ORM A
 |---|---|
 | 目标 | 完成管理员可维护的 ORM Action Definition 后台管理，并把 Designer 可选 Action 与通用服务端 Executor 连通。 |
 | 前置 | CC-01 安全用户组/审计；CC-02 JSON Action 引用/结果绑定；CC-03 Plugin metadata 中 Action 契约。 |
-| 范围 | Model、Method、调用方式、record IDs、args/kwargs、参数/返回 schema、授权组/范围、active 状态、Action 测试、复制/停用、引用查询；Executor 校验当前用户和当前业务记录权限、参数/返回、事务及业务异常；配置快照可固定 key/call contract 但每次请求重读实时授权和安全停用。 |
+| 范围 | Model、Method、调用方式、record IDs、args/kwargs、参数/返回 schema、Trusted Method 登记、active 状态、Action 测试、复制/停用、引用查询；Executor 校验当前 Application/Page 授权及引用、当前 ORM 用户和业务记录权限、参数/返回、事务及业务异常；不配置 Action 级用户组/公司权限。配置快照可固定 key/call contract，但每次请求重读 Application 使用权、业务 ORM 权限和 Action 安全停用状态。 |
 | 复用 | TV-01 `action_registry.py` 与 executor 自动化测试；TV-03 `model.method` 真实入库 Action 映射作为 contract fixture。 |
 | 交付物 | ORM Action 后台菜单/视图；受控执行 API；Designer metadata endpoint；错误/审计模型；权限、参数、结果和引用测试；CC-04 独立 Work Package、ATR、IHR。 |
 | 需求 | ORM-001..008；SEC-002、SEC-003、SEC-008；NFR-007。 |
 | 验收 | 配置新增 Action 不修改 Registry 源码；未注册、停用、越权、参数错误、无效 Record IDs 均由服务端拒绝；用户权限变化立即生效；页面 JSON 不得指定任意 Model/Method 或任意 RPC；继承 ORM ACL、record rule、业务约束和事务。 |
-| 测试 | 只读/受控写入、当前用户组撤权、Action 停用与旧 App snapshot、返回值映射、业务异常、事务回滚、无 sudo 默认、引用查找和日志脱敏。 |
+| 测试 | 只读/受控写入、未授权 Application 与业务 ACL/Record Rules 拒绝、Action 停用与旧 App snapshot、返回值映射、业务异常、事务回滚、无 sudo 默认、实际 Page 引用和日志脱敏。 |
 
 ### CC-05 — Application/Menu/Page Designer
 
@@ -283,4 +285,4 @@ CC 顺序为：平台配置基础 → JSON/Runtime → Registry/组件 → ORM A
 - 如真实业务 Method 缺失，先在现有业务 addon 或必要的 Integration addon 中按业务所有权实现窄方法；保留 ORM 权限、状态、事务和库存约束。不修改 Runtime 来编码业务分支。
 - 技术 PASS 不等于 UAT PASS。UAT 状态须由授权业务用户基于交接包独立确认；业务用户尚未签署时标记 `PENDING`，不得在技术验收或 HVR 中宣称 UAT 完成。
 
-**基线状态：** Implementation Plan v1.0 已批准并冻结；三个 addon 边界、CC-01 至 CC-09 顺序、118 项需求分配及 AT-01..AT-14 验收位置保持不变。CC-01、CC-02、CC-03 已按授权关闭，实施和测试证据见各自 ATR/IHR。CC-03 的 `ProductQuantityInput` 补充交付记录在其 Work Package addendum 与关闭报告中。CC-04 Work Package v1.0 草案已提交评审；CC-04 实施尚未授权。
+**基线状态：** Implementation Plan v1.0 已批准并冻结；三个 addon 边界、CC-01 至 CC-09 顺序、118 项需求分配及 AT-01..AT-14 验收位置保持不变。CC-01、CC-02、CC-03 已按授权关闭，实施和测试证据见各自 ATR/IHR。CC-03 的 `ProductQuantityInput` 补充交付记录在其 Work Package addendum 与关闭报告中。CC-04 Work Package v1.0 已 Approved / Baseline，CC-04 已授权实施；完成及验收结论见 CC-04 ATR/IHR。

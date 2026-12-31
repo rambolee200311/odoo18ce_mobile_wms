@@ -2,20 +2,22 @@
 
 | 属性 | 内容 |
 |---|---|
-| 文档状态 | 已冻结（需求基线） |
+| 文档状态 | 已冻结基线；按 TD-039 作批准补充 |
 | 版本 | 1.1 |
 | 日期 | 2026-12-30 |
 | 产品 | BeeSmart PDA Builder |
 | 目标平台 | Odoo 18 Community Edition / OWL |
 | 需求基线 | Design Baseline v1.0、Plan / Fact Design v1.1、已确认业务决策、TV-01/02/03 报告、Open Source Research v1.0 |
 
+**批准补充记录：** TD-039（Builder 权限简化）经后续评审批准，修订本 SRS 的角色边界及 ORM-002/005/008、SEC-001/002、AT-04 验收口径；需求编号、优先级、数量和业务范围保持不变。
+
 本版本在 v1.0 评审通过基础上作局部修订；保留 ORM Action 管理、Plan/Fact 业务示例、SN 与对象切换规则、应用配置回滚边界，以及模板复用、多语言、调试、操作反馈、应用选择和发布期间作业保护需求。其余 v1.0 决策和范围保持不变。
 
 ## 1. 文档目的和范围
 
-本文定义 BeeSmart PDA Builder 的产品目标、角色、功能需求、业务约束、安全边界、非功能要求和可验收标准。它是已冻结的正式产品 SRS 基线，不是 TDD 或 Implementation Plan。
+本文定义 BeeSmart PDA Builder 的产品目标、角色、功能需求、业务约束、安全边界、非功能要求和可验收标准。它是正式产品 SRS 基线，不是 TDD 或 Implementation Plan。权限角色按已批准的 TD-039 统一管理原则执行；该决策修订本文件的角色边界及相关验收口径，不改变需求编号和优先级。
 
-本基线冻结后，需求变更应通过后续 SRS 版本记录，不直接改写本版本。
+本补充仅修订 Builder 管理角色和权限验收边界；未改变 118 项需求编号、优先级、业务流程或验收范围。后续需求变更仍须通过新 SRS 版本记录。
 
 本产品为 Odoo 18 CE 中的通用 PDA 低代码平台，服务于 BeeSmart 3PL ERP 的多货主仓库作业页面快速配置和交付。平台提供 Application Builder、Menu Builder、Page Builder、共享 OWL Runtime、组件/插件库、自定义 JS 管理及受控 ORM Action 配置能力。
 
@@ -50,7 +52,7 @@
 
 ## 2. 产品目标与成功标准
 
-1. 让授权配置人员能够通过 Application、Menu、Page 配置，为不同货主和项目交付独立 PDA 应用。
+1. 让 Builder Administrator 能够通过 Application、Menu、Page 配置，为不同货主和项目交付独立 PDA 应用。
 2. 让可复用交互由组件化能力承载、可配置差异由 JSON 表达、难以抽象的特殊逻辑由受控 JavaScript 表达、业务事务由 ORM Method 处理。
 3. 同一 OWL Runtime 和一套 Page Definition 支持托盘与非托盘作业及不同 WMS 数据结构。
 4. 允许标准组件和插件通过独立扩展注册提供，新增扩展不要求改 Runtime 核心或 Designer 核心。
@@ -70,7 +72,7 @@
 | Component Registry | 运行时组件及其 Designer 元数据的注册和发现能力。 |
 | Plugin Registry | Validator、Condition、Action、Barcode Parser、Merge Strategy、Compare Strategy 等扩展的注册发现机制。 |
 | ORM Action | 通过授权注册项调用指定 Odoo model.method 的配置化动作。页面本身不能任意挑选未授权模型或方法。 |
-| ORM Action Definition | 授权管理员在 Odoo 后台维护的 Action 配置项，描述 Model、Method、调用方式、参数、返回值及授权范围；新增定义不要求修改 Registry 源码。 |
+| ORM Action Definition | Builder Administrator 在 Odoo 后台维护的 Action 配置项，描述已登记可信 Method、调用方式、参数和返回值；新增定义不要求修改 Registry 源码。 |
 | Custom JS | 经授权、审核和安全执行边界约束的页面内嵌脚本或独立 JS Library 资产。 |
 | Application 配置版本 | 某个 Application 的菜单、页面 JSON、绑定和配置引用的已发布快照；与 addon 的 Python/OWL 软件代码版本分开管理。 |
 | Plan | 某一业务作业的计划/期望数据视图。Plan 不是统一持久化模型。 |
@@ -99,15 +101,10 @@
 
 | 角色 | 职责 | 典型权限边界 |
 |---|---|---|
-| 平台管理员 | 管理平台扩展、全局安全策略及管理员角色。 | 维护全局注册清单和授权；不能因配置权限而绕过业务 Method。 |
-| Application / Menu / Page 设计人员 | 创建和编辑授权范围内的应用、菜单、页面及配置。 | 可编辑草稿；不能自动获得脚本审核、业务 Action 注册或发布权限。 |
-| 组件/插件扩展提供者 | 通过独立 Odoo addon 交付 OWL 组件、复合组件和 Registry 插件。 | 代码由受控的软件部署/升级提供；不是数据库 JSON 注入 JS 类。 |
-| JS 作者 | 创建/维护页面内嵌脚本或 JS Library。 | 仅具备脚本编写权限者可操作；无权直接写业务数据。 |
-| JS 审核人员 | 审核、测试并批准受控 JS。 | 审核发布与编写权限可分离；脚本执行仍受安全边界限制。 |
-| Application 发布人员 | 将通过校验的 Application 版本发布、停用或回滚。 | 只能发布有权管理且已满足引用/兼容校验的应用。 |
-| ORM Action 管理员 | 在 Odoo 后台维护已授权的 ORM Action Definition。 | 只能配置被授权范围内的 Model/Method；Action Executor 仍按当前用户、目标环境、ACL、记录规则及业务 Method 校验。 |
-| PDA 作业人员 | 通过已发布 Application 执行仓库作业。 | 只能看到被授权的应用、菜单、单据和业务动作；ORM 再校验。 |
-| 后台业务主管 | 处理例外、按授权解锁作业或执行后台业务处理。 | 高权限操作需确认并审计；不能因作业失效令旧会话继续写入。 |
+| PDA Builder Administrator | 可信管理员统一管理 Application、Menu、Page、可配置 Component/Plugin 元数据、ORM Action、JS Library、审核、测试、发布及回滚。 | 使用一个 Builder 管理组；不按页面、组件、Action、脚本再拆分管理角色。Builder 管理权不自动赋予任何 PDA Application 的运行权，也不绕过业务 Method。OWL/Python 代码型扩展仍通过 addon 开发与部署，不等于在线编辑任意代码。 |
+| 组件/插件扩展提供者 | 通过独立 Odoo addon 交付 OWL 组件、复合组件和 Registry 插件。 | 代码由受控的软件部署/升级提供；不是数据库 JSON 注入任意 JS 类。 |
+| PDA 作业人员 | 通过已发布 Application 执行仓库作业。 | 仅能加载明确授权给当前用户/公司/适用范围的 Application；业务记录仍由 ORM ACL、Record Rules 和业务 Method 决定是否可访问。 |
+| 后台业务主管 | 处理业务例外、按现有业务授权解锁作业或执行后台业务处理。 | 高权限操作需确认并审计；不能因作业失效令旧会话继续写入。 |
 
 货主、项目、仓库及适用用户是 Application 的适用范围属性。配置范围不构成业务授权来源；服务器始终重新校验当前用户、公司/项目/仓库及业务记录访问权限。
 
@@ -226,7 +223,7 @@ flowchart TB
 | JS-002 | Must | 内嵌脚本和 Library 必须遵守统一权限、审核、测试、版本与安全执行策略。 | 任何入口未经授权/审核均不能发布；同一脚本在不同页面引用时应用相同安全检查和执行边界。 |
 | JS-003 | Must | 脚本可用于特殊条件、校验、条码解析、纯数据转换、比较/合并或事件局部逻辑。 | 脚本输入输出为受控数据；可测试各用途结果；业务归属和业务事实仍由 ORM Method 决定。 |
 | JS-004 | Must | 脚本支持显式输入、参数、有限上下文、结果返回、异常处理和执行超时。 | 测试正常/异常/超时：返回值可绑定，失败提示受控，超时终止，Runtime 之后仍能使用。 |
-| JS-005 | Must | JS 可在受控 Runtime 接口内更新页面变量或触发配置允许的已注册动作；不得任意 ORM 调用。 | 未登记动作或未授予动作权限被拒绝；脚本无法直接写库存/业务数据。 |
+| JS-005 | Must | JS 可在受控 Runtime 接口内更新页面变量或触发当前发布 Page 实际引用的已登记动作；不得任意 ORM 调用。 | 未登记、未启用或未由当前发布 Page 引用的动作，以及未授权 Application 调用均被拒绝；脚本无法直接写库存/业务数据。 |
 | JS-006 | Must | 脚本不能直接访问 Odoo ORM、业务数据库、宿主 DOM、宿主 Runtime 对象或未授权网络能力。 | 安全验收验证访问受限及 CSP/执行上下文；脚本执行能力不表述为对抗恶意浏览器代码的完全沙箱。 |
 | JS-007 | Must | JS 资产支持授权编写、审核、测试、发布、停用、版本及回滚，并审计变更和引用关系。 | 非审核脚本不可被已发布 App 引用；停用/升级被引用脚本时阻止破坏已发布配置并报告影响。 |
 | JS-008 | Should | 提供脚本测试样例与测试结果留存，供审核者比较脚本版本行为。 | 同一组样例可重复执行并查看结果/错误；测试不产生真实库存写入。 |
@@ -235,14 +232,14 @@ flowchart TB
 
 | 编号 | 优先级 | 需求 | 验收条件 |
 |---|---|---|---|
-| ORM-001 | Must | Builder 应可视化配置已注册 ORM Action，而非在页面 JS 硬编码 ORM 调用。 | Designer 可选择当前用户有权配置的 action key，无法手工指定未注册 model.method。 |
-| ORM-002 | Must | ORM Action 元数据应可发现 Model / Method 标识、调用方式、允许组/权限、参数和返回描述。 | Designer 参数表单根据已注册描述生成；当前无权用户看不到或不能配置敏感动作。 |
+| ORM-001 | Must | Builder 应可视化配置已注册 ORM Action，而非在页面 JS 硬编码 ORM 调用。 | Builder Administrator 可选择已登记 action key，无法手工指定未注册 model.method。 |
+| ORM-002 | Must | ORM Action 元数据应可发现已登记 Method 的 Model / Method 标识、调用方式、参数和返回描述。 | Builder Administrator 可根据元数据配置 Action 参数及返回绑定；运行权限由 Application 授权和当前操作用户的 Odoo 业务访问控制决定，不维护 Action 级用户组矩阵。 |
 | ORM-003 | Must | ORM Action 配置支持 Record IDs、args、kwargs、输入变量映射、常量/参数配置和返回结果映射。 | 事件值可映射到参数；ORM 返回字段绑定到变量/组件后刷新；非法参数由服务端拒绝。 |
 | ORM-004 | Must | Get Plan、Get Fact、Save Fact、Update Fact、Delete Fact、Validate、Cancel、Lock、Unlock、Resume 和识别类业务调用均可作为独立 ORM Action 绑定。 | 页面可分别配置不同已登记方法；不强制统一方法名或强制业务模型继承平台基类。 |
-| ORM-005 | Must | ORM Executor 从服务端 Registry 解析目标 Model/Method 并校验调用用户、组、记录权限、参数形状和返回结果。 | 未注册/停用、无权限、非法/越界参数、越权 record IDs 被服务端拒绝且不写入。 |
+| ORM-005 | Must | ORM Executor 从服务端登记项解析目标 Model/Method，校验当前发布 Page 的 Action 引用、Application 使用授权、参数形状和返回结果，并使用当前操作用户的 ORM 环境。 | 未登记/停用/未被当前页面引用、当前用户无 Application 使用权、ORM ACL/Record Rules/业务 Method 拒绝、非法参数或越权 record IDs 均被服务端拒绝且不产生未授权业务写入。 |
 | ORM-006 | Must | ORM Action 按 Odoo 事务和业务异常返回处理，保留已有 ACL、记录规则、业务约束、幂等和库存规则。 | 业务异常使事务按 ORM 规则回滚并转为可操作提示；重复请求不会生成违规重复业务事实。 |
 | ORM-007 | Must | 平台不得强制使用统一 Plan/Fact 持久化表或统一 WMS Action 接口。 | 可将不同业务模型/Method 的真实数据映射到同一通用界面，不新增统一业务存储来替换既有事实源。 |
-| ORM-008 | Must | 授权管理员可在 Odoo 后台创建、编辑、复制、停用及测试 ORM Action Definition，配置 Model、Method、调用方式、参数、返回描述和授权范围，并查看该 Action 的页面/应用引用关系。新增 Action Definition 不得要求修改 Registry 源码。 | 管理员能维护定义且复制后可独立编辑；页面只能调用已启用且授权的 Action key；修改/停用被引用 Action 时可查看影响。测试遵守目标环境、Odoo 权限和业务 Method 校验；具有写入副作用的测试只能在授权非生产测试环境执行，不得从纯 UI 或模拟预览触发。 |
+| ORM-008 | Must | Builder Administrator 可在 Odoo 后台创建、编辑、复制、停用及测试 ORM Action Definition，配置可信 Method、调用方式、参数及返回描述，并查看页面/Application 引用关系。Action 使用 Application 和业务 ORM 权限，不另建 Action 级用户组/公司权限系统。新增 Action Definition 不得要求修改 Registry 源码。 | 管理员可维护定义且复制后可独立编辑；页面只能调用已启用、由可信 Method 登记且被当前发布 Page 实际引用的 Action key。测试遵守当前用户 ORM 权限、Method 及目标环境校验；具有写入副作用的测试只能在授权非生产测试环境执行并回滚，不得从纯 UI 或模拟预览触发。 |
 
 ### 7.9 Runtime、绑定和预览模式
 
@@ -259,7 +256,7 @@ flowchart TB
 | RUN-009 | Must | Designer 提供三类互相隔离的预览/测试模式：纯 UI 预览、模拟动作测试、授权环境的真实业务测试。 | 纯 UI 预览不运行写入/Validate；模拟测试只用样例或模拟返回；真实业务测试要求明确授权的非生产环境并显示环境提示。 |
 | RUN-010 | Must | Page JSON 可视化与高级 JSON 编辑所执行的 Schema、插件及 Action 引用检查一致。 | 从任一入口绕过错误配置都不能发布或在 Runtime 触发未登记 Action。 |
 | RUN-011 | Must | Runtime 不提供离线作业和离线写入承诺。 | 断网状态明确显示不可执行需要服务器确认的操作；不会把未确认数据伪装成已持久化事实。 |
-| RUN-012 | Must | 授权配置人员可使用页面调试视图检查变量、事件数据、ORM Action 参数、返回结果及 JS 错误。 | 授权配置人员能在调试会话中查看上述运行上下文；无权用户不能访问；敏感值按既有权限规则隐藏；调试视图不绕过预览模式隔离、Action 授权或业务权限。 |
+| RUN-012 | Must | Builder Administrator 可使用页面调试视图检查变量、事件数据、ORM Action 参数、返回结果及 JS 错误。 | Builder Administrator 能在调试会话中查看上述运行上下文；普通用户不能访问；敏感值按既有规则隐藏；调试视图不绕过预览模式隔离、Application 使用授权或业务权限。 |
 | RUN-013 | Must | PDA 用户可从其有权访问的 Application 中选择要进入的应用；当且仅当只有一个授权 Application 时，可直接进入该应用。 | 多个授权 App 时显示选择列表并只列出授权项；只有一个时直接打开；无授权 App 时提示无可用应用且不泄露其他应用。 |
 
 ### 7.10 WMS 作业适配需求
@@ -305,8 +302,8 @@ flowchart TB
 
 | 编号 | 优先级 | 需求 | 验收条件 |
 |---|---|---|---|
-| SEC-001 | Must | App、Menu、Page、脚本、ORM Action 配置、审核、发布和 PDA 执行应分权控制。 | 不同角色用实际账号分别验证允许与拒绝操作；拒绝不能通过手工 URL/JSON 绕过。 |
-| SEC-002 | Must | App/页面显示条件和客户端状态不是授权边界；服务器须验证当前用户对 App、项目、仓库、单据、记录和动作的权限。 | 请求改用其他货主/项目/record ID 时服务器拒绝，且不返回越权数据/不产生写入。 |
+| SEC-001 | Must | Builder 配置、审核、发布操作仅对可信 Builder Administrator 开放；PDA Runtime 按 Application 授权；业务数据继续遵循 Odoo 及业务 Method 的访问控制。 | Builder Administrator 可统一管理 Builder 配置；普通用户不能管理 Builder；管理员未获某 Application 使用授权时仍不能运行该 App。 |
+| SEC-002 | Must | App/页面显示条件和客户端状态不是授权边界；服务器须验证当前用户对 Application 的使用授权，业务 Method 按当前 ORM 用户检查项目、仓库、单据和记录权限。 | 请求使用未授权 Application 或越权 record ID 时服务器拒绝，且不返回越权数据/不产生写入；Action 级角色矩阵不能替代或重复业务访问控制。 |
 | SEC-003 | Must | ORM Action 只能调用管理员授权登记的模型/方法及参数模式。 | JSON 传递未知 Action key、任意 Model/Method 或超范围参数被拒绝。 |
 | SEC-004 | Must | 自定义 JS 只能以受限 JSON 输入和有限上下文执行，且必须通过统一审查和执行策略。 | DOM、ORM、宿主网络能力不可直接访问；执行超时可中止；错误后 Runtime 可恢复。 |
 | SEC-005 | Must | Published Application 的配置及其组件、插件、脚本依赖保持版本引用和隔离，不因草稿修改而漂移。 | 编辑/升级依赖前后，已发布运行版本保持稳定，除非发布者明确发布新版本。 |
@@ -333,7 +330,7 @@ flowchart TB
 
 | 编号 | 优先级 | 需求 | 验收条件 |
 |---|---|---|---|
-| LOC-001 | Must | 菜单、标签、按钮和提示信息支持多语言；授权配置人员可维护这些页面文案的译文，并按当前用户语言显示。 | 可维护菜单标题、组件标签、操作按钮和状态/错误提示的译文；用户切换已配置语言后显示对应文本；未提供译文时按配置的默认语言回退。 |
+| LOC-001 | Must | 菜单、标签、按钮和提示信息支持多语言；Builder Administrator 可维护这些页面文案的译文，并按当前用户语言显示。 | Builder Administrator 可维护菜单标题、组件标签、操作按钮和状态/错误提示的译文；用户切换已配置语言后显示对应文本；未提供译文时按配置的默认语言回退。 |
 
 ## 8. 端到端验收场景
 
@@ -344,7 +341,7 @@ flowchart TB
 | AT-01 Application 独立性 | 创建两个货主 App；分别配置项目/仓库/用户、主页菜单和页面；将成熟 App 复制为模板创建新 App；编辑草稿、独立发布、回滚；验证其他 App 不受影响及配置回滚不改变 addon 软件版本。 | APP-001..010、APP-012、MENU-001..005、SEC-001/005/006 |
 | AT-02 同 JSON 编辑/预览 | 在可视 Designer 调整组件/布局/绑定/事件，再用高级 JSON 编辑同一定义；在纯 UI 和模拟动作预览中比对一致；非法 JSON/引用无法发布。 | PAGE-001..013、RUN-009/010 |
 | AT-03 扩展发现 | 从独立 addon 注册标准组件、复合组件、Validator、Condition、Action、Parser、Merge/Compare Strategy 和自定义编辑器；由元数据自动显示并配置，且反馈组件可按配置发现和使用。 | GEN-004、COMP-001..006、COMP-009、PLUG-001..006 |
-| AT-04 ORM Action | 授权管理员在后台创建、编辑、复制、测试和停用 Action，设置 Model/Method/调用方式/参数/返回/授权范围并查看引用；Designer 选择 Action、绑定参数及返回值；尝试非法动作/参数/权限。 | ORM-001..008、SEC-002/003 |
+| AT-04 ORM Action | Builder Administrator 在后台创建、编辑、复制、测试和停用 Action，选择可信 Method、配置调用方式/参数/返回并查看引用；Designer 选择 Action、绑定参数及返回值；尝试未登记 Method、非法参数、未授权 Application 和业务 ORM 权限拒绝。 | ORM-001..008、SEC-002/003 |
 | AT-05 托盘作业 | Plan=stock.picking；Fact=业务 Method 重写的 stock.move.line。验证多货位/托盘/产品切换和重入、tracking、LOT 累加、SN 防重、明细编辑删除、Fact 恢复及最终确认。未确认输入时尝试切换必须被阻止。 | WMS-001..008、WMS-012..019 |
 | AT-06 非托盘作业 | 不使用 package 执行收货/拣货/盘点类选定业务；按产品、LOT/SN、数量采集并由 ORM 查询真实记录。 | WMS-001、WMS-007..019 |
 | AT-07 复合标签与批量 SN | 至少测客户分离标签和复合多 SN 标签；含一个无效/重复 SN 的批次不得部分写入。 | WMS-009..011、PLUG-006 |
@@ -353,7 +350,7 @@ flowchart TB
 | AT-10 作业锁恢复 | A 获取锁、B 被拒；正常退出后 B 进入；主管后台解锁后旧会话写入被拒；重新进入从 ORM 恢复。应用发布/回滚期间，进行中的作业和已确认 Fact 仍可继续或恢复。 | APP-011、WMS-018/019、SEC-006、NFR-003/006 |
 | AT-11 JS 安全与恢复 | 验证内嵌脚本和 JS Library 正常返回、参数/复用、异常、超时、访问边界；脚本失败后 Runtime 仍可继续操作。 | JS-001..008、SEC-004/008 |
 | AT-12 授权环境真实测试 | 纯 UI/模拟预览不会写库；授权测试环境真实业务验证需授权用户显式进入并看到环境；尝试从预览触发 Validate 应被拦截。 | RUN-009、SEC-001..004 |
-| AT-13 应用选择与调试 | 多个授权 App 时用户选择其一，只有一个时直接进入；授权配置人员调试页面时能检查变量、事件、Action 参数/结果和 JS 错误，且不绕过权限/预览安全。 | RUN-012/013、SEC-001..004 |
+| AT-13 应用选择与调试 | 多个授权 App 时用户选择其一，只有一个时直接进入；Builder Administrator 调试页面时能检查变量、事件、Action 参数/结果和 JS 错误，且不绕过权限/预览安全。 | RUN-012/013、SEC-001..004 |
 | AT-14 多语言与设备反馈 | 切换支持语言后核对菜单、标签、按钮、提示译文；按页面配置验证声音、振动、视觉成功/警告/错误反馈及设备能力降级。 | LOC-001、COMP-009、NFR-001/002/010 |
 
 ## 9. TV 成果、限制及遗留验收项
@@ -402,7 +399,7 @@ TV 遗留项通过此 SRS 的验收标准追踪，不新增 TV，不将未验证
 - 正常网络下页面加载、扫码往返、Fact 保存和列表刷新响应时间目标。
 - 指定 PDA 型号、OS、浏览器、屏幕最小尺寸，以及实体扫码枪/摄像头验收矩阵。
 - 配置、脚本、发布和作业审计记录保留周期及导出要求。
-- 各业务团队承担 Application 创建、脚本审核及发布角色的人员/安全组映射。
+- 组织内部由哪些可信人员持有统一 Builder Administrator 组；该设置使用 Odoo 标准用户组，不要求设计多层 Builder 角色矩阵。
 
 ### 11.2 留待 TDD / Implementation Plan 决定
 

@@ -26,7 +26,7 @@ class PdaWmsBuilderScriptAsset(models.Model):
         ('transformation', 'Data transformation'),
         ('event', 'Event handler'),
     ], required=True, default='transformation')
-    code = fields.Text(required=True, groups='pda_wms_builder.group_pda_builder_script_author')
+    code = fields.Text(required=True)
     input_schema = fields.Json(default=dict)
     output_schema = fields.Json(default=dict)
     revision = fields.Integer(default=1, readonly=True, copy=False)
@@ -51,7 +51,7 @@ class PdaWmsBuilderScriptAsset(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        self._check_script_author()
+        self._check_builder_admin()
         prepared = []
         for vals in vals_list:
             vals = dict(vals)
@@ -68,7 +68,7 @@ class PdaWmsBuilderScriptAsset(models.Model):
         return records
 
     def write(self, vals):
-        self._check_script_author()
+        self._check_builder_admin()
         protected = {'stable_key', 'revision', 'review_state', 'reviewer_id', 'checksum'}
         if protected.intersection(vals):
             raise AccessError(_('Script identity, revision and review fields are managed by the platform.'))
@@ -87,12 +87,12 @@ class PdaWmsBuilderScriptAsset(models.Model):
         return result
 
     def unlink(self):
-        self._check_script_author()
+        self._check_builder_admin()
         raise AccessError(_('Script assets are deactivated or superseded instead of deleted.'))
 
     def action_copy_script(self):
         self.ensure_one()
-        self._check_script_author()
+        self._check_builder_admin()
         copied = self.copy({
             'stable_key': 'js_' + uuid.uuid4().hex,
             'name': _('%s (Copy)') % self.name,
@@ -105,8 +105,8 @@ class PdaWmsBuilderScriptAsset(models.Model):
 
     def action_mark_reviewed(self):
         self.ensure_one()
-        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_script_reviewer'):
-            raise AccessError(_('You are not allowed to review scripts.'))
+        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_admin'):
+            raise AccessError(_('Only a PDA Builder Administrator may review scripts.'))
         approved = self.env.context.get('approved') is True
         super(PdaWmsBuilderScriptAsset, self).write({
             'review_state': 'approved' if approved else 'rejected',
@@ -125,9 +125,9 @@ class PdaWmsBuilderScriptAsset(models.Model):
             self.env['pda.wms.builder.application']._canonical_json(script.input_schema or {})
             self.env['pda.wms.builder.application']._canonical_json(script.output_schema or {})
 
-    def _check_script_author(self):
-        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_script_author'):
-            raise AccessError(_('You are not allowed to manage script assets.'))
+    def _check_builder_admin(self):
+        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_admin'):
+            raise AccessError(_('Only a PDA Builder Administrator may manage Script Libraries.'))
 
     def _append_script_audit(self, event_type):
         self.ensure_one()

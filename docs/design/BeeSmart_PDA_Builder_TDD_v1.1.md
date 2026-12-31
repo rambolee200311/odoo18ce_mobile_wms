@@ -2,14 +2,14 @@
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | 已批准，冻结（技术设计基线） |
+| 状态 | 已批准基线；按 TD-039 作权限简化补充（不变更产品范围） |
 | 版本 | 1.1 |
 | 日期 | 2026-12-30 |
 | 需求基线 | 冻结的 SRS v1.1 |
 | 配套文档 | Technical Decision Log v1.1、Design Traceability v1.1 |
 | 平台 | Odoo 18 CE / OWL |
 
-本文在 v1.0 基础上按评审意见修订，不改变 SRS v1.1 范围。标记“TV 已验证”只表示 TV 报告覆盖的场景；“现有源码”表示仓库中存在相关实现；“新增”表示正式产品仍需开发；“TDD 建议”表示本轮设计提议，不表示已实现。保留 v1.0 作为原评审稿。
+本文在 v1.0 基础上按评审意见修订；权限管理边界再由已批准 TD-035 补充：Builder 使用单一管理组，PDA Application 使用权和业务 ORM 权限保持独立。该补充不改变 SRS 需求范围与编号。标记“TV 已验证”只表示 TV 报告覆盖的场景；“现有源码”表示仓库中存在相关实现；“新增”表示正式产品仍需开发；“TDD 建议”表示设计提议，不表示已实现。保留 v1.0 作为原评审稿。
 
 ## 1. 目标与边界
 
@@ -24,7 +24,7 @@
 | 资产 | 已验证事实 | 尚缺能力 |
 |---|---|---|
 | TV-01 runtime.js、components.js、actions.js、barcode_runtime_base.js | OWL 根据 JSON 递归渲染组件；提供 app/page/context/state/event/result；配置事件、有序动作、条件、返回值赋值、消息、导航、扫码排队和焦点。浏览器基础冒烟四项通过，后端 9 项通过。 | 正式 Designer、稳定 JSON Schema、完整元数据驱动属性编辑、Application 生命周期、真实设备。 |
-| TV-01 action_registry.py | DB action key 解析 Model/Method；配置调用方式、参数 schema、权限组、record IDs、结果限制；客户端不能选择任意 Model/Method。 | 正式 Action 管理 UI、引用视图、结果 Schema、正式配置版本绑定。 |
+| TV-01 action_registry.py | 当时的实验原型以 DB action key 解析 Model/Method，并包含权限组、record IDs、结果限制；客户端不能选择任意 Model/Method。权限组属于 TV 原型实现，不纳入正式 Builder 权限模型。 | 正式 Action 管理 UI、引用视图、结果 Schema、正式配置版本绑定；正式权限边界以 TD-039 为准。 |
 | TV-02 operation.py、wms_plugins.js、wms_components.js、custom_js_sandbox.js | 嵌套作用域、tracking、Plan/Fact、校验器/条件/本地动作/Parser/Merge、实验 Fact/锁和扩展 addon；后端 22 方法、Hoot 7/7。Worker 仅限受审可信脚本，非进程级安全沙箱。 | 可视 Designer；真实业务锁完整 E2E、实体设备未覆盖。 |
 | TV-03 wms_integration.py、page_loader.py、JSON 配置 | Runtime 冻结下连接真实 WorldDepot 入库、stock.picking/stock.move.line、确认、托盘、双货主及标签差异；后端 27 方法通过并有浏览器业务证据。 | 真实出库、多步节点、真实业务锁恢复、Fact 删除浏览器验收、TV-03 Hoot 结果及实体设备。 |
 
@@ -99,7 +99,7 @@ flowchart TB
 | Application Version | app、version_no、published_config_json、protocol_version、依赖版本摘要、checksum、previous_version_id、作者/发布时间。 | 每次发布保存一份不可变整应用快照；不另存版本化 Menu/Page 行副本。 |
 | Menu / Page Definition | 位于 App 草稿 JSON 的菜单和页面节点，含 stable key、标题、排序、目标、区域、组件和事件。 | 作为 JSON 内部定义，不建立第二份可独立编辑的 Menu/Page 表结构。 |
 | Extension Descriptor | 来自 addon Registry 的只读 key/kind/version/metadata/compatibility/origin。 | 数据库不能注入 OWL 类或任意插件代码。 |
-| ORM Action Definition | key、Model、Method、调用契约 revision、active、当前可运行授权策略、args/kwargs/record IDs schema、result schema。 | 授权管理员可 CRUD、复制、测试和看引用；授权策略实时读取，不冻结进 App 快照。 |
+| ORM Action Definition | key、Model、Method、可信 Method 引用、调用契约 revision、active、args/kwargs/record IDs schema、result schema。 | Builder Administrator 可 CRUD、复制、测试和看引用；Application 使用授权、Action/可信 Method 启用状态及当前 ORM 访问权每次实时检查，不冻结进 App 快照。 |
 | Script Asset / Revision | key、inline/library、code、purpose、input/output schema、revision、审核状态、timeout、hash、作者/审核人。 | 两类脚本共用授权审核和执行边界。 |
 | Derived Reference Index（可选缓存） | source kind/key/revision、target kind/key/revision/path。 | 从草稿 JSON 或发布快照派生，可丢弃重建；不独立编辑，不决定权限或可执行性。 |
 | Audit Event | actor、动作、对象、from/to version、环境、结果、时间、脱敏诊断信息。 | 发布/回滚、Action/JS、Validate/Cancel、强制解锁等审计。 |
@@ -109,7 +109,7 @@ flowchart TB
 
 JSON 内显式 references 是配置本身的一部分。引用索引仅是派生查询缓存：以来源配置 revision/checksum 标记；缓存缺失或 revision 不匹配时从规范 JSON 重建。保存草稿/发布时不运行双向同步，也不以索引作为发布校验事实；发布事务直接从待发布 JSON 校验引用，随后可重建索引。索引损坏可整表清空再生成，不影响 JSON、发布快照或授权。
 
-发布快照固定页面结构、布局、Action key/调用契约 revision、脚本 revision 及扩展兼容要求；这只是配置可重复性，不冻结任何实时安全授权。每次执行仍检查当前用户、当前业务访问权限、Action active/revoked 和当前安全策略。Action 定义若改变调用契约，创建新 contract revision 并执行兼容检查；旧发布配置不能绕过新的停用/权限收紧。
+发布快照固定页面结构、布局、Action key/调用契约 revision、脚本 revision 及扩展兼容要求；这只是配置可重复性，不冻结任何实时安全边界。每次执行仍检查当前用户的 Application 使用权、业务 ORM 访问权限、Action 与可信 Method 的 active 状态及当前安全策略。Action 定义若改变调用契约，创建新 contract revision 并执行兼容检查；旧发布配置不能绕过新的停用或权限变化。
 
 ## 5. 统一 Page Definition JSON
 
@@ -152,7 +152,7 @@ JSON 内显式 references 是配置本身的一部分。引用索引仅是派生
 
 ### 5.3 结构、引用和兼容性校验
 
-统一 validator 执行 JSON 语法与根 schema、节点 ID/属性/区域、变量读写类型、事件/action 输入输出、导航、插件和版本兼容、权限可见性等检查。可视化保存、高级 JSON 保存、导入、预览、发布及 Runtime 加载使用相同规则；服务端重复校验。未知组件/插件、不可兼容主版本或未授权 Action fail closed。迁移生成新草稿，不静默改写已发布快照。
+统一 validator 执行 JSON 语法与根 schema、节点 ID/属性/区域、变量读写类型、事件/action 输入输出、导航、插件和版本兼容等检查。可视化保存、高级 JSON 保存、导入、预览、发布及 Runtime 加载使用相同规则；服务端重复校验。未知组件/插件、不可兼容主版本或未登记/未启用/未被当前发布页引用的 Action fail closed。迁移生成新草稿，不静默改写已发布快照。
 
 ## 6. Component/Plugin Registry 和元数据
 
@@ -194,7 +194,7 @@ Plugin Registry 支持 Validator、Condition（all/any/not 组合）、Local Act
 |---|---|---|
 | 纯 UI 预览 | 实际 OWL 组件、样例变量、布局/显示/输入反馈 | 不下发业务执行凭证；禁止 ORM、Validate、Cancel 及其他真实副作用。 |
 | 模拟动作测试 | 同一 Runtime 事件链，动作返回值由测试者提供 Mock | 不发真实 ORM/RPC，页面显著标识模拟结果。 |
-| 授权环境真实业务测试 | 使用测试环境中当前用户实际授权的 ORM Action | 由服务端 environment profile 识别；显示环境身份、保留真实权限检查，生产 Designer 预览不得触发 Validate/库存写入。 |
+| 授权环境真实业务测试 | 使用测试环境中经 Application 授权的 ORM Action | 由服务端 environment profile 识别；显示环境身份、保留当前 ORM 用户的业务权限检查，生产 Designer 预览不得触发 Validate/库存写入。 |
 
 不能仅信任浏览器预览参数；服务端生成模式凭证和环境信息。无经授权测试环境时禁用真实测试入口。
 
@@ -218,11 +218,11 @@ ProductTrackingInput 属于 WMS 复合组件：serial 显示 SN、数量固定 1
 
 ## 9. ORM Action 管理与 Executor
 
-授权管理员在 Odoo 后台创建、编辑、复制、停用、测试 ORM Action，并定义 stable key、Model、Method、调用方式、权限组/范围、参数、返回说明/Schema、限制和引用关系。新 DB Action 不要求修改 Registry 源码。
+Builder Administrator 在 Odoo 后台创建、编辑、复制、停用、测试 ORM Action，并定义 stable key、已登记可信 Method、调用方式、参数、返回说明/Schema、限制和引用关系。Action 不维护额外用户组或公司权限矩阵；新 DB Action 不要求修改 Registry 源码。
 
-服务端拒绝私有/不存在方法、未授权组、非法 schema 和无效记录。默认不 sudo；保留 Odoo ACL、record rules 和业务 Method 自身检查。ORM Action 不应成为任意 CRUD 的逃逸通道；敏感/通用 Model Method 应受限或拒绝。Method-managed 权限必须在方法内部重新校验业务归属和状态。
+服务端拒绝未登记/已停用 Method、非法 schema 和无效记录。Runtime 先验证当前用户对 Application 的使用授权及当前 Page JSON 对该 Action 的实际引用；然后以当前操作用户的 ORM 环境调用。默认不 sudo；业务记录访问由 Odoo ACL、Record Rules 和业务 Method 自身检查。平台不另建 Action 级用户组/公司权限引擎，也不复制业务 Method 的记录权限判断。ORM Action 不应成为任意 CRUD 的逃逸通道；通用 CRUD/管理 Method 不作为可信业务入口。
 
-页面只声明 action key、record IDs、args/kwargs 映射和返回绑定，不能声明 Model/Method。发布版本可固定 Action 调用契约 revision 和参数/返回映射，但不固定授权策略。每次调用都读取当前 Action 是否 active、当前授权组/环境策略、当前 Odoo 用户权限、业务记录规则及业务 Method 校验。Action 停用或权限撤销立即拒绝所有旧发布版本的后续调用；版本固定不得绕过安全停用。Executor 校验参数类型/必填/长度/深度/record IDs/超时；以当前用户 env 调用；写入由业务 Method 在 transaction 中检查锁、状态、幂等和归属；结果安全化后映射绑定并审计异常。
+页面只声明 action key、record IDs、args/kwargs 映射和返回绑定，不能声明 Model/Method。发布版本可固定 Action 调用契约 revision 和参数/返回映射，但不固定授权策略。每次调用都读取当前 Application 授权、当前 Page 实际 Action 引用、Action/trusted Method active 状态、当前 Odoo 用户权限和业务 Method 校验。Action 停用立即拒绝所有旧发布版本的后续调用；版本固定不得绕过安全停用。Executor 校验参数类型/必填/长度/深度/record IDs；以当前用户 env 调用；写入由业务 Method 在 transaction 中检查锁、状态、幂等和归属；结果安全化后映射绑定并审计异常。
 
 Get Plan、Get Fact、Save/Update/Delete Fact、Validate、Cancel、Lock/Unlock、Resume 和识别可各作为独立 Action；不强制统一接口或 Plan/Fact 持久化模型。ORM 返回描述驱动 Designer 参数表单和绑定选择。
 
@@ -230,7 +230,7 @@ Get Plan、Get Fact、Save/Update/Delete Fact、Validate、Cancel、Lock/Unlock�
 
 支持事件/页面内嵌 JS 与独立 JS Library revision，两者共用权限、审核、测试、版本引用和安全策略。内嵌脚本适合短小特殊逻辑，Library 适合跨页面复用。Input、params、有限 context、output 均声明 Schema；发布配置引用已审核不可变 revision。
 
-TV-02 已验证 opaque-origin iframe/Worker、CSP、JSON 化数据、异常捕获及超时；不能称作进程级或抗恶意代码沙箱。正式边界仅允许授权人员编写并审核发布的可信脚本。脚本无 ORM、DOM、宿主 Runtime、Odoo RPC、任意网络和 localStorage。只返回结构化结果；宿主核验允许的 state 路径和已登记 Action 后才应用。限制代码长度、payload、嵌套和时间。失败使当前动作失败，Runtime 恢复；不自动重放写入。
+TV-02 已验证 opaque-origin iframe/Worker、CSP、JSON 化数据、异常捕获及超时；不能称作进程级或抗恶意代码沙箱。Builder Administrator 可统一创建、审核并发布可信脚本，不为作者和审核者分别建设 Builder 角色。脚本无 ORM、DOM、宿主 Runtime、Odoo RPC、任意网络和 localStorage。只返回结构化结果；宿主核验允许的 state 路径和已登记 Action 后才应用。限制代码长度、payload、嵌套和时间。失败使当前动作失败，Runtime 恢复；不自动重放写入。
 
 如果安全威胁模型要求抵抗授权脚本作者恶意行为，Worker 不满足，必须另行评审隔离执行服务/进程或禁用该类脚本；不得扩大当前安全承诺。Debug/Test 显示输入输出摘要、耗时和错误，按权限脱敏。
 
@@ -256,7 +256,7 @@ Page 可独立绑定 Plan、Fact、Compare、Validate；Plan/Fact 可来自不�
 
 建议 Draft → Validated → Published → Archived。单个 Application 的 draft_definition_json 是唯一草稿来源；保存仅更新此 JSON 和 revision。发布前从该草稿直接校验结构、依赖、Action 契约、JS 审核和扩展兼容；事务内保存一份不可变整应用 JSON snapshot，写审计，再原子切换该 Application 的 published pointer。Published snapshot 包含全部菜单和页面，不额外复制 Menu/Page 表。引用索引从草稿/快照计算，是可重建查询缓存；不参与双向同步、不能成为授权/发布真相。每个货主/应用互相隔离。
 
-运行作业会话固定 app_version_id 和调用契约/扩展依赖签名，新发布不会覆写现有会话；每次请求仍按当前用户重新检查 Application 访问、业务对象权限、Action 授权和安全停用状态。已撤销的用户/App/Action 权限立即生效，即使作业会话仍引用旧配置版本。旧会话恢复时需兼容检查并重新从 ORM 取已确认 Fact。应用回滚只将配置指针指向历史快照，不回滚 OWL/Plugin/Python addon 软件版本；发布/回滚不得删改活跃作业或业务事实。若旧配置依赖已不兼容扩展则安全停止并提供处理路径，不降低业务校验。
+运行作业会话固定 app_version_id 和调用契约/扩展依赖签名，新发布不会覆写现有会话；每次请求仍按当前用户重新检查 Application 使用授权、业务对象 ORM 权限、Action 引用和安全停用状态。已撤销的用户/Application 使用权或 Action 停用立即生效，即使作业会话仍引用旧配置版本。业务方法依据当前 ORM 用户重新检查记录和业务规则。旧会话恢复时需兼容检查并重新从 ORM 取已确认 Fact。应用回滚只将配置指针指向历史快照，不回滚 OWL/Plugin/Python addon 软件版本；发布/回滚不得删改活跃作业或业务事实。若旧配置依赖已不兼容扩展则安全停止并提供处理路径，不降低业务校验。
 
 成熟 App 通过 Application 复制机制作为模板：生成独立 App/页面键，保留许可的共享扩展/Action 引用，不复制业务数据。导入导出包用稳定 key 和协议版本，不含数据库数字 ID、业务数据或凭证；导入作为草稿运行相同 validator。
 
@@ -264,7 +264,7 @@ Page 可独立绑定 Plan、Fact、Compare、Validate；Plan/Fact 可来自不�
 
 ## 13. 权限、作业锁、异常与恢复
 
-应用/page 设计、JS 编写/审核、Action 管理、发布/回滚、主管解锁分权。客户端菜单/条件不是权限；每次服务端请求都重新校验当前用户对 App、公司、项目、仓库、业务记录和 Action 的访问。App 的配置版本与 Action 的调用契约 revision 只提供结构可重复性，不缓存或冻结安全授权。当前组权限、Odoo ACL、record rules、业务对象权限和 Action 启用/停用状态实时生效；停用或收紧授权优先于旧版本引用。仅返回用户可见字段，日志脱敏。发布、回滚、强制解锁、Validate/Cancel 和敏感失败可审计。
+Builder 管理统一使用一个可信 `PDA Builder Administrator` Odoo 组，覆盖 Application/Menu/Page、可配置扩展元数据、ORM Action、JS Library、审核和发布。该组只控制 Builder 工作台，不自动授予 Runtime Application 使用权。PDA 用户仍须获当前 Application 授权；访问真实业务记录由当前 Odoo ORM ACL、Record Rules 和业务 Method 负责。平台不按组件或 Action 再拆 Builder 角色，不建立 Action 级用户组/公司权限矩阵。客户端菜单/条件不是权限；Executor 只接受已登记且被当前发布 Page 实际引用的 Action，并在当前用户 ORM 环境执行。App 版本和 Action 调用契约 revision 不缓存或冻结授权。Application 使用权、业务 ACL/Record Rules、Method 约束及 Action 停用实时生效。仅返回用户可见字段，日志脱敏。发布、回滚、强制解锁、Validate/Cancel 和敏感失败可审计。
 
 ### 13.1 作业锁生命周期
 
@@ -306,7 +306,7 @@ SRS 未定义自动超时解锁时长，因此本设计不因心跳过期或页�
 | Python 模型/服务 | ACL、参数与引用校验、Action Definition、发布/回滚原子性、版本保护、锁 epoch、transaction、幂等、审计。 |
 | OWL/Hoot | 组件递归、metadata 面板、Designer/JSON roundtrip、条件联动、事件路由、焦点、错误、预览拦截、扩展发现。 |
 | JSON Contract | Schema、稳定 ID、绑定合法性、compatibility、导入/发布共用 validator 和显式迁移。 |
-| Integration | Action 到真实 Method、不同 Plan/Fact 结构、权限失败、返回映射、真实记录与库存核对。 |
+| Integration | Action 到真实 Method、不同 Plan/Fact 结构、Application 授权拒绝、当前用户 ORM ACL/Record Rules、返回映射、真实记录与库存核对。 |
 | 浏览器 E2E | SRS AT-01..14，证明真实 Builder/Runtime/UI 行为并查询 ORM 终态。 |
 | 设备测试 | 确定设备后的连续扫码、焦点、声音/振动、屏幕布局和性能。 |
 
@@ -327,7 +327,7 @@ SRS 未定义自动超时解锁时长，因此本设计不因心跳过期或页�
 | TV-03 浏览器删除 Fact、Parser 自动化缺口 | 纳入产品级 E2E/OWL 自动化。 |
 | 设备与响应基线 TBD | 保留 SRS NFR-009/010，评审提供目标设备后量化。 |
 | JS 隔离 | 仅受审可信脚本；Worker 不对抗恶意作者。 |
-| Action 配置过度开放 | 默认不 sudo，严格公开方法、组、schema、环境范围和业务 Method 校验。 |
+| Action 配置过度开放 | 默认不 sudo；可信 Method 登记、实际 Page 引用、schema、Application 使用授权及业务 ORM 校验构成必要边界，不增加 Action 级用户授权引擎。 |
 | Action/扩展升级破坏已发布页 | 引用兼容范围和 revision，发布前检查，旧配置显式迁移。 |
 | 开源许可证 | eh_board OPL-1 代码不复制，其他依赖按许可证及 NOTICE 管理。 |
 
@@ -338,7 +338,7 @@ SRS 未定义自动超时解锁时长，因此本设计不因心跳过期或页�
 | 普通网络下页面加载、扫码往返、Fact 保存/列表刷新响应目标 | 未确认；不在 TDD 设定 SLA，由产品/业务在发布基线前提供。 |
 | PDA 型号、OS、浏览器、最小屏幕、扫码枪/摄像头矩阵 | 未确认；设备清单确定后形成真实硬件验收项。 |
 | 配置、脚本、发布和作业审计的保留周期/导出要求 | 未确认具体数值；审计能力仍是 Must。 |
-| Application、脚本审核、发布角色对应的人员/安全组 | 未确认组织映射；权限分离本身是已确认需求。 |
+| Builder Administrator 组中应包含的可信管理员 | 具体人员由 Odoo 标准用户组配置；不再要求定义 Application、脚本、Action、发布等多层 Builder 角色映射。 |
 
 以上对应 SRS 的 NFR-009/010 输入以及 §11.1 其余未量化组织/保留项；不是重新打开产品行为或业务规则。
 

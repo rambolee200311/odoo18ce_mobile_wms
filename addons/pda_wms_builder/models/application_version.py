@@ -43,8 +43,8 @@ class PdaWmsBuilderApplicationVersion(models.Model):
         application = self.env['pda.wms.builder.application'].browse(vals.get('application_id')).exists()
         if not application:
             raise ValidationError(_('A published version must belong to an application.'))
-        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_configurator'):
-            raise AccessError(_('You are not allowed to publish PDA Builder applications.'))
+        if not self.env.user.has_group('pda_wms_builder.group_pda_builder_admin'):
+            raise AccessError(_('Only a PDA Builder Administrator may publish Applications.'))
         config = vals.get('published_config_json')
         if not isinstance(config, dict):
             raise ValidationError(_('A published application snapshot must be a JSON object.'))

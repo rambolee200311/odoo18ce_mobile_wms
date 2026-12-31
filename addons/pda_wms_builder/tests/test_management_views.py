@@ -16,7 +16,7 @@ class TestPdaBuilderManagementViews(TransactionCase):
         menu = self.env.ref('pda_wms_builder.menu_pda_builder_applications')
         action = self.env.ref('pda_wms_builder.action_pda_builder_applications')
         self.assertEqual(action.res_model, 'pda.wms.builder.application')
-        self.assertIn(self.env.ref('pda_wms_builder.group_pda_builder_configurator'), menu.groups_id)
+        self.assertIn(self.env.ref('pda_wms_builder.group_pda_builder_admin'), menu.groups_id)
 
     def test_application_list_and_form_views_load(self):
         views = self.env['pda.wms.builder.application'].get_views(

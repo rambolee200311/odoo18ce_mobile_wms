@@ -6,24 +6,34 @@ class TestPdaActionAndScriptMetadata(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # 复用已有非生产账号，在本测试事务临时添加角色，避免新建持久用户。
+        # 复用已有非生产账号，脚本作者与审核人均由统一 Builder Admin 管理。
         cls.admin = cls.env.ref('base.user_admin')
-        users = cls.env['res.users'].search([
-            ('share', '=', False), ('id', 'not in', [1, cls.admin.id]),
-        ], order='id', limit=2)
-        cls.author, cls.reviewer = users
         cls.admin.sudo().write({'groups_id': [(4, cls.env.ref('pda_wms_builder.group_pda_builder_admin').id)]})
-        cls.author.sudo().write({'groups_id': [(4, cls.env.ref('pda_wms_builder.group_pda_builder_script_author').id)]})
-        cls.reviewer.sudo().write({'groups_id': [(4, cls.env.ref('pda_wms_builder.group_pda_builder_script_reviewer').id)]})
+        cls.author = cls.admin
+        cls.reviewer = cls.admin
+        cls.operator = cls.env['res.users'].search([
+            ('share', '=', False), ('id', 'not in', [1, cls.admin.id]),
+        ], order='id', limit=1)
 
     def test_action_contract_revision_copy_and_live_disable(self):
         env = self.env(user=self.admin.id)
+        query_model = env['ir.model']._get('res.users')
+        trusted = env['pda.wms.builder.trusted.method'].create({
+            'name': 'Company currency lookup', 'model_id': query_model.id,
+            'method_name': 'get_company_currency_id', 'invocation_style': 'model',
+            'access_mode': 'read', 'rationale': 'Read-only name lookup for configured PDA pages.',
+            'test_safe': True,
+        })
         action = env['pda.wms.builder.action.definition'].create({
-            'name': 'Partner Lookup',
-            'model_id': env['ir.model']._get('res.partner').id,
-            'method_name': 'name_search',
-            'args_schema': [{'name': 'name', 'type': 'string'}],
-            'result_description': 'Matching partners',
+            'name': 'Company Currency Lookup',
+            'model_id': query_model.id,
+            'method_name': 'get_company_currency_id',
+            'invocation_style': 'model',
+            'trusted_method_id': trusted.id,
+            'args_schema': {'type': 'array'},
+            'kwargs_schema': {'type': 'object', 'properties': {}, 'additionalProperties': False},
+            'result_schema': {'type': 'integer'},
+            'result_description': 'Current company currency ID',
         })
         self.assertEqual(action.contract_revision, 1)
         copied = action.copy()
@@ -42,13 +52,13 @@ class TestPdaActionAndScriptMetadata(TransactionCase):
         with self.assertRaises(AccessError):
             action.unlink()
 
-    def test_action_configuration_requires_authorized_group(self):
-        operator = self.author
+    def test_builder_configuration_requires_builder_admin(self):
+        operator = self.operator
         with self.assertRaises(AccessError):
             self.env(user=operator.id)['pda.wms.builder.action.definition'].create({
                 'name': 'Forbidden',
-                'model_id': self.env['ir.model']._get('res.partner').id,
-                'method_name': 'name_search',
+                'model_id': self.env['ir.model']._get('res.users').id,
+                'method_name': 'get_company_currency_id',
             })
 
     def test_script_review_revision_reset_and_immutable_audit(self):
@@ -74,6 +84,11 @@ class TestPdaActionAndScriptMetadata(TransactionCase):
         self.assertIn('script_revision', audit.mapped('event_type'))
         with self.assertRaises(AccessError):
             audit.write({'safe_message': 'altered'})
+        with self.assertRaises(AccessError):
+            self.env(user=self.operator.id)['pda.wms.builder.script.asset'].create({
+                'name': 'Operator script', 'script_type': 'library',
+                'purpose': 'transformation', 'code': 'return input;',
+            })
 
     def test_action_reference_indexes_are_replaced_from_validator_result(self):
         env = self.env(user=self.admin.id)

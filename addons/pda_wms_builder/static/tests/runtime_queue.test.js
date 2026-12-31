@@ -5,6 +5,7 @@ import { RuntimeEventQueue } from "../src/js/event_queue";
 import { registerRuntimeComponent, resolveRuntimeComponent, runtimeComponentRegistry } from "../src/js/component_registry";
 import { PdaBuilderRuntime } from "../src/js/runtime";
 import "../src/js/runtime_components";
+import "../src/js/runtime_orm_action";
 
 function deferred() {
     let resolve;
@@ -142,6 +143,65 @@ test("a published Application response resolves and renders its configured OWL p
     await animationFrame();
     expect(document.querySelector('[data-pda-node="scan_message"]')?.textContent).toBe("SKU-001");
     expect(document.querySelector(".o_pda_builder_status_area").textContent).toMatch(/SKU-001/);
+});
+
+test("one registered ORM handler resolves bindings and applies a published Action result", async () => {
+    const action = {
+        type: "orm", key: "orm_partner_lookup", version: "3",
+        args: [{ $bind: "state.query" }],
+        kwargs: { limit: { $event: "limit" } },
+        record_ids: [], assign: { matches: "result" },
+    };
+    const descriptors = ["PageHeader", "ActionButton"].map((key) => ({
+        key, version: "1.0", registry_key: `beesmart_pda_builder.${key}`,
+        descriptor: { props: { properties: {} } },
+    }));
+    const publishedResponse = {
+        application: { key: "app_cc04", title: "CC-04", version: 7 },
+        start_page_key: "lookup",
+        page: {
+            page: {
+                key: "lookup", title: { en_US: "Lookup" }, template: "form",
+                regions: {
+                    header: [{ id: "header", type: "PageHeader", componentVersion: "1.0",
+                        props: { title: "Lookup" }, bindings: {}, events: {} }],
+                    content: [],
+                    actionBar: [{ id: "lookup_button", type: "ActionButton", componentVersion: "1.0",
+                        props: { label: "Lookup" }, bindings: {}, events: { click: { calls: [action] } } }],
+                },
+            },
+            variables: { initial: { state: { query: "boots" } } },
+            events: {}, navigation: {},
+            references: { components: ["PageHeader", "ActionButton"], plugins: [],
+                actions: ["orm_partner_lookup"], scripts: [] },
+        },
+        component_descriptors: descriptors,
+        plugin_descriptors: [],
+    };
+    const calls = [];
+    const env = { services: {
+        orm: { call: async (...args) => {
+            calls.push(args);
+            if (args[1] === "get_published_page") return publishedResponse;
+            return { ok: true, result: { matches: [{ id: 42, name: "Boots" }] } };
+        } },
+        action: { doAction: async () => {} },
+        user: { context: { lang: "en_US" } },
+    } };
+    const runtime = await mountWithCleanup(PdaBuilderRuntime, {
+        props: { action: { params: { application_key: "app_cc04", page_key: "lookup" } } },
+        env, noMainContainer: true, translateFn: (value) => value,
+    });
+    await animationFrame();
+    await runtime.dispatch(publishedResponse.page.page.regions.actionBar[0], "click", { limit: 5 });
+    expect(calls[1].slice(0, 2)).toEqual([
+        "pda.wms.builder.runtime.service", "execute_orm_action",
+    ]);
+    expect(calls[1][2].slice(0, 8)).toEqual([
+        "app_cc04", "lookup", 7, "orm_partner_lookup", "3", [], ["boots"], { limit: 5 },
+    ]);
+    expect(typeof calls[1][2][8]).toBe("string");
+    expect(runtime.variables.state.matches).toEqual({ matches: [{ id: 42, name: "Boots" }] });
 });
 
 test("event queue serializes asynchronous work and retains FIFO order", async () => {
