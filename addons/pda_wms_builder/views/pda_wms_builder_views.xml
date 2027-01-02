@@ -106,8 +106,8 @@
                             <field name="stable_key" readonly="1"/>
                             <field name="active"/>
                             <field name="trusted_method_id" options="{'no_create': True}"/>
-                            <field name="model_id" readonly="1"/>
-                            <field name="method_name" readonly="1"/>
+                            <field name="model_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="method_name"/>
                             <field name="invocation_style" readonly="1"/>
                             <field name="contract_revision" readonly="1"/>
                         </group>
@@ -118,7 +118,12 @@
                     </group>
                     <notebook>
                         <page string="Call Contract">
-                            <group><field name="args_schema"/><field name="kwargs_schema"/><field name="record_ids_schema"/><field name="result_schema"/></group>
+                            <group>
+                                <field name="args_schema" widget="pda_json_editor"/>
+                                <field name="kwargs_schema" widget="pda_json_editor"/>
+                                <field name="record_ids_schema" widget="pda_json_editor"/>
+                                <field name="result_schema" widget="pda_json_editor"/>
+                            </group>
                         </page>
                         <page string="Configuration References">
                             <field name="reference_index_ids" readonly="1">
@@ -153,7 +158,8 @@
                         <field name="name"/><field name="active"/>
                         <field name="model_id"/><field name="method_name"/>
                         <field name="invocation_style"/><field name="access_mode"/>
-                        <field name="implementation_module" readonly="1"/>
+                        <!-- 来源由 create() 从真实 Python Method 自动登记，管理员不输入代码位置。 -->
+                        <field name="implementation_module" readonly="1" invisible="1"/>
                         <field name="transactional_only"/><field name="test_safe"/>
                         <field name="rationale"/>
                     </group>
@@ -256,12 +262,26 @@
     <record id="action_pda_builder_audit" model="ir.actions.act_window">
         <field name="name">Audit Events</field><field name="res_model">pda.wms.builder.audit.event</field><field name="view_mode">list</field>
     </record>
+    <record id="action_pda_builder_workspace" model="ir.actions.client">
+        <field name="name">PDA Builder Workspace</field>
+        <field name="tag">pda_wms_builder.builder</field>
+    </record>
 
-    <menuitem id="menu_pda_builder_root" name="PDA Builder" sequence="65" groups="group_pda_builder_admin" web_icon="pda_wms_builder,static/description/icon.png"/>
-    <menuitem id="menu_pda_builder_applications" name="Applications" parent="menu_pda_builder_root" action="action_pda_builder_applications" sequence="10" groups="group_pda_builder_admin"/>
+    <menuitem id="menu_pda_builder_root" name="PDA Builder" sequence="65" groups="group_pda_builder_admin" action="action_pda_builder_workspace" web_icon="pda_wms_builder,static/description/icon.png"/>
+    <menuitem id="menu_pda_builder_applications" name="Workspace" parent="menu_pda_builder_root" action="action_pda_builder_workspace" sequence="1" groups="group_pda_builder_admin"/>
     <menuitem id="menu_pda_builder_actions" name="ORM Actions" parent="menu_pda_builder_root" action="action_pda_builder_actions" sequence="20" groups="group_pda_builder_admin"/>
     <menuitem id="menu_pda_builder_trusted_methods" name="Trusted Business Methods" parent="menu_pda_builder_root" action="action_pda_builder_trusted_methods" sequence="25" groups="group_pda_builder_admin"/>
     <menuitem id="menu_pda_builder_scripts" name="Script Assets" parent="menu_pda_builder_root" action="action_pda_builder_scripts" sequence="30" groups="group_pda_builder_admin"/>
     <menuitem id="menu_pda_builder_references" name="Configuration References" parent="menu_pda_builder_root" action="action_pda_builder_references" sequence="40" groups="group_pda_builder_admin"/>
     <menuitem id="menu_pda_builder_audit" name="Audit Events" parent="menu_pda_builder_root" action="action_pda_builder_audit" sequence="50" groups="group_pda_builder_admin"/>
+
+    <!-- 显式刷新已有根菜单与首项，确保应用启动器首先进入 Builder 工作台。 -->
+    <record id="menu_pda_builder_root" model="ir.ui.menu">
+        <field name="action" ref="action_pda_builder_workspace"/>
+    </record>
+    <record id="menu_pda_builder_applications" model="ir.ui.menu">
+        <field name="name">Workspace</field>
+        <field name="sequence">1</field>
+        <field name="action" ref="action_pda_builder_workspace"/>
+    </record>
 </odoo>

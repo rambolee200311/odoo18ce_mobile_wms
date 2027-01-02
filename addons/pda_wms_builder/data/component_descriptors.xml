@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!--
+        Older releases stored these addon-owned descriptors as noupdate data.
+        Clear that stale flag via ORM first so the descriptor contract consumed
+        by Validator, Resolver and Builder stays in sync with this source file.
+    -->
+    <function model="ir.model.data" name="write">
+        <function model="ir.model.data" name="search">
+            <value eval="[('module', '=', 'pda_wms_builder'), ('name', 'like', 'component_descriptor_%')]"/>
+        </function>
+        <value eval="{'noupdate': False}"/>
+    </function>
     <!-- 组件说明同时供 Validator、OWL Resolver 和后续 Designer 使用。 -->
     <record id="component_descriptor_page_header" model="pda.wms.builder.component.descriptor">
         <field name="key">PageHeader</field><field name="version">1.0</field>

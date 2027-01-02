@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pda_wms_builder.Builder">
+        <main class="o_pda_builder_workbench" t-on-click="onRootClick" t-on-input="onRootInput" t-on-change="onRootChange"
+              t-on-dragstart="onDragStart" t-on-dragover="onDragOver" t-on-drop="onRootDrop">
+            <div class="o_pda_builder_shell">
+                <aside class="o_pda_builder_sidebar">
+                    <div class="o_pda_builder_brand"><span class="o_pda_builder_brand_mark">B</span><span><b>BeeSmart</b><small>PDA Builder</small></span></div>
+                    <nav aria-label="Builder navigation">
+                        <button t-att-class="'o_pda_builder_nav ' + (state.screen === 'workspace' ? 'is_active' : '')" data-action="workspace"><span class="o_pda_builder_nav_icon">▦</span>Workspace</button>
+                        <button t-att-class="'o_pda_builder_nav ' + (state.screen === 'application' ? 'is_active' : '')" data-action="workspace"><span class="o_pda_builder_nav_icon">◈</span>Applications</button>
+                        <div class="o_pda_builder_nav_label">PUBLIC RESOURCES</div>
+                        <button class="o_pda_builder_nav" data-action="resource-components"><span class="o_pda_builder_nav_icon">▧</span>Components</button>
+                        <button class="o_pda_builder_nav" data-action="resource-plugins"><span class="o_pda_builder_nav_icon">⌘</span>Plugins</button>
+                        <button class="o_pda_builder_nav" data-action="resource-actions"><span class="o_pda_builder_nav_icon">ϟ</span>ORM Actions</button>
+                        <button class="o_pda_builder_nav" data-action="resource-scripts"><span class="o_pda_builder_nav_icon">{ }</span>JS Libraries</button>
+                    </nav>
+                    <div class="o_pda_builder_sidebar_bottom"><span class="o_pda_builder_avatar">A</span><span>Builder Administrator</span></div>
+                </aside>
+
+                <section class="o_pda_builder_main">
+                    <header class="o_pda_builder_topbar">
+                        <div class="o_pda_builder_breadcrumb">
+                            <button t-if="state.screen !== 'workspace'" data-action="workspace" class="o_pda_builder_link">Workspace</button>
+                            <span t-if="state.screen !== 'workspace'">/</span>
+                            <strong t-if="state.screen === 'workspace'">Workspace</strong>
+                            <strong t-elif="state.screen === 'application'" t-esc="appTitle"/>
+                            <t t-elif="state.screen === 'page'"><span t-esc="appTitle"/> / <strong t-esc="currentPageTitle"/></t>
+                            <strong t-else="">UI Preview</strong>
+                        </div>
+                        <div class="o_pda_builder_topbar_right"><span class="o_pda_builder_env_badge">Builder</span><span class="o_pda_builder_avatar">A</span></div>
+                    </header>
+
+                    <div t-if="state.status" t-att-class="'o_pda_builder_notice is_' + state.statusType" role="status">
+                        <span t-esc="state.status"/><button aria-label="Dismiss" data-action="dismiss-status">×</button>
+                    </div>
+
+                    <t t-if="state.loading"><div class="o_pda_builder_loading">Loading Builder workspace…</div></t>
+
+                    <section t-elif="state.screen === 'workspace'" class="o_pda_builder_content">
+                        <div class="o_pda_builder_page_heading">
+                            <div><span class="o_pda_builder_eyebrow">BUILDER WORKSPACE</span><h1>Your PDA applications</h1><p>Create, adapt and publish mobile workflows for each warehouse owner.</p></div>
+                            <button class="o_pda_builder_button is_primary" data-action="create-application">＋ Create Application</button>
+                        </div>
+                        <div class="o_pda_builder_welcome">
+                            <div><span class="o_pda_builder_eyebrow">START WITH A PRACTICAL WORKFLOW</span><h2>Build for the warehouse floor.</h2><p>Create a new Application or reuse a mature setup as a starting point.</p></div>
+                            <button class="o_pda_builder_button is_dark" data-action="create-application">＋ New application</button>
+                        </div>
+                        <div class="o_pda_builder_section_toolbar">
+                            <div><h2>Applications</h2><span><t t-esc="state.applications.length"/> configured</span></div>
+                            <div class="o_pda_builder_toolbar_controls">
+                                <label>Sort by <select data-sort="applications"><option value="recent">Recently modified</option><option value="name">Name</option><option value="status">Status</option></select></label>
+                                <input class="o_pda_builder_search" type="search" placeholder="Search Applications" aria-label="Search Applications" t-model="state.applicationSearch"/>
+                            </div>
+                        </div>
+                        <div t-if="!state.applications.length" class="o_pda_builder_empty_state"><h3>No Applications yet</h3><p>Create a blank Application or start with a reusable workflow template.</p><button class="o_pda_builder_button is_primary" data-action="create-application">Create Application</button></div>
+                        <div t-else="" class="o_pda_builder_application_grid">
+                            <t t-foreach="state.applications" t-as="application" t-key="application.id">
+                                <article class="o_pda_builder_application_card" t-if="!state.applicationSearch || application.name.toLowerCase().includes(state.applicationSearch.toLowerCase()) || appOwnerLabel(application).toLowerCase().includes(state.applicationSearch.toLowerCase())">
+                                    <div class="o_pda_builder_card_top"><div class="o_pda_builder_app_icon">◈</div><span class="o_pda_builder_badge is_draft" t-if="!application.published_version_id">Draft</span></div>
+                                    <h3 t-esc="application.name"/><p class="o_pda_builder_card_owner" t-esc="appOwnerLabel(application)"/>
+                                    <div class="o_pda_builder_card_footer"><div><span t-att-class="'o_pda_builder_badge ' + (isPublished(application) ? 'is_published' : 'is_draft')"><t t-esc="isPublished(application) ? 'Published' : 'Draft'"/></span><small t-if="application.published_version_id" t-esc="application.published_version_id[1]"/></div><span class="o_pda_builder_modified" t-esc="displayDate(application.write_date)"/></div>
+                                    <div class="o_pda_builder_card_actions"><button class="o_pda_builder_button is_primary" t-att-data-id="application.id" data-action="open-application">Open Designer →</button><button class="o_pda_builder_button is_light" t-att-data-id="application.id" data-action="copy-application">Copy</button><button class="o_pda_builder_icon_button" t-att-data-id="application.id" data-action="deactivate-application" title="Deactivate Application">⋯</button></div>
+                                </article>
+                            </t>
+                        </div>
+                        <div class="o_pda_builder_section_toolbar o_pda_builder_resource_heading"><div><h2>Public resources</h2><span>Shared building blocks managed by the Builder Administrator</span></div></div>
+                        <div class="o_pda_builder_resource_grid">
+                            <button class="o_pda_builder_resource_card" data-action="resource-components"><b>▧</b><span><strong>Components</strong><small><t t-esc="state.descriptors.length"/> registered descriptors</small></span><i>→</i></button>
+                            <button class="o_pda_builder_resource_card" data-action="resource-plugins"><b>⌘</b><span><strong>Plugins</strong><small><t t-esc="state.plugins.length"/> registered extensions</small></span><i>→</i></button>
+                            <button class="o_pda_builder_resource_card" data-action="resource-actions"><b>ϟ</b><span><strong>ORM Actions</strong><small><t t-esc="state.actions.length"/> configured Actions</small></span><i>→</i></button>
+                            <button class="o_pda_builder_resource_card" data-action="resource-scripts"><b>{ }</b><span><strong>JS Libraries</strong><small><t t-esc="state.scripts.length"/> script assets</small></span><i>→</i></button>
+                        </div>
+                    </section>
+
+                    <section t-elif="state.screen === 'application'" class="o_pda_builder_content o_pda_builder_application_screen">
+                        <div class="o_pda_builder_statusline"><span class="o_pda_builder_status_dot"/> Application configuration <span>Draft edits are separate from the published version.</span><span t-if="state.dirty" class="o_pda_builder_unsaved">Unsaved changes</span></div>
+                        <div class="o_pda_builder_app_header">
+                            <div class="o_pda_builder_app_heading"><div class="o_pda_builder_app_icon is_large">◈</div><div><input class="o_pda_builder_title_input" t-att-value="appTitle" data-app-field="name" aria-label="Application name"/><div class="o_pda_builder_app_meta"><span t-esc="state.app?.company_id?.[1] || 'Current company'"/><span>·</span><span t-esc="state.app?.owner_partner_id?.[1] || 'No owner selected'"/><span>·</span><span>Draft r<t t-esc="state.draftRevision"/></span><span t-if="state.publishedVersion">· Published <t t-esc="state.publishedVersion"/></span></div></div></div>
+                            <div class="o_pda_builder_app_actions"><button class="o_pda_builder_button is_light" data-action="save-application-meta">Save settings</button><button class="o_pda_builder_button is_light" data-action="validate">Validate</button><button class="o_pda_builder_button is_light" data-action="preview">Preview</button><button class="o_pda_builder_button is_primary" data-action="publish">Publish</button></div>
+                        </div>
+                        <div class="o_pda_builder_application_columns">
+                            <aside class="o_pda_builder_panel o_pda_builder_menu_panel">
+                                <div class="o_pda_builder_panel_header"><div><h2>Menu tree</h2><small>Organize PDA entry points</small></div><button class="o_pda_builder_icon_button" data-action="add-menu" t-att-data-page-key="state.selectedPageKey" title="Add menu">＋</button></div>
+                                <div class="o_pda_builder_menu_list">
+                                    <t t-foreach="state.definition.menus.slice().sort((a,b) => a.sequence - b.sequence)" t-as="menu" t-key="menu.key">
+                                        <div t-att-class="'o_pda_builder_menu_row ' + (state.selectedMenuKey === menu.key ? 'is_selected' : '') + (menu.parentKey ? ' is_nested' : '')">
+                                            <button t-att-data-id="menu.key" data-action="select-menu" t-att-class="'o_pda_builder_menu_title ' + (state.selectedMenuKey === menu.key ? 'is_selected' : '')"><span class="o_pda_builder_menu_glyph">▰</span><span t-esc="menuTitle(menu)"/></button>
+                                            <button class="o_pda_builder_icon_button is_tiny" t-att-data-id="menu.key" data-action="move-menu-up" title="Move up">↑</button><button class="o_pda_builder_icon_button is_tiny" t-att-data-id="menu.key" data-action="move-menu-down" title="Move down">↓</button><button class="o_pda_builder_icon_button is_tiny" t-att-data-id="menu.key" data-action="delete-menu" title="Remove menu">×</button>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div class="o_pda_builder_panel_footer"><small>Menu visibility is not an access rule.</small></div>
+                            </aside>
+                            <section class="o_pda_builder_panel o_pda_builder_page_panel">
+                                <div class="o_pda_builder_panel_header"><div><h2>Pages</h2><small><t t-esc="state.definition.pages.length"/> pages in this Application</small></div><button class="o_pda_builder_button is_small is_primary" data-action="add-page">＋ New page</button></div>
+                                <div class="o_pda_builder_page_rows">
+                                    <t t-foreach="state.definition.pages" t-as="page" t-key="page.page.key">
+                                        <article t-att-class="'o_pda_builder_page_row ' + (state.selectedPageKey === page.page.key ? 'is_selected' : '')">
+                                            <button class="o_pda_builder_page_open" t-att-data-page-key="page.page.key" data-action="open-page"><span class="o_pda_builder_page_glyph">▣</span><span><strong t-esc="pageTitle(page)"/><small><t t-esc="page.page.template"/> page · <t t-esc="menuItemsForPage(page.page.key).length"/> menu reference(s)</small></span><i>→</i></button>
+                                            <div class="o_pda_builder_page_actions"><button t-att-data-page-key="page.page.key" data-action="add-menu">＋ Menu</button><button t-att-data-page-key="page.page.key" data-action="move-page-up">↑</button><button t-att-data-page-key="page.page.key" data-action="move-page-down">↓</button><button t-att-data-page-key="page.page.key" data-action="copy-page">Copy</button><button t-att-data-page-key="page.page.key" data-action="delete-page">Remove</button></div>
+                                        </article>
+                                    </t>
+                                </div>
+                                <div class="o_pda_builder_hint">One Page can be referenced by multiple menu items. Removing a menu reference does not create a new access rule.</div>
+                            </section>
+                            <aside class="o_pda_builder_panel o_pda_builder_settings_panel">
+                                <div class="o_pda_builder_panel_header"><div><h2>Application settings</h2><small>Configuration metadata</small></div></div>
+                                <div t-if="selectedMenu" class="o_pda_builder_menu_editor">
+                                    <h3>Selected menu</h3>
+                                    <label class="o_pda_builder_field">Menu label<input t-att-value="menuTitle(selectedMenu)" data-menu-field="title"/></label>
+                                    <label class="o_pda_builder_field">Opens page<select data-menu-field="targetPageKey"><t t-foreach="state.definition.pages" t-as="page" t-key="page.page.key"><option t-att-value="page.page.key" t-att-selected="selectedMenu.targetPageKey === page.page.key" t-esc="pageTitle(page)"/></t></select></label>
+                                    <label class="o_pda_builder_field">Parent menu<select data-menu-field="parentKey"><option value="">Top level</option><t t-foreach="menuParentChoices" t-as="menu" t-key="menu.key"><option t-att-value="menu.key" t-att-selected="selectedMenu.parentKey === menu.key" t-esc="menuTitle(menu)"/></t></select></label>
+                                    <button class="o_pda_builder_button is_light is_full" data-action="add-submenu" t-att-data-page-key="selectedMenu.targetPageKey">＋ Add subitem</button>
+                                </div>
+                                <label class="o_pda_builder_field">Application name<input t-att-value="appTitle" data-app-field="name"/></label>
+                                <label class="o_pda_builder_field">Application owner<select data-app-field="owner_partner_id"><option value="">Not selected</option><t t-foreach="state.partners" t-as="partner" t-key="partner.id"><option t-att-value="partner.id" t-att-selected="state.app.owner_partner_id?.[0] === partner.id" t-esc="partner.name"/></t></select></label>
+                                <label class="o_pda_builder_field">Company<select data-app-field="company_id"><t t-foreach="state.companies" t-as="company" t-key="company.id"><option t-att-value="company.id" t-att-selected="state.app.company_id?.[0] === company.id" t-esc="company.name"/></t></select></label>
+                                <div class="o_pda_builder_setting_block"><span>Runtime access</span><button data-action="manage-app-access">Manage authorized users →</button><small>Application use authorization remains managed by the existing access model.</small></div>
+                                <div class="o_pda_builder_setting_block"><span>Current publish</span><b t-esc="appPublishedLabel"/><small>Publishing creates an immutable configuration snapshot.</small></div>
+                                <div class="o_pda_builder_version_list"><h3>Configuration history</h3><t t-foreach="state.versions" t-as="version" t-key="version.id"><span>Published v<t t-esc="version.version_number"/> · <t t-esc="version.published_at"/></span><button t-att-data-version-id="version.id" data-action="rollback-version">Restore</button></t><small t-if="!state.versions.length">No published snapshots yet.</small></div>
+                                <button class="o_pda_builder_button is_primary is_full" data-action="save-draft">Save Application Draft</button>
+                            </aside>
+                        </div>
+                    </section>
+
+                    <section t-elif="state.screen === 'page'" class="o_pda_builder_page_designer">
+                        <div class="o_pda_builder_designer_bar">
+                            <div class="o_pda_builder_designer_title"><button data-action="application-back" class="o_pda_builder_icon_button" aria-label="Back to Application">←</button><div><strong t-esc="appTitle"/><small> / <t t-esc="currentPageTitle"/></small></div><button class="o_pda_builder_button is_light is_small" data-action="select-page-settings">Page settings</button><span t-att-class="'o_pda_builder_badge ' + (state.dirty ? 'is_draft' : 'is_saved')"><t t-esc="state.dirty ? 'Unsaved changes' : 'Saved'"/></span></div>
+                            <div class="o_pda_builder_designer_tools"><button class="o_pda_builder_icon_button" data-action="undo" title="Undo" t-att-disabled="!state.history.length">↶</button><button class="o_pda_builder_icon_button" data-action="redo" title="Redo" t-att-disabled="!state.redo.length">↷</button><button class="o_pda_builder_button is_light" data-action="open-json">JSON</button><label class="o_pda_builder_button is_light o_pda_builder_file_button">Import<input type="file" accept="application/json,.json" t-on-change="importDefinition"/></label><button class="o_pda_builder_button is_light" data-action="export-definition">Export</button><button class="o_pda_builder_button is_light" data-action="preview">Preview</button><button class="o_pda_builder_button is_primary" data-action="save-page">Save Draft</button></div>
+                        </div>
+                        <div class="o_pda_builder_designer_grid">
+                            <aside class="o_pda_builder_panel o_pda_builder_component_panel">
+                                <div class="o_pda_builder_panel_header"><div><h2>Page elements</h2><small>Components and page structure</small></div></div>
+                                <div class="o_pda_builder_tabbar"><button t-att-class="state.leftTab === 'Components' ? 'is_active' : ''" data-action="left-tab" data-tab="Components">Components</button><button t-att-class="state.leftTab === 'Structure' ? 'is_active' : ''" data-action="left-tab" data-tab="Structure">Structure</button></div>
+                                <div t-if="state.leftTab === 'Components'" class="o_pda_builder_component_catalog">
+                                    <input class="o_pda_builder_search" type="search" placeholder="Search components" aria-label="Search components" t-model="state.componentSearch"/>
+                                    <t t-foreach="descriptorGroups" t-as="group" t-key="group.name">
+                                        <div class="o_pda_builder_group_label" t-esc="group.name"/>
+                                        <t t-foreach="group.items" t-as="descriptor" t-key="descriptor.key + '@' + descriptor.version">
+                                            <div t-if="!state.componentSearch || (descriptor.descriptor.label || descriptor.key).toLowerCase().includes(state.componentSearch.toLowerCase())" class="o_pda_builder_component_item" draggable="true" t-att-data-component-type="descriptor.key" t-att-title="descriptor.descriptor.description || descriptor.descriptor.label">
+                                                <span class="o_pda_builder_component_icon">▧</span><span class="o_pda_builder_component_copy"><strong t-esc="descriptor.descriptor.label || descriptor.key"/><small>v<t t-esc="descriptor.version"/> · <t t-esc="descriptor.descriptor.group || 'Component'"/></small></span><button data-action="add-component" t-att-data-component-type="descriptor.key" title="Add component">＋</button>
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <div t-if="!state.descriptors.length" class="o_pda_builder_empty_note">No registered component descriptors are available.</div>
+                                </div>
+                                <div t-else="" class="o_pda_builder_structure_tree">
+                                    <div class="o_pda_builder_tree_root">▣ <span t-esc="currentPageTitle"/></div>
+                                    <t t-foreach="['header','content','actionBar']" t-as="region" t-key="region">
+                                        <div class="o_pda_builder_tree_region"><span>⌄</span><t t-esc="region === 'header' ? 'Fixed Header' : region === 'content' ? 'Scrollable Content' : 'Fixed Action Bar'"/></div>
+                                        <t t-foreach="currentPage.page.regions[region]" t-as="node" t-key="node.id">
+                                            <button t-att-class="'o_pda_builder_tree_node ' + (state.selectedNodeId === node.id ? 'is_selected' : '')" t-att-data-id="node.id" data-action="select-node"><span>◇</span><span t-esc="node.props?.title || node.props?.label || node.type"/></button>
+                                            <t t-foreach="node.children || []" t-as="child" t-key="child.id"><button t-att-class="'o_pda_builder_tree_node is_nested ' + (state.selectedNodeId === child.id ? 'is_selected' : '')" t-att-data-id="child.id" data-action="select-node"><span>·</span><span t-esc="child.props?.label || child.type"/></button></t>
+                                        </t>
+                                    </t>
+                                </div>
+                            </aside>
+
+                            <section class="o_pda_builder_panel o_pda_builder_canvas_panel">
+                                <div class="o_pda_builder_canvas_toolbar"><div><h2>Mobile canvas</h2><small>Flow layout · no free positioning</small></div><select aria-label="Device size"><option>Handheld · 390 × 844</option><option>Compact · 360 × 780</option><option>Tablet · 768 × 1024</option></select></div>
+                                <div class="o_pda_builder_canvas_scroll"><div class="o_pda_builder_phone">
+                                    <div class="o_pda_builder_phone_status"><span>9:41</span><span>● ● ● ▰</span></div>
+                                    <div class="o_pda_builder_phone_header" data-drop-region="header"><span>‹</span><div><strong t-esc="currentPageTitle"/><small t-esc="state.app.company_id?.[1] || 'Warehouse'"/></div><b>● Online</b></div>
+                                    <div class="o_pda_builder_phone_region is_header" data-drop-region="header"><div class="o_pda_builder_drop_label">FIXED HEADER</div>
+                                        <t t-foreach="currentPage.page.regions.header" t-as="node" t-key="node.id"><div t-att-class="'o_pda_builder_canvas_node ' + (node.id === state.selectedNodeId ? 'is_selected' : '')" t-att-data-id="node.id" data-action="select-node"><strong t-esc="node.props?.title || node.type"/><small t-esc="node.props?.subtitle || node.props?.label || node.type"/></div></t>
+                                    </div>
+                                    <div class="o_pda_builder_phone_region is_content" data-drop-region="content"><div class="o_pda_builder_drop_label">SCROLLABLE CONTENT</div>
+                                        <t t-if="!currentPage.page.regions.content.length"><div class="o_pda_builder_drop_hint">Drag a component here or choose + from the library.</div></t>
+                                        <t t-foreach="currentPage.page.regions.content" t-as="node" t-key="node.id"><div t-att-class="'o_pda_builder_canvas_node ' + (node.id === state.selectedNodeId ? 'is_selected' : '')" t-att-data-id="node.id" data-action="select-node"><strong t-esc="node.props?.title || node.props?.label || node.type"/><small t-esc="node.props?.placeholder || node.props?.text || node.type"/></div></t>
+                                    </div>
+                                    <div class="o_pda_builder_phone_region is_action" data-drop-region="actionBar"><div class="o_pda_builder_drop_label">FIXED ACTION BAR</div>
+                                        <t t-if="!currentPage.page.regions.actionBar.length"><div class="o_pda_builder_drop_hint">Drop action components here.</div></t>
+                                        <t t-foreach="currentPage.page.regions.actionBar" t-as="node" t-key="node.id"><div t-att-class="'o_pda_builder_canvas_node is_action_node ' + (node.id === state.selectedNodeId ? 'is_selected' : '')" t-att-data-id="node.id" data-action="select-node"><strong t-esc="node.props?.label || node.type"/><t t-foreach="node.children || []" t-as="child" t-key="child.id"><span t-att-data-id="child.id" data-action="select-node" t-esc="child.props?.label || child.type"/></t></div></t>
+                                    </div>
+                                    <div class="o_pda_builder_phone_bottom"><span>Keyboard</span><b>Scan with camera</b><span>Home</span></div>
+                                </div></div>
+                                <div class="o_pda_builder_canvas_footer"><span><t t-esc="currentPage.page.template"/> template · editable Page Definition</span><span><t t-esc="allNodes().length"/> components</span></div>
+                            </section>
+
+                            <aside class="o_pda_builder_panel o_pda_builder_inspector_panel">
+                                <div class="o_pda_builder_inspector_heading"><div><h2 t-esc="selectedNode?.props?.title || selectedNode?.props?.label || selectedNode?.type || 'Page settings'"/><small t-esc="selectedNode ? selectedNode.type + ' · v' + selectedNode.componentVersion : currentPageTitle"/></div><div class="o_pda_builder_node_tools"><button data-action="move-node-up" title="Move up">↑</button><button data-action="move-node-down" title="Move down">↓</button><button data-action="duplicate-node" title="Duplicate">⧉</button><button data-action="delete-node" title="Delete">×</button></div></div>
+                                <div class="o_pda_builder_tabbar"><button t-att-class="state.inspectorTab === 'Properties' ? 'is_active' : ''" data-action="inspector-tab" data-tab="Properties">Properties</button><button t-att-class="state.inspectorTab === 'Variables' ? 'is_active' : ''" data-action="inspector-tab" data-tab="Variables">Variables</button><button t-att-class="state.inspectorTab === 'Events' ? 'is_active' : ''" data-action="inspector-tab" data-tab="Events">Events</button></div>
+                                <div class="o_pda_builder_inspector_body">
+                                    <div t-if="state.inspectorTab === 'Properties'">
+                                        <div t-if="!selectedNode" class="o_pda_builder_empty_note">Select a component in the canvas or Structure tab.</div>
+                                        <div t-else="">
+                                            <t t-foreach="selectedProperties" t-as="property" t-key="property.name">
+                                                <label class="o_pda_builder_field"><span t-esc="property.name"/><t t-if="property.definition.enum"><select t-att-data-prop-name="property.name" t-on-change="updateProperty"><option t-foreach="property.definition.enum" t-as="choice" t-key="choice" t-att-value="choice" t-att-selected="property.value === choice" t-esc="choice"/></select></t><t t-elif="property.definition.type === 'boolean'"><input type="checkbox" t-att-data-prop-name="property.name" t-att-checked="property.value" t-on-change="updateProperty"/></t><t t-elif="property.definition.type === 'number' || property.definition.type === 'integer'"><input type="number" t-att-value="property.value" t-att-data-prop-name="property.name" t-on-change="updateProperty"/></t><t t-elif="property.definition.type === 'array' || property.definition.type === 'object'"><textarea t-att-value="formatJson(property.value || (property.definition.type === 'array' ? [] : {}))" t-att-data-prop-name="property.name" t-on-change="updateProperty"/></t><t t-else=""><input type="text" t-att-value="property.value" t-att-data-prop-name="property.name" t-on-change="updateProperty"/></t></label>
+                                                <label t-if="property.definition.binding !== false" class="o_pda_builder_binding_field"><span>Data source</span><select t-att-data-binding-prop="property.name"><option value="">Static value</option><t t-foreach="bindingCandidatesFor(property.definition.type)" t-as="candidate" t-key="candidate.path"><option t-att-value="candidate.path" t-att-selected="property.binding === candidate.path" t-esc="candidate.label"/></t></select></label>
+                                            </t>
+                                            <div class="o_pda_builder_metadata_hint">Property controls and defaults come from the registered Component Descriptor.</div>
+                                        </div>
+                                        <label t-if="!selectedNode" class="o_pda_builder_field">Page title<input t-att-value="currentPageTitle" data-page-title="1"/></label>
+                                    </div>
+                                    <div t-elif="state.inspectorTab === 'Variables'">
+                                        <h3>Available bindings</h3><p class="o_pda_builder_muted">Candidates are discovered from component events, outputs and Action metadata.</p>
+                                        <div t-foreach="bindingCandidates" t-as="candidate" t-key="candidate.path" class="o_pda_builder_variable_row"><code t-esc="candidate.path"/><small t-esc="candidate.label.split(' · ').at(-1)"/></div>
+                                        <button class="o_pda_builder_button is_light is_full" data-action="add-page-variable">＋ Add page variable</button>
+                                        <div class="o_pda_builder_metadata_hint">Create an explicit variable only for data that must persist across events or be transformed/reused.</div>
+                                    </div>
+                                    <div t-else="">
+                                        <div t-if="selectedNode" class="o_pda_builder_event_selector"><label>Component event</label><select data-event-selector="1"><t t-foreach="selectedDescriptor?.descriptor?.events || []" t-as="event" t-key="event.name"><option t-att-value="event.name" t-att-selected="state.selectedEvent === event.name" t-esc="event.name"/></t></select></div>
+                                        <div t-if="!selectedNode" class="o_pda_builder_empty_note">Select a component to configure its declared events.</div>
+                                        <div t-else="" class="o_pda_builder_event_editor">
+                                            <div t-if="!currentEventCalls.length" class="o_pda_builder_empty_note">No configured actions for this event.</div>
+                                            <t t-foreach="currentEventCalls" t-as="call" t-key="call_index">
+                                                <article class="o_pda_builder_action_call">
+                                                    <div class="o_pda_builder_action_call_header"><strong t-esc="actionForCall(call)?.name || call.key"/><button t-att-data-call-index="call_index" data-action="remove-event-call" title="Remove Action">×</button></div>
+                                                    <div class="o_pda_builder_action_signature"><code t-esc="(actionForCall(call)?.model || '') + '.' + (actionForCall(call)?.method || '')"/><small>contract v<t t-esc="call.version"/></small></div>
+                                                    <p t-if="actionForCall(call)?.description" t-esc="actionForCall(call).description"/>
+                                                    <div t-foreach="actionArgumentsForCall(call)" t-as="argument" t-key="argument_index" class="o_pda_builder_action_parameter"><label><t t-esc="argument.name"/><small><t t-esc="argument.type"/><t t-if="argument.required"> · required</t></small></label><select t-att-data-call-index="call_index" t-att-data-arg-index="argument_index"><option value="">Select a binding</option><t t-foreach="bindingCandidatesFor(argument.type)" t-as="candidate" t-key="candidate.path"><option t-att-value="candidate.path" t-att-selected="bindingValue(call.args[argument_index]) === candidate.path" t-esc="candidate.label"/></t></select></div>
+                                                    <div t-foreach="Object.entries(actionForCall(call)?.kwargs_schema?.properties || {})" t-as="entry" t-key="entry[0]" class="o_pda_builder_action_parameter"><label><t t-esc="entry[0]"/><small t-esc="entry[1].type || 'value'"/></label><select t-att-data-call-index="call_index" t-att-data-kwarg-name="entry[0]"><option value="">Select a binding</option><t t-foreach="bindingCandidatesFor(entry[1].type)" t-as="candidate" t-key="candidate.path"><option t-att-value="candidate.path" t-att-selected="bindingValue(call.kwargs[entry[0]]) === candidate.path" t-esc="candidate.label"/></t></select></div>
+                                                    <label class="o_pda_builder_field">Result target<input type="text" t-att-value="Object.keys(call.assign || {})[0] || ''" t-att-data-assign-target="call_index" placeholder="state.resultValue"/></label>
+                                                    <div class="o_pda_builder_result_schema"><span>Returns</span><code t-esc="actionForCall(call)?.result_description || formatJson(actionForCall(call)?.result_schema || {})"/></div>
+                                                </article>
+                                            </t>
+                                            <div class="o_pda_builder_action_picker"><label>Registered ORM Action<select data-action-selector="1"><option value="">Choose an Action</option><t t-foreach="state.actions" t-as="action" t-key="action.key"><option t-att-value="action.key" t-att-selected="state.selectedActionKey === action.key" t-esc="action.name + ' · ' + action.model + '.' + action.method"/></t></select></label><button class="o_pda_builder_button is_primary is_full" data-action="add-orm-action">＋ Add ORM Action</button><button class="o_pda_builder_button is_light is_full" data-action="manage-orm-actions">Create / edit ORM Actions</button><div t-if="!state.actions.length" class="o_pda_builder_metadata_hint">No active ORM Actions are registered yet. Create one using the existing Action manager.</div></div>
+                                            <div class="o_pda_builder_action_picker"><label>Reviewed JS Library<select data-script-selector="1"><option value="">Choose a Library</option><t t-foreach="state.scripts" t-as="script" t-key="script.stable_key"><option t-att-value="script.stable_key" t-att-selected="state.selectedScriptKey === script.stable_key" t-esc="script.name + ' · r' + script.revision + ' · ' + script.review_state"/></t></select></label><button class="o_pda_builder_button is_light is_full" data-action="add-script">＋ Add JS Library reference</button><button class="o_pda_builder_button is_light is_full" data-action="manage-script-libraries">Create / edit JS Libraries</button></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="o_pda_builder_inspector_footer"><button class="o_pda_builder_button is_light" data-action="delete-node" t-att-disabled="!selectedNode">Delete</button><button class="o_pda_builder_button is_primary" data-action="save-page">Apply &amp; Save</button></div>
+                            </aside>
+                        </div>
+                    </section>
+
+                    <section t-elif="state.screen === 'preview'" class="o_pda_builder_preview_screen">
+                        <div class="o_pda_builder_preview_banner"><button class="o_pda_builder_button is_dark" data-action="exit-preview">← Back to Designer</button><strong>UI Preview</strong><span>Business actions disabled · no ORM writes</span></div>
+                        <PdaBuilderUIPreview t-props="previewProps"/>
+                    </section>
+                </section>
+            </div>
+
+            <div t-if="state.showCreateForm" class="o_pda_builder_modal_backdrop" t-on-click.self="() => state.showCreateForm = false">
+                <section class="o_pda_builder_modal" role="dialog" aria-modal="true" aria-labelledby="createApplicationTitle">
+                    <header><div><h2 id="createApplicationTitle">Create an Application</h2><p>Start blank or use an editable starting template.</p></div><button data-action="cancel-create" aria-label="Close">×</button></header>
+                    <div class="o_pda_builder_modal_body"><label class="o_pda_builder_field">Application name<input t-model="state.newApplicationName"/></label><label class="o_pda_builder_field">Starting point<select data-new-application-template="1"><option value="blank">Blank Application</option><t t-foreach="activeTemplateNames" t-as="template" t-key="template[0]"><option t-att-value="template[0]" t-esc="template[1] + ' page template'"/></t></select></label><div class="o_pda_builder_hint">A new independent draft will be created and opened in Application Designer.</div></div>
+                    <footer><button class="o_pda_builder_button is_light" data-action="cancel-create">Cancel</button><button class="o_pda_builder_button is_primary" data-action="confirm-create" t-att-disabled="state.busy">Create Application</button></footer>
+                </section>
+            </div>
+
+            <div t-if="state.showPageForm" class="o_pda_builder_modal_backdrop" t-on-click.self="() => state.showPageForm = false">
+                <section class="o_pda_builder_modal" role="dialog" aria-modal="true" aria-labelledby="createPageTitle">
+                    <header><div><h2 id="createPageTitle">New Page</h2><p>Templates create editable Page Definition JSON.</p></div><button data-action="cancel-page" aria-label="Close">×</button></header>
+                    <div class="o_pda_builder_modal_body"><label class="o_pda_builder_field">Page name<input t-model="state.pageName"/></label><label class="o_pda_builder_field">Starting template<select data-page-template="1"><t t-foreach="activeTemplateNames" t-as="template" t-key="template[0]"><option t-att-value="template[0]" t-att-selected="state.pageTemplate === template[0]" t-esc="template[1]"/></t></select></label></div>
+                    <footer><button class="o_pda_builder_button is_light" data-action="cancel-page">Cancel</button><button class="o_pda_builder_button is_primary" data-action="create-page">Create Page</button></footer>
+                </section>
+            </div>
+
+            <div t-if="state.showJsonEditor" class="o_pda_builder_modal_backdrop" t-on-click.self="() => state.showJsonEditor = false">
+                <section class="o_pda_builder_modal is_wide" role="dialog" aria-modal="true" aria-labelledby="jsonEditorTitle">
+                    <header><div><h2 id="jsonEditorTitle">Advanced JSON Editor</h2><p>Edits the same Application Definition used by visual design and Runtime.</p></div><button data-action="close-json" aria-label="Close">×</button></header>
+                    <div class="o_pda_builder_modal_body"><textarea class="o_pda_builder_json_editor" t-model="state.jsonDraft" spellcheck="false"/><pre t-if="state.jsonError" class="o_pda_builder_json_error" t-esc="state.jsonError"/></div>
+                    <footer><button class="o_pda_builder_button is_light" data-action="close-json">Cancel</button><button class="o_pda_builder_button is_primary" data-action="apply-json">Validate &amp; Apply</button></footer>
+                </section>
+            </div>
+        </main>
+    </t>
+
+    <t t-name="pda_wms_builder.BuilderPreview" t-inherit="pda_wms_builder.Runtime" t-inherit-mode="primary">
+        <xpath expr="//button[contains(@class, 'o_pda_builder_back')]" position="attributes"><attribute name="aria-label">Back to Designer</attribute></xpath>
+    </t>
+    <t t-name="pda_wms_builder.JsonContractEditor">
+        <div class="o_pda_json_contract_editor">
+            <CodeEditor value="state.value" mode="'javascript'" readonly="props.readonly"
+                        onChange.bind="onChange" onBlur.bind="onBlur"
+                        sessionId="sessionId" maxLines="28" class="'o_pda_json_contract_code'"/>
+            <small t-if="state.error" class="text-danger d-block mt-1" role="alert" t-esc="state.error"/>
+        </div>
+    </t>
+</templates>

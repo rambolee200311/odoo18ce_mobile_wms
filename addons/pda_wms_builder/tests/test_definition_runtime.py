@@ -25,7 +25,7 @@ class TestPdaDefinitionRuntime(TransactionCase):
                 'regions': {
                     'header': [{
                         'id': 'page_header', 'type': 'PageHeader', 'componentVersion': '1.0',
-                        'props': {'title': {'en_US': 'Home'}}, 'bindings': {}, 'events': {},
+                        'props': {'title': 'Home'}, 'bindings': {}, 'events': {},
                     }],
                     'content': [{
                         'id': 'scanner', 'type': 'ScanInput', 'componentVersion': '1.0',
@@ -79,6 +79,20 @@ class TestPdaDefinitionRuntime(TransactionCase):
         self.assertTrue(result['valid'], result['issues'])
         self.assertIn({'kind': 'component', 'key': 'ScanInput', 'revision': '1.0',
                        'path': '$.pages[0].page.regions.content[0]'}, result['references'])
+
+    def test_scan_input_event_metadata_is_available_to_builder_and_resolver(self):
+        """事件契约必须从受信描述符目录流到 Builder 和 OWL Resolver。"""
+        descriptor = self.manager_env['pda.wms.builder.component.descriptor'].search([
+            ('active', '=', True), ('key', '=', 'ScanInput'), ('version', '=', '1.0'),
+        ], limit=1)
+        event = next((item for item in descriptor.descriptor_json.get('events', [])
+                      if item.get('name') == 'scan'), None)
+        self.assertEqual(event, {'name': 'scan', 'parameters': {'value': 'string', 'parsed': 'object'}})
+        self.assertEqual(descriptor.descriptor_json.get('outputs'), ['scan.value', 'scan.parsed'])
+        resolver_contract = next(item for item in self.manager_env[
+            'pda.wms.builder.runtime.service'].get_component_descriptors()
+            if item['key'] == 'ScanInput' and item['version'] == '1.0')
+        self.assertEqual(resolver_contract['descriptor']['events'], descriptor.descriptor_json['events'])
 
     def test_descriptor_service_contract_matches_registered_owl_components(self):
         descriptors = self.manager_env['pda.wms.builder.runtime.service'].get_component_descriptors()

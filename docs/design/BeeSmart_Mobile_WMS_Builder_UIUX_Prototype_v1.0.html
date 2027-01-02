@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive product UI/UX proposal for BeeSmart Mobile WMS Builder">
+  <title>BeeSmart PDA Builder — UI/UX Prototype v1.0</title>
+  <style>
+    :root {
+      --ink: #162238;
+      --muted: #64748b;
+      --soft: #8793a5;
+      --line: #e3e8ef;
+      --line-strong: #d5dde7;
+      --paper: #fff;
+      --canvas: #f5f7fa;
+      --navy: #121e32;
+      --navy-2: #1b2b43;
+      --navy-3: #253956;
+      --teal: #148b7a;
+      --teal-2: #0d766a;
+      --teal-soft: #e7f5f2;
+      --blue: #3467db;
+      --blue-soft: #edf2ff;
+      --orange: #b56a18;
+      --orange-soft: #fff4e4;
+      --green: #16834b;
+      --green-soft: #e8f7ee;
+      --red: #bb3f4d;
+      --shadow: 0 18px 54px rgba(19, 34, 56, .11);
+      --radius: 14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 340px; background: var(--canvas); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(20,139,122,.32); outline-offset: 2px;
+    }
+    svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 242px minmax(0,1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; display:flex; flex-direction:column; padding: 23px 15px 16px; color:#e9eff8; background:var(--navy); }
+    .brand { display:flex; align-items:center; gap:11px; padding:0 12px 28px; }
+    .brand-mark { width:36px;height:36px;border-radius:9px;display:grid;place-items:center;overflow:hidden;background:#fff;box-shadow:0 7px 18px #06132688; }
+    .brand-mark img { width:100%;height:100%;object-fit:contain; }
+    .brand-name { font-weight:760; font-size:15px; letter-spacing:.01em; line-height:1.1; }
+    .brand-sub { display:block; color:#96a6bb; font-size:10px; font-weight:650; letter-spacing:.12em; margin-top:4px; }
+    .side-label { color:#72849c; font-size:10px; text-transform:uppercase; font-weight:750; letter-spacing:.14em; padding:11px 12px 7px; }
+    .side-nav { display:grid; gap:4px; }
+    .nav-item { width:100%; border:0; border-radius:10px; color:#c6d1df; background:transparent; display:flex; align-items:center; gap:11px; padding:10px 12px; text-align:left; font-size:13px; font-weight:620; transition:.16s ease; }
+    .nav-item svg { color:#91a2b9; width:17px;height:17px; }
+    .nav-item:hover { background:#ffffff0c; color:white; }
+    .nav-item.active { color:#fff; background:#233852; box-shadow:inset 3px 0 #38b39c; }
+    .nav-item.active svg { color:#6dd0bc; }
+    .nav-count { margin-left:auto; color:#99a8bd; font-size:11px; }
+    .side-divider { height:1px; background:#ffffff15; margin:18px 9px; }
+    .resource-nav .nav-item { padding-left:18px; font-size:12px; }
+    .side-spacer { flex:1; }
+    .sidebar-foot { border-top:1px solid #ffffff16; padding:14px 8px 0; display:flex; align-items:center; gap:10px; }
+    .avatar { width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#d5e8e4;color:#13594f;font-weight:750;font-size:12px; }
+    .admin-name { font-size:12px; font-weight:650; }
+    .admin-role { font-size:10px; color:#98a8bc; margin-top:2px; }
+    .main { min-width:0; }
+    .topbar { height:66px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0 36px; background:#fff; border-bottom:1px solid var(--line); }
+    .crumbs { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
+    .crumbs strong { color:var(--ink); font-weight:680; }
+    .crumb-sep { color:#b0bac7; }
+    .top-actions { display:flex; align-items:center; gap:14px; }
+    .top-link { display:flex; align-items:center; gap:7px; color:#516176; border:0; background:none; font-size:12px; font-weight:620; }
+    .top-link svg { width:16px;height:16px; }
+    .top-avatar { width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#edf1f7;color:#3a4a61;font-size:11px;font-weight:750; }
+    .content { max-width:1600px; margin:0 auto; padding:31px 36px 54px; }
+    .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin:0 0 24px; }
+    .eyebrow { color:var(--teal); font-weight:750; text-transform:uppercase; letter-spacing:.12em; font-size:10px; margin:0 0 9px; }
+    h1 { font-size:27px; letter-spacing:-.035em; margin:0; line-height:1.17; }
+    .subtitle { margin:8px 0 0; color:var(--muted); font-size:13px; }
+    .btn { min-height:38px; padding:0 14px; border:1px solid var(--line-strong); border-radius:9px; color:#34435a; background:#fff; font-size:12px; font-weight:670; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:.15s; }
+    .btn:hover { border-color:#aeb9c8; background:#f9fafc; }
+    .btn svg { width:16px;height:16px; }
+    .btn-primary { border-color:var(--teal); color:white; background:var(--teal); box-shadow:0 3px 9px #148b7a22; }
+    .btn-primary:hover { color:white; border-color:var(--teal-2); background:var(--teal-2); }
+    .btn-dark { color:white; border-color:var(--navy); background:var(--navy); }
+    .btn-quiet { border-color:transparent; background:transparent; }
+    .btn-small { min-height:32px; padding:0 10px; font-size:11px; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .icon-btn { width:34px;height:34px;padding:0;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;color:#536279;background:#fff; }
+    .icon-btn:hover { background:#f7f9fb; }
+    .icon-btn svg { width:16px;height:16px; }
+    .surface { background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 9px #1a2b3b06; }
+    .workspace-intro { padding:22px 23px; border-radius:15px; background:linear-gradient(110deg,#f0f8f6,#f5f8fc 62%,#f6f7fb); border:1px solid #dfece9; display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:25px; }
+    .intro-title { font-size:16px; font-weight:720; margin:0; letter-spacing:-.02em; }
+    .intro-copy { margin:5px 0 0; font-size:12px; color:#637486; }
+    .workspace-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 14px; }
+    .section-title { font-size:14px; margin:0; font-weight:730; }
+    .section-meta { color:var(--muted); font-size:11px; margin-left:8px; font-weight:500; }
+    .search { position:relative; width:min(300px,100%); }
+    .search svg { position:absolute; left:11px;top:10px;color:#8896a8;width:16px;height:16px; }
+    .search input { width:100%;height:37px;padding:0 12px 0 36px;border:1px solid var(--line);border-radius:9px;background:white;font-size:12px;color:var(--ink); }
+    .app-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+    .app-card { min-height:204px; padding:17px; position:relative; transition:transform .16s,box-shadow .16s,border-color .16s; }
+    .app-card:hover { transform:translateY(-2px);box-shadow:0 12px 28px #182d4613;border-color:#cbd7e4; }
+    .app-card-top { display:flex;align-items:flex-start;justify-content:space-between;gap:12px; }
+    .app-icon { width:43px;height:43px;border-radius:12px;display:grid;place-items:center;color:#fff;background:#148b7a; }
+    .app-icon.blue { background:#3d68c5; }.app-icon.orange { background:#cc7b26; }
+    .app-icon svg { width:21px;height:21px; }
+    .more-wrap { position:relative; }
+    .card-menu { position:absolute;z-index:4;right:0;top:39px;width:154px;padding:5px;background:white;border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow); }
+    .card-menu button { width:100%;padding:8px 9px;border:0;border-radius:6px;background:white;text-align:left;font-size:11px;color:#3b4c61; }
+    .card-menu button:hover { background:#f3f6f8; }
+    .app-title { margin:15px 0 4px;font-weight:730;font-size:14px;letter-spacing:-.015em; }
+    .app-context { color:#69788c;font-size:11px; }
+    .card-divider { height:1px;background:#edf0f4;margin:15px 0 12px; }
+    .card-foot { display:flex;align-items:center;justify-content:space-between;gap:10px; }
+    .badge { border-radius:20px;padding:5px 8px;display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:690;white-space:nowrap; }
+    .badge:before { content:""; width:6px;height:6px;border-radius:50%;background:currentColor; }
+    .badge-green { color:#167547;background:var(--green-soft); }
+    .badge-amber { color:#9b661a;background:#fff4df; }
+    .badge-gray { color:#667387;background:#edf1f5; }
+    .card-version { color:#8a96a6;font-size:10px; }
+    .card-open { display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--teal);font-size:11px;font-weight:720;padding:0; }
+    .card-open svg { width:14px;height:14px; }
+    .resources-section { margin-top:31px; }
+    .resource-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:13px; }
+    .resource-card { padding:15px;display:flex;align-items:flex-start;gap:12px;text-align:left;transition:.15s; }
+    .resource-card:hover { border-color:#b9d9d2;box-shadow:0 8px 22px #12392e10;transform:translateY(-1px); }
+    .resource-icon { width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf7f5;color:var(--teal); }
+    .resource-icon svg { width:18px;height:18px; }
+    .resource-name { font-size:12px;font-weight:720;margin:1px 0 4px; }
+    .resource-copy { font-size:10px;color:#758399;line-height:1.45; }
+    .subtle-link { border:0;padding:0;background:none;color:#728196;font-size:11px;font-weight:650; }
+    .subtle-link:hover { color:var(--teal); }
+    .statusbar { display:flex;align-items:center;gap:9px;color:#627388;font-size:11px;margin:0 0 19px; }
+    .statusbar .dot { width:7px;height:7px;border-radius:50%;background:#d89536; }
+    .designer-actions { display:flex;align-items:center;gap:7px; }
+    .app-overview { padding:17px 19px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:17px; }
+    .overview-left { display:flex;align-items:center;gap:13px; }
+    .app-title-edit { display:flex;align-items:center;gap:8px; }
+    .app-title-edit h2 { font-size:17px;letter-spacing:-.025em;margin:0;font-weight:740; }
+    .app-details { display:flex;align-items:center;gap:13px;color:#738197;font-size:10px;margin-top:6px; }
+    .app-details span { display:flex;align-items:center;gap:5px; }
+    .app-details svg { width:13px;height:13px; }
+    .version-chip { padding:5px 8px;border-radius:7px;background:#f0f3f7;color:#5d6a7e;font-size:10px;font-weight:660; }
+    .app-workspace { display:grid;grid-template-columns:270px minmax(390px,1fr) 250px;gap:14px;align-items:stretch;min-height:550px; }
+    .panel-head { height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line); }
+    .panel-head h3 { font-size:12px;margin:0;font-weight:740; }
+    .panel-head span { color:#93a0b1;font-size:10px; }
+    .menu-panel,.page-panel,.app-settings { overflow:hidden; }
+    .tree-tools { display:flex;gap:4px; }
+    .tree-tools .icon-btn { width:27px;height:27px;border:0;background:transparent;color:#77859a; }
+    .menu-tree { padding:10px 8px 17px; }
+    .tree-row { min-height:35px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:7px;color:#4d5c70;font-size:11px; }
+    .tree-row.active { color:#0d7869;background:#e8f5f2;font-weight:690; }
+    .tree-row:hover { background:#f4f7f9; }
+    .tree-row svg { width:14px;height:14px;color:#8593a5; }
+    .tree-row.active svg { color:var(--teal); }
+    .tree-row.group { font-weight:700;color:#34435a;margin-top:4px; }
+    .tree-caret { color:#94a0af!important;width:12px!important; }
+    .tree-indent { margin-left:18px; }
+    .tree-ellipsis { margin-left:auto;color:#a2adba!important; }
+    .add-menu-row { margin:8px 7px 0;width:calc(100% - 14px);height:32px;border:1px dashed #cbd5e1;border-radius:7px;background:#fff;color:#617188;font-size:10px;font-weight:650; }
+    .add-menu-row:hover { color:var(--teal);border-color:#8dc6ba;background:#f6fbfa; }
+    .page-list-toolbar { display:flex;align-items:center;justify-content:space-between;padding:14px 16px; }
+    .page-list-toolbar strong { font-size:12px; }
+    .page-list-toolbar span { font-size:10px;color:#8592a4;margin-left:6px; }
+    .page-row { margin:0 12px 8px;padding:12px 11px;border:1px solid #e7ebf0;border-radius:9px;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;transition:.14s; }
+    .page-row:hover { border-color:#b8d8d1;background:#fbfefd; }
+    .page-row.selected { border-color:#92c9bd;background:#f5fbf9;box-shadow:0 0 0 2px #148b7a0d; }
+    .page-icon { width:33px;height:33px;border-radius:8px;display:grid;place-items:center;background:#f0f3f8;color:#607089; }
+    .page-icon svg { width:16px;height:16px; }
+    .page-name { font-size:11px;font-weight:710;margin-bottom:4px; }
+    .page-meta { font-size:9px;color:#8794a5; }
+    .page-status { color:#16834b;font-size:9px;font-weight:670; }
+    .page-row .icon-btn { width:27px;height:27px;border-color:transparent; }
+    .app-settings-body { padding:14px; }
+    .setting-block { margin-bottom:18px; }
+    .setting-label { color:#8090a3;text-transform:uppercase;letter-spacing:.09em;font-size:9px;font-weight:750;margin-bottom:8px; }
+    .setting-value { font-size:11px;color:#33445a;font-weight:620; }
+    .owner-chip { display:inline-flex;align-items:center;gap:7px;padding:6px 8px;background:#f3f5f8;border-radius:7px;color:#47576d;font-size:10px; }
+    .owner-dot { width:19px;height:19px;display:grid;place-items:center;border-radius:6px;background:#dbece8;color:#1d7366;font-weight:740;font-size:9px; }
+    .hint-box { padding:10px;border-radius:8px;background:#f3f7fb;color:#6c7a8d;font-size:10px;line-height:1.5; }
+    .hint-box svg { color:#6284bd;width:14px;height:14px;vertical-align:middle;margin-right:3px; }
+    .designer-shell { height:calc(100vh - 66px); min-height:720px; display:flex;flex-direction:column;overflow:hidden;background:#f2f4f7; }
+    .designer-top { height:58px;flex:0 0 58px;padding:0 20px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px; }
+    .designer-crumb { display:flex;align-items:center;gap:8px;font-size:11px;color:#7a8798;white-space:nowrap; }
+    .designer-crumb strong { color:#25354b; }
+    .designer-toolset { display:flex;align-items:center;gap:6px; }
+    .tool-divider { height:24px;width:1px;background:var(--line);margin:0 5px; }
+    .save-state { display:flex;align-items:center;gap:6px;color:#16834b;font-size:10px;font-weight:650;margin-right:6px; }
+    .save-state svg { width:14px;height:14px; }
+    .page-workbench { flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(390px,1fr) 290px;gap:1px;background:#dce2e9; }
+    .work-panel { min-width:0;min-height:0;background:white;display:flex;flex-direction:column; }
+    .work-panel-head { min-height:47px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line); }
+    .work-panel-head strong { font-size:11px;font-weight:730; }
+    .work-panel-head span { color:#8d99a9;font-size:9px; }
+    .library-tabs { height:38px;display:flex;padding:0 10px;border-bottom:1px solid var(--line);gap:4px; }
+    .library-tabs button { border:0;background:transparent;padding:0 8px;color:#8290a2;font-size:9px;font-weight:680;border-bottom:2px solid transparent; }
+    .library-tabs button.active { color:var(--teal);border-color:var(--teal); }
+    .component-search { padding:10px 10px 7px; }
+    .component-search input { width:100%;height:31px;border:1px solid var(--line);border-radius:7px;padding:0 9px;font-size:10px; }
+    .component-scroller { overflow:auto;padding:0 9px 12px; }
+    .component-category { color:#8693a4;text-transform:uppercase;letter-spacing:.11em;font-size:8px;font-weight:770;padding:9px 4px 6px; }
+    .component-item { display:flex;align-items:center;gap:8px;padding:7px 7px;border:1px solid transparent;border-radius:7px;cursor:grab;user-select:none;transition:.13s; }
+    .component-item:hover { border-color:#dbe6e4;background:#f6fbfa; }
+    .component-item:active { cursor:grabbing; }
+    .component-glyph { width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:#edf6f4;color:#187d70; }
+    .component-glyph svg { width:14px;height:14px; }
+    .component-info { min-width:0;flex:1; }
+    .component-name { font-size:9px;font-weight:670;color:#394960;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .component-description { font-size:8px;color:#8d99a8;margin-top:2px; }
+    .component-add { width:21px;height:21px;border:0;border-radius:5px;background:transparent;color:#8190a2;display:grid;place-items:center;padding:0; }
+    .component-add:hover { color:var(--teal);background:#e7f5f2; }
+    .component-add svg { width:13px;height:13px; }
+    .tree-tabs { display:flex;height:38px;border-bottom:1px solid var(--line);padding:0 10px;gap:12px; }
+    .tree-tabs button { border:0;background:none;color:#8290a2;font-size:9px;font-weight:670;padding:0 2px; }
+    .tree-tabs button.active { color:var(--teal);box-shadow:inset 0 -2px var(--teal); }
+    .structure-tree { overflow:auto;padding:10px 8px; }
+    .structure-row { min-height:29px;padding:0 5px;display:flex;align-items:center;gap:6px;border-radius:6px;color:#59687c;font-size:9px;cursor:pointer; }
+    .structure-row:hover { background:#f5f7f9; }
+    .structure-row.active { background:#eaf5f3;color:#126f64;font-weight:710; }
+    .structure-row svg { width:12px;height:12px;color:#8593a5; }
+    .structure-row.active svg { color:var(--teal); }
+    .structure-indent { padding-left:14px; }
+    .structure-label { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1; }
+    .structure-delete { margin-left:auto;width:20px;height:20px;border:0;background:transparent;color:#9aa4b2;opacity:0;display:grid;place-items:center;padding:0; }
+    .structure-row:hover .structure-delete { opacity:1; }
+    .structure-delete:hover { color:var(--red); }
+    .canvas-panel { background:#eef1f5; }
+    .canvas-toolbar { min-height:47px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:white;border-bottom:1px solid var(--line); }
+    .canvas-toolbar strong { font-size:10px;font-weight:720; }
+    .device-pick { border:1px solid var(--line);border-radius:6px;height:27px;padding:0 7px;color:#65748a;background:white;font-size:9px; }
+    .canvas-wrap { min-height:0;flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:20px 14px 24px; }
+    .phone { width:362px;min-height:645px;max-width:100%;border:7px solid #202c3a;border-radius:34px;background:#f6f8fb;box-shadow:0 13px 28px #18283e24;display:flex;flex-direction:column;overflow:hidden;position:relative;transition:width .2s; }
+    .phone.drag-target { outline:3px dashed #50ad9c;outline-offset:4px; }
+    .phone.previewing { width:390px;border-width:5px; }
+    .phone-status { height:24px;flex:0 0 24px;padding:5px 13px 0;background:#fff;color:#66758a;font-size:8px;display:flex;justify-content:space-between; }
+    .phone-header { min-height:58px;padding:9px 12px;display:flex;align-items:center;gap:9px;background:var(--navy);color:#fff; }
+    .phone-header.selected { outline:2px solid #37aa97;outline-offset:-3px;cursor:pointer; }
+    .phone-back { width:28px;height:28px;border-radius:8px;background:#ffffff16;display:grid;place-items:center; }
+    .phone-back svg { width:15px;height:15px; }
+    .phone-page-title { font-size:12px;font-weight:730;line-height:1.15; }
+    .phone-page-subtitle { font-size:8px;color:#bdc9d8;margin-top:3px; }
+    .online-pill { margin-left:auto;border-radius:18px;padding:5px 7px;background:#146346;color:#a7f2c4;font-size:7px;font-weight:730; }
+    .phone-scroll { flex:1;min-height:420px;overflow:auto;padding:12px;background:#f0f3f7; }
+    .phone-component { position:relative;margin-bottom:9px;padding:10px 11px;border:1px solid #e0e6ec;border-radius:9px;background:#fff;box-shadow:0 1px 2px #172a3e08;cursor:pointer;transition:.12s; }
+    .phone-component:hover { border-color:#96c9bf; }
+    .phone-component.selected { border:1.5px solid var(--teal);box-shadow:0 0 0 3px #148b7a17; }
+    .phone-component-title { font-size:9px;color:#617186;margin-bottom:6px;font-weight:650; }
+    .phone-scan-input { height:36px;border:1px solid #cbd5df;border-radius:7px;display:flex;align-items:center;gap:7px;padding:0 9px;color:#657388;font-size:9px;background:#fff; }
+    .phone-scan-input svg { color:var(--teal);width:15px;height:15px; }
+    .phone-product { display:flex;align-items:center;gap:9px; }
+    .product-thumb { width:35px;height:35px;border-radius:7px;background:#edf2fb;color:#5473ad;display:grid;place-items:center; }
+    .product-thumb svg { width:17px;height:17px; }
+    .product-name { color:#2e4057;font-size:9px;font-weight:700; }
+    .product-code { color:#8491a1;font-size:8px;margin-top:3px; }
+    .phone-qty { margin-left:auto;text-align:right;font-size:9px;font-weight:720;color:#25364c; }
+    .phone-qty small { display:block;color:#8a97a8;font-size:7px;font-weight:500;margin-top:2px; }
+    .phone-status-msg { border:0;background:#e7f6ec;color:#1a7650;font-size:8px;font-weight:650; }
+    .phone-line { display:flex;justify-content:space-between;gap:9px;font-size:8px;color:#5b6b80;padding:5px 0;border-bottom:1px solid #edf0f3; }
+    .phone-line:last-child { border:0; }
+    .phone-drop { min-height:32px;margin:5px 0;border:1px dashed transparent;border-radius:8px;transition:.13s; }
+    .phone-drop.drag-over { min-height:50px;border-color:#56aa9b;background:#e8f5f2; }
+    .phone-drop-hint { color:#9ca8b7;text-align:center;font-size:8px;padding:11px 0 4px; }
+    .phone-footer { flex:0 0 auto;display:flex;gap:8px;padding:10px 11px;background:#fff;border-top:1px solid #e2e7ed; }
+    .phone-action { flex:1;height:39px;border:0;border-radius:8px;background:var(--teal);color:white;font-size:9px;font-weight:730;display:flex;justify-content:center;align-items:center;gap:5px; }
+    .phone-action.secondary { border:1px solid #cfd9e4;background:white;color:#34455c; }
+    .phone-action svg { width:14px;height:14px; }
+    .inspector { overflow:hidden; }
+    .inspector-heading { min-height:47px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line); }
+    .selected-info { display:flex;align-items:center;gap:8px;min-width:0; }
+    .selected-info .component-glyph { width:25px;height:25px; }
+    .selected-title { font-size:10px;font-weight:710;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .selected-type { font-size:8px;color:#8a97a7;margin-top:2px; }
+    .inspector-tabs { display:flex;height:39px;align-items:stretch;padding:0 10px;border-bottom:1px solid var(--line);gap:10px; }
+    .inspector-tabs button { border:0;background:transparent;color:#8190a2;font-size:9px;font-weight:670;padding:0 3px;border-bottom:2px solid transparent; }
+    .inspector-tabs button.active { border-color:var(--teal);color:var(--teal); }
+    .inspector-body { overflow:auto;padding:13px; }
+    .field { display:block;margin-bottom:13px; }
+    .field label { display:flex;justify-content:space-between;gap:8px;color:#637287;font-size:9px;font-weight:680;margin-bottom:6px; }
+    .field label small { font-weight:500;color:#9aa5b3; }
+    .field input,.field select,.field textarea { width:100%;min-height:31px;border:1px solid #dfe5ec;border-radius:6px;padding:6px 8px;background:#fff;color:#304158;font-size:9px; }
+    .field textarea { min-height:56px;resize:vertical; }
+    .field-hint { color:#8c99a8;font-size:8px;line-height:1.5;margin-top:5px; }
+    .toggle-row { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eff2f5;color:#5e6d81;font-size:9px; }
+    .switch { width:29px;height:17px;border-radius:20px;background:#c7d0db;padding:2px;display:flex;justify-content:flex-start; }
+    .switch:after { content:"";width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002; }
+    .switch.on { background:var(--teal);justify-content:flex-end; }
+    .binding-chip { display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:6px;background:#eef3fc;color:#49669e;font-size:8px;font-weight:660; }
+    .binding-chip svg { width:11px;height:11px; }
+    .variable-row { display:flex;align-items:center;justify-content:space-between;padding:8px;border:1px solid #e8edf2;border-radius:7px;margin-bottom:6px; }
+    .variable-name { font:9px ui-monospace,SFMono-Regular,Menlo,monospace;color:#365688; }
+    .variable-type { color:#8996a8;font-size:8px; }
+    .event-card { padding:9px;border:1px solid #e4e9ef;border-radius:8px;margin-bottom:8px; }
+    .event-card-head { display:flex;align-items:center;justify-content:space-between;margin-bottom:7px; }
+    .event-name { display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:#42536b; }
+    .event-name svg { width:12px;height:12px;color:var(--teal); }
+    .event-kind { color:#74839a;font-size:8px; }
+    .event-step { display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:6px;background:#f4f7fa;color:#52637a;font-size:8px;margin-top:5px; }
+    .event-step svg { width:12px;height:12px; }
+    .event-step .step-tag { margin-left:auto;color:#8491a2;font-size:7px; }
+    .inspector-foot { padding:10px 12px;border-top:1px solid var(--line);margin-top:auto;display:flex;gap:7px; }
+    .inspector-foot .btn { flex:1;min-height:31px;font-size:9px; }
+    .preview-banner { display:flex;align-items:center;justify-content:center;gap:7px;height:28px;background:#fff5df;color:#95621e;border-bottom:1px solid #f0dfbd;font-size:9px;font-weight:700; }
+    .preview-banner svg { width:13px;height:13px; }
+    .toast { position:fixed;z-index:80;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:11px 15px;background:#17263c;color:#fff;border-radius:9px;box-shadow:var(--shadow);font-size:11px;font-weight:620;transition:.24s; }
+    .toast.visible { opacity:1;transform:translate(-50%,0); }
+    .toast svg { color:#61d4aa;width:15px;height:15px; }
+    .overlay { position:fixed;inset:0;z-index:100;background:#0c1727a8;display:grid;place-items:center;padding:18px; }
+    .modal { width:min(590px,100%);background:#fff;border-radius:16px;box-shadow:0 26px 80px #07122455;overflow:hidden; }
+    .modal-head { padding:19px 21px 15px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line); }
+    .modal-head h2 { font-size:17px;margin:0;letter-spacing:-.025em; }
+    .modal-head p { color:#748196;font-size:11px;margin:5px 0 0; }
+    .modal-body { padding:18px 21px 21px; }
+    .choice-list { display:grid;gap:9px; }
+    .choice { display:grid;grid-template-columns:38px 1fr 18px;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;transition:.14s; }
+    .choice:hover { border-color:#99cbc0;background:#f8fcfb; }
+    .choice .resource-icon { width:36px;height:36px; }
+    .choice strong { display:block;font-size:11px; }
+    .choice small { display:block;color:#8290a3;font-size:9px;margin-top:3px; }
+    .choice > svg { color:#a0abba;width:15px;height:15px; }
+    .modal-footer { display:flex;justify-content:flex-end;gap:8px;padding:0 21px 18px; }
+    .toast-note { margin:12px 0 0;padding:9px 10px;border-radius:7px;background:#f5f7fa;color:#78869a;font-size:9px;line-height:1.45; }
+    .screen { display:none; }
+    .screen.active { display:block; }
+    .designer-screen.active { display:block; }
+    .empty-state { padding:48px 24px;text-align:center;color:#77869a; }
+    .empty-state strong { display:block;color:#394a61;font-size:13px;margin-bottom:6px; }
+    @media (max-width:1250px) {
+      .page-workbench { grid-template-columns:230px minmax(370px,1fr) 280px; }
+      .content { padding-left:25px;padding-right:25px; }
+      .app-workspace { grid-template-columns:240px minmax(340px,1fr) 220px; }
+    }
+    @media (max-width:1040px) {
+      .app-shell { grid-template-columns:70px minmax(0,1fr); }
+      .sidebar { padding:18px 8px;align-items:center; }
+      .brand { padding:0 0 23px; }
+      .brand-copy,.side-label,.nav-item span,.nav-count,.sidebar-foot .admin-copy,.resource-nav,.side-divider { display:none; }
+      .nav-item { width:46px;height:43px;justify-content:center;padding:0; }
+      .nav-item svg { width:19px;height:19px; }
+      .sidebar-foot { padding:12px 0 0; }
+      .topbar { padding:0 21px; }
+      .content { padding:26px 20px 40px; }
+      .app-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .resource-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .designer-shell { height:auto;min-height:calc(100vh - 66px);overflow:visible; }
+      .page-workbench { min-height:760px;grid-template-columns:215px minmax(390px,1fr) 290px; }
+    }
+    @media (max-width:700px) {
+      .app-shell { display:block; }
+      .sidebar { position:fixed;z-index:40;bottom:0;top:auto;width:100%;height:60px;display:flex;flex-direction:row;justify-content:space-around;padding:5px 9px;background:var(--navy); }
+      .brand,.side-label,.sidebar-foot,.side-spacer,.side-divider,.resource-nav { display:none!important; }
+      .side-nav { display:flex;width:100%;justify-content:space-around; }
+      .nav-item { display:flex;width:64px;height:48px;flex-direction:column;gap:3px;padding:4px 2px;font-size:8px;border-radius:8px; }
+      .nav-item span { display:block; }
+      .nav-item svg { width:17px;height:17px; }
+      .main { padding-bottom:60px; }
+      .topbar { height:54px;padding:0 13px; }
+      .top-link { display:none; }
+      .content { padding:21px 13px 30px; }
+      .page-head { align-items:flex-start;flex-direction:column;gap:14px; }
+      .page-head h1 { font-size:23px; }
+      .workspace-intro { padding:17px;align-items:flex-start;flex-direction:column; }
+      .workspace-toolbar { align-items:flex-start;flex-direction:column; }
+      .search { width:100%; }
+      .app-grid,.resource-grid { grid-template-columns:1fr; }
+      .app-card { min-height:184px; }
+      .app-workspace { display:flex;flex-direction:column;min-height:0; }
+      .menu-panel { max-height:320px; }
+      .page-panel { min-height:350px; }
+      .app-settings { display:none; }
+      .designer-actions .btn:not(.btn-primary) { display:none; }
+      .designer-top { height:auto;min-height:56px;padding:8px 10px;align-items:flex-start; }
+      .designer-crumb { align-self:center;font-size:9px; }
+      .designer-toolset { gap:4px; }
+      .save-state { display:none; }
+      .designer-shell { height:auto;min-height:0;overflow:visible; }
+      .page-workbench { display:flex;flex-direction:column;min-height:0;gap:1px; }
+      .left-panel { min-height:300px;max-height:410px; }
+      .canvas-panel { min-height:720px;order:1; }
+      .canvas-wrap { min-height:660px; }
+      .inspector { min-height:420px;order:2; }
+      .left-panel { order:0; }
+      .phone { width:340px; }
+      .app-overview { grid-template-columns:1fr; }
+      .designer-actions { justify-content:flex-start;flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M8 4h4a2 2 0 1 1 4 0h4v5a2 2 0 1 1 0 4v7h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 1 0-4H5V4h3Z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-11-4 14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.5-7-7-3.5L21 3Z"/><path d="M10 14 21 3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M8 13h8M8 17h8"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16M7 9v6m3-6v6m4-6v6m3-6v6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 13 11 22l-9-9V2h11l9 9-2 2Z"/><circle cx="7" cy="7" r="1.2"/></symbol>
+    <symbol id="i-input" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h6m4-2v4"/></symbol>
+    <symbol id="i-number" viewBox="0 0 24 24"><path d="m8 3-2 18m10-18-2 18M4 9h16M3 15h16"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.4Z"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14h-1"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m5 5h-9a7 7 0 0 0 0 14h1"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 5h6M11 18h2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="8" cy="5" r="1"/><circle cx="16" cy="5" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="19" r="1"/><circle cx="16" cy="19" r="1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Builder navigation">
+      <div class="brand"><div class="brand-mark"><img src="../../addons/pda_wms_builder/static/description/icon.png" alt="BeeSmart PDA Builder icon"></div><div class="brand-copy"><div class="brand-name">BeeSmart</div><span class="brand-sub">PDA BUILDER</span></div></div>
+      <div class="side-label">Build</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-action="screen" data-screen="workspace"><svg><use href="#i-grid"/></svg><span>Workspace</span></button>
+        <button class="nav-item" data-action="screen" data-screen="workspace"><svg><use href="#i-apps"/></svg><span>Applications</span><b class="nav-count">8</b></button>
+      </nav>
+      <div class="side-divider"></div>
+      <div class="side-label">Public resources</div>
+      <nav class="side-nav resource-nav">
+        <button class="nav-item" data-action="resources" data-resource="Components"><svg><use href="#i-box"/></svg><span>Components</span></button>
+        <button class="nav-item" data-action="resources" data-resource="Plugins"><svg><use href="#i-puzzle"/></svg><span>Plugins</span></button>
+        <button class="nav-item" data-action="resources" data-resource="ORM Actions"><svg><use href="#i-bolt"/></svg><span>ORM Actions</span></button>
+        <button class="nav-item" data-action="resources" data-resource="JS Libraries"><svg><use href="#i-code"/></svg><span>JS Libraries</span></button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="sidebar-foot"><div class="avatar">LF</div><div class="admin-copy"><div class="admin-name">Lena Fischer</div><div class="admin-role">PDA Builder Administrator</div></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs" id="crumbs"><strong>Workspace</strong></div>
+        <div class="top-actions"><button class="top-link" data-action="resources" data-resource="Help"><svg><use href="#i-info"/></svg>Help center</button><span class="top-avatar">LF</span></div>
+      </header>
+      <div id="workspaceScreen" class="screen active"></div>
+      <div id="appScreen" class="screen"></div>
+      <div id="pageScreen" class="screen designer-screen"></div>
+    </main>
+  </div>
+  <div id="overlayRoot"></div>
+  <div class="toast" id="toast"><svg><use href="#i-check"/></svg><span></span></div>
+  <script>
+    // This is an interaction-only prototype: local state, no Odoo calls or persistence.
+    const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const app = { name: "Inbound Operations", owner: "Northwind Outdoor Supply", project: "Rotterdam Central", status: "Published", version: "v1.4", page: "Receive" };
+    const pages = ["Receive", "Put-away", "Returns"];
+    const componentCatalog = [
+      {type:"Page Header",cat:"Structure",icon:"page",desc:"Title and navigation"},
+      {type:"Scan Input",cat:"Input",icon:"scan",desc:"Barcode or manual input"},
+      {type:"Text Input",cat:"Input",icon:"input",desc:"Text value"},
+      {type:"Number Input",cat:"Input",icon:"number",desc:"Numeric entry"},
+      {type:"ProductTrackingInput",cat:"WMS",icon:"tag",desc:"Product, LOT / SN, quantity"},
+      {type:"Record Card List",cat:"Display",icon:"list",desc:"Bound record collection"},
+      {type:"Status Message",cat:"Display",icon:"message",desc:"Status and validation feedback"},
+      {type:"Action Bar",cat:"Structure",icon:"box",desc:"Fixed bottom actions"},
+    ];
+    let components = [
+      {id:"header",type:"Page Header",title:"Receive",value:"Central Warehouse"},
+      {id:"scan",type:"Scan Input",title:"Scan a product",value:"Scan product barcode or type code"},
+      {id:"tracking",type:"ProductTrackingInput",title:"Product details",value:"Product / LOT / SN / quantity"},
+      {id:"message",type:"Status Message",title:"All lines processed",value:"Validate when ready."},
+      {id:"records",type:"Record Card List",title:"Received products",value:"3 lines · grouped by product"},
+      {id:"actions",type:"Action Bar",title:"Validate",value:"Save line · Validate"},
+    ];
+    let selectedId = "scan";
+    let inspectorTab = "Properties";
+    let leftPanelTab = "Components";
+    let resourceSelection = { action: "Identify barcode", script: "Barcode normalizer" };
+    let returnDesignerContext = null;
+    let previewMode = false;
+    let dragType = null;
+    let toastTimer;
+    const workspace = document.getElementById("workspaceScreen");
+    const appScreen = document.getElementById("appScreen");
+    const pageScreen = document.getElementById("pageScreen");
+    const overlayRoot = document.getElementById("overlayRoot");
+    const crumbRoot = document.getElementById("crumbs");
+    function toast(message) {
+      const el = document.getElementById("toast"); el.querySelector("span").textContent = message;
+      el.classList.add("visible"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("visible"),2300);
+    }
+    function setScreen(name) {
+      [workspace,appScreen,pageScreen].forEach(x=>x.classList.remove("active"));
+      if(name==="workspace") { workspace.classList.add("active"); crumbRoot.innerHTML="<strong>Workspace</strong>"; renderWorkspace(); }
+      if(name==="application") { appScreen.classList.add("active"); crumbRoot.innerHTML=`<button class="subtle-link" data-action="screen" data-screen="workspace">Workspace</button><span class="crumb-sep">/</span><strong>${app.name}</strong>`; renderApplication(); }
+      if(name==="page") { pageScreen.classList.add("active"); crumbRoot.innerHTML=`<button class="subtle-link" data-action="screen" data-screen="workspace">Workspace</button><span class="crumb-sep">/</span><button class="subtle-link" data-action="screen" data-screen="application">${app.name}</button><span class="crumb-sep">/</span><strong>${app.page}</strong>`; renderPageDesigner(); }
+      document.querySelectorAll(".sidebar .nav-item").forEach(n=>n.classList.toggle("active",name==="workspace" && n.dataset.screen==="workspace" && !n.dataset.resource));
+      window.scrollTo(0,0);
+    }
+    function renderWorkspace() {
+      workspace.innerHTML=`<div class="content">
+        <div class="page-head"><div><p class="eyebrow">Builder workspace</p><h1>Your PDA applications</h1><p class="subtitle">Create, adapt and publish mobile warehouse workflows for each owner.</p></div><button class="btn btn-primary" data-action="create"><svg><use href="#i-plus"/></svg>Create Application</button></div>
+        <section class="workspace-intro"><div><h2 class="intro-title">Build a workflow that fits the warehouse floor.</h2><p class="intro-copy">Start with a blank application, reuse a proven template or copy a mature setup.</p></div><button class="btn btn-dark" data-action="create"><svg><use href="#i-plus"/></svg>New application</button></section>
+        <div class="workspace-toolbar"><div><h2 class="section-title">Recent applications <span class="section-meta">8 total · modified recently</span></h2></div><div style="display:flex;align-items:center;gap:10px"><label style="font-size:10px;color:#748196">Sort by <select class="device-pick"><option>Recently modified</option><option>Name</option><option>Status</option></select></label><div class="search">${icon("search")}<input placeholder="Search applications" aria-label="Search applications"></div></div></div>
+        <div class="app-grid">
+          ${appCard("Inbound Operations","Northwind Outdoor Supply · Rotterdam","Published","v1.4","teal","Modified 12 minutes ago")}
+          ${appCard("Outbound Picking","Alpine Outfitters · Central Warehouse","Draft","Draft","blue","Modified 1 hour ago")}
+          ${appCard("Inventory Count","Contoso Logistics · Amsterdam","Published","v2.1","orange","Modified yesterday")}
+        </div>
+        <section class="resources-section"><div class="workspace-toolbar"><h2 class="section-title">Public resources</h2><button class="subtle-link" data-action="resources" data-resource="Components">View all resources ${icon("arrow")}</button></div>
+          <div class="resource-grid">
+            ${resourceCard("Components","box","Reusable building blocks","42 registered")}${resourceCard("Plugins","puzzle","Validators and event tools","18 registered")}${resourceCard("ORM Actions","bolt","Approved business methods","27 configured")}${resourceCard("JS Libraries","code","Reviewed reusable scripts","6 libraries")}
+          </div>
+        </section>
+      </div>`;
+    }
+    function appCard(name,context,status,version,color,modified) {
+      return `<article class="app-card surface">
+        <div class="app-card-top"><div class="app-icon ${color}">${icon("apps")}</div><div class="more-wrap"><button class="icon-btn" data-action="menu" aria-label="More application actions">${icon("more")}</button><div class="card-menu" hidden><button data-action="copy-app">Copy application</button><button data-action="open-app">Open in Designer</button><button data-action="deactivate">Deactivate…</button></div></div></div>
+        <h3 class="app-title">${name}</h3><div class="app-context">${context}</div><div class="card-divider"></div><div class="card-foot"><div><span class="badge ${status==="Published"?"badge-green":"badge-amber"}">${status}</span> <span class="card-version">${version}</span><div class="card-version" style="margin-top:5px">${modified}</div></div><button class="card-open" data-action="open-app">Open ${icon("arrow")}</button></div>
+      </article>`;
+    }
+    function resourceCard(name,glyph,description,count) { return `<button class="resource-card surface" data-action="resources" data-resource="${name}"><span class="resource-icon">${icon(glyph)}</span><span><div class="resource-name">${name}</div><div class="resource-copy">${description}<br><b>${count}</b></div></span></button>`; }
+    function renderApplication() {
+      appScreen.innerHTML=`<div class="content">
+        <div class="statusbar"><span class="dot"></span><span>Application configuration · Draft changes are separate from the published version</span></div>
+        <div class="app-overview surface"><div class="overview-left"><div class="app-icon">${icon("apps")}</div><div><div class="app-title-edit"><h2>${app.name}</h2><button class="icon-btn" data-action="rename" aria-label="Edit application name">${icon("edit")}</button><span class="badge badge-amber">Draft</span><span class="version-chip">Published ${app.version}</span></div><div class="app-details"><span>${icon("home")}${app.owner}</span><span>·</span><span>${app.project}</span><span>·</span><span>Default language: English</span></div></div></div><div class="designer-actions"><button class="btn btn-small" data-action="save-app">Save Draft</button><button class="btn btn-small" data-action="preview-app">${icon("eye")}Preview</button><button class="btn btn-small" data-action="validate">Validate</button><button class="btn btn-small btn-primary" data-action="publish">${icon("send")}Publish</button></div></div>
+        <div class="app-workspace">
+          <section class="menu-panel surface"><div class="panel-head"><h3>Menu tree</h3><div class="tree-tools"><button class="icon-btn" data-action="add-menu" title="Add menu">${icon("plus")}</button><button class="icon-btn" data-action="menu-options" title="Menu options">${icon("more")}</button></div></div><div class="menu-tree">
+            <div class="tree-row group"><span class="tree-caret">⌄</span>${icon("home")}<span>Home</span><span class="tree-ellipsis">•••</span></div>
+            <div class="tree-row group"><span class="tree-caret">⌄</span>${icon("folder")}<span>Inbound</span><span class="tree-ellipsis">•••</span></div>
+            <div class="tree-indent"><div class="tree-row active" data-action="page"><span style="width:12px"></span>${icon("page")}<span>Receive</span></div><div class="tree-row" data-action="page-putaway"><span style="width:12px"></span>${icon("page")}<span>Put-away</span></div></div>
+            <div class="tree-row group"><span class="tree-caret">›</span>${icon("folder")}<span>Outbound</span><span class="tree-ellipsis">•••</span></div>
+            <div class="tree-row group"><span class="tree-caret">›</span>${icon("folder")}<span>Inventory</span><span class="tree-ellipsis">•••</span></div>
+            <button class="add-menu-row" data-action="add-menu">${icon("plus")} Add menu group</button>
+          </div></section>
+          <section class="page-panel surface"><div class="panel-head"><h3>Pages</h3><span>3 pages in Inbound</span></div><div class="page-list-toolbar"><div><strong>Inbound pages</strong><span>Choose a page to design</span></div><button class="btn btn-small btn-primary" data-action="add-page">${icon("plus")}New page</button></div>
+            ${pageRow("Receive","Operation page · edited 12 min ago",true)}${pageRow("Put-away","Operation page · edited yesterday",false)}${pageRow("Returns","Form page · updated 2 days ago",false)}
+            <div class="hint-box" style="margin:16px">${icon("info")} One page can be referenced by multiple menu items. Menu visibility conditions control display, not access rights.</div>
+          </section>
+          <aside class="app-settings surface"><div class="panel-head"><h3>Application settings</h3>${icon("more")}</div><div class="app-settings-body">
+            <div class="setting-block"><div class="setting-label">Application icon</div><div class="owner-chip"><span class="owner-dot">IN</span>Inbound Operations</div></div>
+            <div class="setting-block"><div class="setting-label">Owner / project</div><div class="setting-value">${app.owner}</div><div class="setting-value" style="font-weight:500;color:#77869a;margin-top:5px">${app.project}</div></div>
+            <div class="setting-block"><div class="setting-label">Runtime usage</div><div class="setting-value">2 authorized users</div><button class="subtle-link" data-action="usage" style="margin-top:7px">Manage application access ${icon("arrow")}</button></div>
+            <div class="setting-block"><div class="setting-label">Draft state</div><span class="badge badge-amber">Unsaved changes</span></div>
+            <div class="hint-box">${icon("info")} Publishing creates a configuration version. Current PDA sessions keep their version and saved work.</div>
+          </div></aside>
+        </div>
+      </div>`;
+    }
+    function pageRow(name,meta,selected) { return `<div class="page-row ${selected?"selected":""}" data-action="open-page"><div class="page-icon">${icon("page")}</div><div><div class="page-name">${name}</div><div class="page-meta">${meta}</div></div><button class="icon-btn" aria-label="Page actions">${icon("more")}</button></div>`; }
+    function getSelected() { return components.find(c=>c.id===selectedId) || components[0]; }
+    function renderPageDesigner() {
+      const current=getSelected();
+      pageScreen.innerHTML=`<div class="designer-shell">
+        <div class="designer-top"><div class="designer-crumb"><button class="icon-btn" data-action="screen" data-screen="application" aria-label="Back to application">${icon("chevron-left")}</button><span>${app.name}</span><span class="crumb-sep">/</span><strong>${app.page}</strong></div>
+          <div class="designer-toolset"><span class="save-state">${icon("check")}All changes saved</span><button class="icon-btn" data-action="undo" title="Undo">${icon("undo")}</button><button class="icon-btn" data-action="redo" title="Redo">${icon("redo")}</button><span class="tool-divider"></span><button class="btn btn-small" data-action="toggle-preview">${icon("eye")}${previewMode?"Back to edit":"Preview"}</button><button class="btn btn-small btn-primary" data-action="save-page">Save Draft</button></div>
+        </div>
+        ${previewMode?`<div class="preview-banner">${icon("info")} UI Preview · Business writes and Validate are disabled</div>`:""}
+        <div class="page-workbench">
+          <section class="work-panel left-panel"><div class="work-panel-head"><strong>Page elements</strong><span>Designer</span></div><div class="tree-tabs"><button class="${leftPanelTab==="Components"?"active":""}" data-action="left-tab" data-tab="Components">Components</button><button class="${leftPanelTab==="Structure"?"active":""}" data-action="left-tab" data-tab="Structure">Structure</button></div><div id="leftPanelBody">${renderLeftPanel()}</div></section>
+          <section class="work-panel canvas-panel"><div class="canvas-toolbar"><strong>Mobile canvas</strong><select class="device-pick"><option>Handheld · 390 × 844</option><option>Compact · 360 × 780</option><option>Tablet · 768 × 1024</option></select></div><div class="canvas-wrap"><div class="phone ${previewMode?"previewing":""}" id="phoneCanvas" data-action="canvas-drop">
+            <div class="phone-status"><span>9:41</span><span>● ● ● ▰</span></div><div class="phone-header ${selectedId==="header"&&!previewMode?"selected":""}" data-action="select-component" data-id="header"><div class="phone-back">${icon("chevron-left")}</div><div><div class="phone-page-title">${app.page}</div><div class="phone-page-subtitle">Central Warehouse</div></div><span class="online-pill">● Online</span></div>
+            <div class="phone-scroll" id="phoneScroll" data-action="canvas-drop">${renderPhoneComponents(false)}</div>
+            <div class="phone-footer">${renderPhoneComponents(true)}</div>
+          </div></div></section>
+          <aside class="work-panel inspector"><div class="inspector-heading"><div class="selected-info"><span class="component-glyph">${icon(componentInfo(current.type).icon)}</span><div style="min-width:0"><div class="selected-title">${current.title||current.type}</div><div class="selected-type">${current.type} · v1.0</div></div></div><button class="icon-btn" data-action="component-more" title="Component actions">${icon("more")}</button></div>
+            <div class="inspector-tabs">${["Properties","Variables","Events"].map(t=>`<button class="${inspectorTab===t?"active":""}" data-action="inspector-tab" data-tab="${t}">${t}</button>`).join("")}</div>
+            <div class="inspector-body" id="inspectorBody">${renderInspector(current)}</div>
+            <div class="inspector-foot"><button class="btn" data-action="delete-component">Delete</button><button class="btn btn-primary" data-action="save-page">Apply</button></div>
+          </aside>
+        </div>
+      </div>`;
+    }
+    function componentInfo(type) { return componentCatalog.find(x=>x.type===type)||{icon:"box",desc:"Component"}; }
+    function renderLeftPanel() {
+      if(leftPanelTab==="Structure") return `<div class="structure-tree" id="structureTree">${renderStructureTree()}</div>`;
+      return `<div class="component-search">${icon("search")}<input id="componentSearch" placeholder="Search components" aria-label="Search components"></div><div class="component-list" id="componentList">${renderComponentCatalog()}</div><div class="toast-note" style="margin:8px">Component options shown here are illustrative prototype data.</div>`;
+    }
+    function renderComponentCatalog(filter="") {
+      const list=componentCatalog.filter(c=>c.type.toLowerCase().includes(filter.toLowerCase())||c.desc.toLowerCase().includes(filter.toLowerCase()));
+      const categories=[...new Set(list.map(c=>c.cat))];
+      return categories.map(cat=>`<div class="component-category">${cat}</div>${list.filter(c=>c.cat===cat).map(c=>`<div class="component-item" draggable="true" data-drag-type="${c.type}" title="Drag to the page canvas"><span class="component-glyph">${icon(c.icon)}</span><span class="component-info"><div class="component-name">${c.type}</div><div class="component-description">${c.desc}</div></span><button class="component-add" data-action="add-component" data-type="${c.type}" aria-label="Add ${c.type}">${icon("plus")}</button></div>`).join("")}`).join("") || `<div class="empty-state"><strong>No component found</strong>Try another name.</div>`;
+    }
+    function renderStructureTree() {
+      return `<div class="structure-row" style="font-weight:730;color:#35465c">${icon("page")}<span class="structure-label">${app.page}</span></div>
+        <div class="structure-row structure-indent" style="color:#8290a2">▾ Fixed header</div>
+        ${components.filter(c=>c.type==="Page Header").map(c=>structureRow(c)).join("")}
+        <div class="structure-row structure-indent" style="color:#8290a2">▾ Scroll content</div>
+        ${components.filter(c=>!['Page Header','Action Bar'].includes(c.type)).map(c=>structureRow(c)).join("")}
+        <div class="structure-row structure-indent" style="color:#8290a2">▾ Fixed actions</div>
+        ${components.filter(c=>c.type==="Action Bar").map(c=>structureRow(c)).join("")}`;
+    }
+    function structureRow(c) { return `<div class="structure-row structure-indent ${selectedId===c.id?"active":""}" data-action="select-component" data-id="${c.id}">${icon(componentInfo(c.type).icon)}<span class="structure-label">${c.title||c.type}</span><button class="structure-delete" data-action="delete-component" data-id="${c.id}" aria-label="Delete ${c.type}">${icon("x")}</button></div>`; }
+    function renderPhoneComponents(footer) {
+      const rows=components.filter(c=>c.type==="Action Bar"===footer);
+      return rows.map(c=>footer?`<button class="phone-action secondary" data-action="select-component" data-id="${c.id}">${icon("box")}Save line</button><button class="phone-action" data-action="select-component" data-id="${c.id}">${icon("check")}Validate</button>`:phoneComponent(c)).join("") || (footer?`<button class="phone-action secondary">Cancel</button><button class="phone-action">Continue</button>`:"");
+    }
+    function phoneComponent(c) {
+      let body="";
+      if(c.type==="Scan Input") body=`<div class="phone-scan-input">${icon("scan")}<span>${c.value||"Scan barcode or enter a code"}</span></div>`;
+      else if(c.type==="ProductTrackingInput") body=`<div class="phone-product"><span class="product-thumb">${icon("box")}</span><span><div class="product-name">[CLL-01] Camping Lantern</div><div class="product-code">LOT · quantity</div></span><span class="phone-qty">6<small>/ 12 units</small></span></div>`;
+      else if(c.type==="Status Message") body=`<div>${c.value||"Operation ready."}</div>`;
+      else if(c.type==="Record Card List") body=`<div class="phone-line"><span>[PBB-12] Protein Bar Box</span><b>24</b></div><div class="phone-line"><span>[TRS-42] Trail Running Shoe</span><b>12</b></div><div class="phone-line"><span>[CLL-01] Camping Lantern</span><b>6</b></div>`;
+      else if(c.type==="Text Input"||c.type==="Number Input") body=`<div class="phone-scan-input">${c.value||"Enter a value"}</div>`;
+      else body=`<div class="phone-scan-input">${c.value||c.title}</div>`;
+      return `<div class="phone-component ${selectedId===c.id&&!previewMode?"selected":""} ${c.type==="Status Message"?"phone-status-msg":""}" data-action="select-component" data-id="${c.id}"><div class="phone-component-title">${c.title||c.type}</div>${body}</div>`;
+    }
+    function renderInspector(c) {
+      if(inspectorTab==="Variables") return `<div class="setting-label" style="margin-bottom:9px">Available bindings · discovered from metadata</div><div class="variable-row"><span class="variable-name">event.value</span><span class="variable-type">String · Scan Input</span></div><div class="variable-row"><span class="variable-name">${escapeAttr(resourceSelection.action)}.result.product</span><span class="variable-type">Object · ORM Action output</span></div><div class="variable-row"><span class="variable-name">context.currentProduct</span><span class="variable-type">Object · existing context</span></div><div class="toast-note">Compatible component and Action inputs/outputs are offered directly. Add a page variable only when a value must persist across events.</div><button class="btn btn-small" style="margin-top:12px" data-action="add-variable">${icon("plus")}Add page variable</button>`;
+      if(inspectorTab==="Events") return `<div class="event-card"><div class="event-card-head"><span class="event-name">${icon("scan")}${c.type==="Scan Input"?"scan / Enter":"confirm / click"}</span><span class="event-kind">Event</span></div><div class="event-step">${icon("puzzle")}Barcode parser <span class="step-tag">Metadata</span></div><div class="event-step">${icon("bolt")}${escapeAttr(resourceSelection.action)} · ORM Action <span class="step-tag">Registered</span></div><div class="event-step">${icon("database")}Bind metadata result → state.scanResult</div><div class="event-step">${icon("code")}${escapeAttr(resourceSelection.script)} · JS Library</div></div><div class="field"><label>On error <small>display feedback</small></label><select><option>Show status message</option><option>Keep focus and retry</option></select></div><button class="btn btn-small" data-action="open-resource" data-resource="ORM Actions">${icon("bolt")}Choose / manage ORM Action</button><button class="btn btn-small" data-action="open-resource" data-resource="JS Libraries" style="margin-top:7px">${icon("code")}Choose / manage JS Library</button><button class="btn btn-small" data-action="add-event" style="margin-top:7px">${icon("plus")}Add event action</button><div class="toast-note">Metadata supplies compatible parameters and outputs. Resource screens are illustrative only; this prototype does not save or execute them.</div>`;
+      return `<div class="field"><label>Component label</label><input data-prop="title" value="${escapeAttr(c.title||"")}" placeholder="Visible title"></div><div class="field"><label>Helper text</label><input data-prop="value" value="${escapeAttr(c.value||"")}" placeholder="Optional hint"></div><div class="field"><label>Data binding <small>Page variable</small></label><select><option>state.scanValue</option><option>context.currentProduct</option><option>result.product</option></select><div class="field-hint">Bound values stay in the shared page context and are refreshed by configured events.</div></div><div class="toggle-row"><span>Required</span><span class="switch on"></span></div><div class="toggle-row"><span>Auto focus on load</span><span class="switch ${c.type==="Scan Input"?"on":""}"></span></div><div class="field" style="margin-top:14px"><label>Descriptor</label><div class="binding-chip">${icon("box")}${c.type} · compatible</div><div class="field-hint">Properties and defaults are described by the registered component metadata.</div></div>`;
+    }
+    function escapeAttr(s) { return String(s).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+    function openModal(kind) {
+      if(kind==="create") overlayRoot.innerHTML=`<div class="overlay" data-action="close-overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="event.stopPropagation()"><div class="modal-head"><div><h2 id="modalTitle">Create an application</h2><p>Choose a starting point. You can edit everything in the designer.</p></div><button class="icon-btn" data-action="close-modal" aria-label="Close">${icon("x")}</button></div><div class="modal-body"><div class="choice-list"><button class="choice" data-action="new-blank"><span class="resource-icon">${icon("plus")}</span><span><strong>Blank application</strong><small>Start with a clean menu and page structure.</small></span>${icon("chevron-right")}</button><button class="choice" data-action="new-template"><span class="resource-icon">${icon("page")}</span><span><strong>Start from a template</strong><small>Choose an editable PDA workflow starter.</small></span>${icon("chevron-right")}</button><button class="choice" data-action="copy-app"><span class="resource-icon">${icon("copy")}</span><span><strong>Copy an application</strong><small>Make a separate configuration from a mature app.</small></span>${icon("chevron-right")}</button></div><p class="toast-note">The new application is created as a draft. Existing applications, runtime sessions and saved work are not changed.</p></div></section></div>`;
+      else if(kind==="resources") { const name=window._resourceName||"Components";overlayRoot.innerHTML=`<div class="overlay" data-action="close-overlay"><section class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()"><div class="modal-head"><div><h2>${name}</h2><p>Shared Builder resources managed by the PDA Builder Administrator.</p></div><button class="icon-btn" data-action="close-modal" aria-label="Close">${icon("x")}</button></div><div class="modal-body"><div class="choice-list">${["Components","Plugins","ORM Actions","JS Libraries"].map((x,i)=>`<button class="choice" data-action="resource-tab" data-resource="${x}"><span class="resource-icon">${icon(["box","puzzle","bolt","code"][i])}</span><span><strong>${x}</strong><small>${["Registered component descriptors and properties","Validators, conditions, parsers and merge strategies","Configured and registered business methods","Reviewed reusable page scripts"][i]}</small></span>${icon("chevron-right")}</button>`).join("")}</div><p class="toast-note">This prototype illustrates the entry point only. It does not execute an action or change resource configuration.</p></div></section></div>`; }
+      else if(kind==="publish") overlayRoot.innerHTML=`<div class="overlay" data-action="close-overlay"><section class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()"><div class="modal-head"><div><h2>Publish application</h2><p>Review this configuration snapshot before it becomes available in PDA.</p></div><button class="icon-btn" data-action="close-modal">${icon("x")}</button></div><div class="modal-body"><div class="hint-box" style="background:#eef8f3;color:#306c50">${icon("check")}Application and page references are valid in this prototype.</div><div class="setting-block" style="margin-top:17px"><div class="setting-label">New configuration version</div><div class="setting-value">v1.5 · Inbound Operations</div></div><div class="toast-note">Publishing creates an immutable configuration snapshot. Current PDA sessions keep their selected version and confirmed Fact.</div></div><div class="modal-footer"><button class="btn" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="confirm-publish">${icon("send")}Publish snapshot</button></div></section></div>`;
+    }
+    function openResourceFlow(resource) {
+      const page=pageScreen.querySelector(".designer-shell");
+      returnDesignerContext={selectedId,inspectorTab,leftPanelTab,previewMode,components:structuredClone(components),phoneScroll:document.getElementById("phoneScroll")?.scrollTop||0,inspectorScroll:document.getElementById("inspectorBody")?.scrollTop||0};
+      const library=resource==="JS Libraries";const title=library?"JS Library resources":"ORM Action resources";
+      overlayRoot.innerHTML=`<div class="overlay" data-action="close-overlay"><section class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()"><div class="modal-head"><div><h2>${title}</h2><p>Choose an existing resource or open its management flow.</p></div><button class="icon-btn" data-action="close-modal" aria-label="Close">${icon("x")}</button></div><div class="modal-body"><div class="field"><label>Selected resource</label><select id="resourceChoice"><option>${library?resourceSelection.script:resourceSelection.action}</option><option>${library?"Serial label parser":"Get product by barcode"}</option></select></div><div class="choice-list"><button class="choice" data-action="resource-select" data-resource="${resource}"><span class="resource-icon">${icon("check")}</span><span><strong>Use selected resource</strong><small>Return to this event configuration.</small></span>${icon("chevron-right")}</button><button class="choice" data-action="resource-create" data-resource="${resource}"><span class="resource-icon">${icon("plus")}</span><span><strong>Create resource</strong><small>Open the existing ${library?"Script Asset":"ORM Action"} management capability.</small></span>${icon("chevron-right")}</button><button class="choice" data-action="resource-edit" data-resource="${resource}"><span class="resource-icon">${icon("edit")}</span><span><strong>Edit selected resource</strong><small>Return with the current page design context.</small></span>${icon("chevron-right")}</button></div><p class="toast-note">Prototype simulation only. No resource is created, edited, selected, saved, or executed here. Real resource management and authorization use the existing CC-04/CC-06 services.</p></div></section></div>`;
+    }
+    function closeModal() {
+      overlayRoot.innerHTML="";
+      if(!returnDesignerContext)return;
+      const ctx=returnDesignerContext;returnDesignerContext=null;components=ctx.components;selectedId=ctx.selectedId;inspectorTab=ctx.inspectorTab;leftPanelTab=ctx.leftPanelTab;previewMode=ctx.previewMode;
+      renderPageDesigner();requestAnimationFrame(()=>{const phone=document.getElementById("phoneScroll");const inspector=document.getElementById("inspectorBody");if(phone)phone.scrollTop=ctx.phoneScroll;if(inspector)inspector.scrollTop=ctx.inspectorScroll;});
+    }
+    function addComponent(type) {
+      const def=componentCatalog.find(c=>c.type===type); if(!def)return;
+      const id=`node-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,5)}`;
+      const title=type==="Scan Input"?"Scan a product":type==="ProductTrackingInput"?"Product details":type==="Record Card List"?"Product lines":type==="Action Bar"?"Confirm operation":type;
+      components.push({id,type,title,value:def.desc});selectedId=id;inspectorTab="Properties";renderPageDesigner();toast(`${type} added to page`);
+    }
+    function updateProperty(target) {
+      const c=getSelected();if(!c)return;c[target.dataset.prop]=target.value;
+      const phone=document.getElementById("phoneCanvas");if(phone){
+        const node=phone.querySelector(`[data-id="${c.id}"] .phone-component-title`);if(node)node.textContent=c.title||c.type;
+        const value=phone.querySelector(`[data-id="${c.id}"] .phone-scan-input span`);if(value&&target.dataset.prop==="value")value.textContent=c.value;
+        if(c.id==="header"&&target.dataset.prop==="title")phone.querySelector(".phone-page-title").textContent=c.title||"Page";
+        if(c.id==="header"&&target.dataset.prop==="value")phone.querySelector(".phone-page-subtitle").textContent=c.value||"";
+      }
+      const tree=document.getElementById("structureTree");if(tree)tree.innerHTML=renderStructureTree();
+    }
+    document.addEventListener("click",ev=>{
+      const target=ev.target.closest("[data-action]");if(!target)return;const action=target.dataset.action;
+      if(action==="screen")setScreen(target.dataset.screen);
+      else if(action==="create")openModal("create");
+      else if(action==="resources"){window._resourceName=target.dataset.resource||"Components";openModal("resources");}
+      else if(action==="open-resource")openResourceFlow(target.dataset.resource);
+      else if(action==="close-modal")closeModal();
+      else if(action==="close-overlay"){if(ev.target===target)closeModal();}
+      else if(action==="menu"){const menu=target.parentElement.querySelector(".card-menu");document.querySelectorAll(".card-menu").forEach(m=>{if(m!==menu)m.hidden=true;});menu.hidden=!menu.hidden;}
+      else if(action==="open-app"){closeModal();setScreen("application");}
+      else if(action==="copy-app"){closeModal();app.name="Inbound Operations — Copy";app.status="Draft";toast("Application copied as an independent draft");setScreen("application");}
+      else if(action==="new-blank"||action==="new-template"){closeModal();app.name=action==="new-template"?"Warehouse Workflow Starter":"New PDA Application";app.status="Draft";toast(action==="new-template"?"Template copied to a new draft":"Blank application created");setScreen("application");}
+      else if(action==="deactivate"){toast("Deactivation requires review of current usage");}
+      else if(action==="publish")openModal("publish");
+      else if(action==="confirm-publish"){closeModal();app.status="Published";app.version="v1.5";toast("Published configuration snapshot v1.5");setScreen("application");}
+      else if(action==="save-app")toast("Application draft saved (prototype)");
+      else if(action==="preview-app"){toast("UI Preview opened · business writes disabled");setScreen("page");previewMode=true;}
+      else if(action==="validate")toast("Application validation passed in prototype");
+      else if(action==="rename"){const value=prompt("Application name",app.name);if(value){app.name=value;renderApplication();toast("Application name updated in draft");}}
+      else if(action==="add-menu")toast("Menu group added to draft (prototype)");
+      else if(action==="add-page"){const value=prompt("New page name","New page");if(value){pages.push(value);toast(`${value} added to Application draft`);renderApplication();}}
+      else if(action==="page"||action==="open-page"){app.page="Receive";selectedId="scan";previewMode=false;setScreen("page");}
+      else if(action==="page-putaway"){app.page="Put-away";selectedId="scan";previewMode=false;setScreen("page");}
+      else if(action==="select-component"){selectedId=target.dataset.id||selectedId;inspectorTab="Properties";renderPageDesigner();}
+      else if(action==="add-component")addComponent(target.dataset.type);
+      else if(action==="inspector-tab"){inspectorTab=target.dataset.tab;renderPageDesigner();}
+      else if(action==="left-tab"){leftPanelTab=target.dataset.tab;renderPageDesigner();}
+      else if(action==="toggle-preview"){previewMode=!previewMode;renderPageDesigner();}
+      else if(action==="save-page"){toast("Page Definition saved to Application draft (prototype)");}
+      else if(action==="delete-component"){const id=target.dataset.id||selectedId;components=components.filter(c=>c.id!==id);selectedId=components[0]?.id;renderPageDesigner();toast("Component removed from draft");}
+      else if(action==="undo"||action==="redo")toast(`${action==="undo"?"Undo":"Redo"} history is illustrative in this prototype`);
+      else if(action==="json")toast("Advanced JSON editor uses the same Page Definition");
+      else if(action==="add-variable")toast("Variable added to page draft");
+      else if(action==="add-event")toast("Event action row added");
+      else if(action==="resource-tab"){window._resourceName=target.dataset.resource;openModal("resources");}
+      else if(action==="resource-create"||action==="resource-edit"||action==="resource-select"){
+        const library=target.dataset.resource==="JS Libraries";const selected=document.getElementById("resourceChoice")?.value;
+        if(action==="resource-select"&&selected){if(library)resourceSelection.script=selected;else resourceSelection.action=selected;}
+        const message=action==="resource-create"?"Create flow shown (prototype only)":action==="resource-edit"?"Edit flow shown (prototype only)":"Resource selection shown (prototype only)";
+        closeModal();toast(message);
+      }
+      else if(action==="usage")toast("Application usage authorization is managed separately");
+      else if(action==="component-more")toast("Duplicate · move · component help");
+      else if(action==="more-structure"||action==="menu-options")toast("Structure options opened");
+    });
+    document.addEventListener("input",ev=>{if(ev.target.id==="componentSearch"){document.getElementById("componentList").innerHTML=renderComponentCatalog(ev.target.value);}});
+    document.addEventListener("input",ev=>{if(ev.target.matches(".workspace-toolbar .search input")){const q=ev.target.value.trim().toLowerCase();workspace.querySelectorAll(".app-card").forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(q));}});
+    document.addEventListener("change",ev=>{if(ev.target.dataset.prop)updateProperty(ev.target);});
+    document.addEventListener("dragstart",ev=>{const item=ev.target.closest("[data-drag-type]");if(item){dragType=item.dataset.dragType;ev.dataTransfer.setData("text/plain",dragType);ev.dataTransfer.effectAllowed="copy";}});
+    document.addEventListener("dragover",ev=>{if(ev.target.closest("[data-action='canvas-drop']")){ev.preventDefault();ev.dataTransfer.dropEffect="copy";document.querySelector("#phoneCanvas")?.classList.add("drag-target");}});
+    document.addEventListener("dragleave",ev=>{if(ev.target.closest("[data-action='canvas-drop']"))document.querySelector("#phoneCanvas")?.classList.remove("drag-target");});
+    document.addEventListener("drop",ev=>{if(ev.target.closest("[data-action='canvas-drop']")){ev.preventDefault();const type=ev.dataTransfer.getData("text/plain")||dragType;document.querySelector("#phoneCanvas")?.classList.remove("drag-target");if(type)addComponent(type);}});
+    document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeModal();});
+    renderWorkspace();
+  </script>
+</body>
+</html>

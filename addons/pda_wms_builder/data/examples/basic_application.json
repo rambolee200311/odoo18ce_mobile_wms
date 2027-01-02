@@ -21,7 +21,7 @@
               "id": "home_header",
               "type": "PageHeader",
               "componentVersion": "1.0",
-              "props": {"title": {"en_US": "PDA Home"}, "subtitle": {"en_US": "Configuration-driven Runtime"}},
+              "props": {"title": "PDA Home", "subtitle": "Configuration-driven Runtime"},
               "bindings": {},
               "events": {}
             }
